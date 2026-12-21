@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo 'Static site: nothing to install'",
-  "buildCommand": "node scripts/generate_home_fallback.js && node scripts/generate_llm_docs.js && node scripts/generate_project_pages.js && node scripts/check-references.js && node scripts/audit.js --web && node --test tests/case-notes.test.cjs tests/collections.test.cjs tests/cms-fallback.test.cjs tests/contact-form.test.cjs tests/delivery.test.cjs tests/portfolio-motion.test.cjs tests/project-context.test.cjs && node scripts/build.js && node scripts/check-live.js --local",
+  "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
   "cleanUrls": false,
   "headers": [

@@ -43,7 +43,7 @@ test('the recovery page works from nested URLs without scripts and is excluded f
 });
 
 test('the hosting build runs every Node-only regression suite', () => {
-    const steps = JSON.parse(read('vercel.json')).buildCommand.split(' && ');
+    const steps = require('../package.json').scripts['build:vercel'].split(' && ');
     const tests = steps.find(step => step.startsWith('node --test ')).split(' ').slice(2);
     const required = fs.readdirSync(__dirname).filter(name =>
         name.endsWith('.test.cjs') && name !== 'resume-accessibility.test.cjs');

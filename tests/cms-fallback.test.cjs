@@ -43,7 +43,9 @@ test('a broken home template or invalid target stops generation', () => {
 
 test('the hosting build gates generated content on the fact lock before making the output', () => {
     const config = require('../vercel.json');
-    const steps = config.buildCommand.split(' && ');
+    assert.equal(config.buildCommand, 'npm run build:vercel');
+    assert.ok(config.buildCommand.length <= 256, 'Vercel limits buildCommand to 256 characters');
+    const steps = require('../package.json').scripts['build:vercel'].split(' && ');
     const audit = steps.indexOf('node scripts/audit.js --web');
     assert.ok(audit > 0);
     for (const generator of ['generate_home_fallback', 'generate_project_pages', 'generate_llm_docs']) {
