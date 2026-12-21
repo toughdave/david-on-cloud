@@ -1,29 +1,16 @@
-# Virtual Lab Deployment & Active Directory
+# Resetting an Active Directory lab
 
 ## Project Summary
-Provisioned and maintained standardized Windows Server and Active Directory lab environments across VirtualBox and VMware platforms for 250+ students, ensuring consistent and reliable virtual infrastructure for systems administration coursework.
+I built Windows Server and client labs that I could reset between classes, so students could practise joining a domain and testing account permissions.
 
 ## Work Context
-At Pures College (IT Systems Support and Computer Instructor, 2024–2025), these lab builds supported classroom delivery for systems administration practicals. Baseline VM images were pre-configured with Active Directory Domain Services, DNS, and Group Policy so students had ready-to-use environments from the first day of each term.
+Pures College of Technology · IT Systems Support and Computer Instructor · Jan. 2024 - Aug. 2025. I set up Windows Server and client virtual machines in VMware and VirtualBox for Active Directory exercises.
 
-## Current Implementation
-I continue refining the same baseline images and reset playbooks in personal projects and consultant onboarding drills for repeatable Active Directory and Group Policy testing across VirtualBox and VMware.
+## Preparing a class
+I checked virtual network settings and DNS before testing the domain join. A client could reach the server by IP address and still fail to find the domain if it queried the wrong DNS server.
 
-## Results and Impact
-- Lab seats supported: 250+
-- Core services configured: 3 (AD, DNS, Group Policy)
-- Virtualization stacks maintained: 2 (VirtualBox, VMware)
+## In the lab
+I sign in with a standard test account and check the permissions its group should have. I use the saved baseline to reset the machines and repeat those checks before the next class.
 
-## Deliverables
-- Baseline VM images for Windows Server 2019/2022 and Windows 10/11 client systems
-- Setup playbooks and reset procedures for consistent redeployment between terms
-- Onboarding documentation covering hypervisor installation, network adapter setup, and snapshot management
-
-![VMware Active Directory lab baseline](/img/projects/systems/virtual-lab-active-directory/VMWare-1.png)
-
-![VirtualBox Active Directory lab baseline](/img/projects/systems/virtual-lab-active-directory/VirtualBox-1.png)
-
-## Technical Notes
-- Domain controller lifecycle: role installation, domain creation, OU structuring, GPO configuration.
-- Reset procedures ensure every student works from identical baseline configurations.
-- Documented platform-specific steps for VirtualBox and VMware Workstation Pro.
+## A closer look
+A repeatable reset needs a negative test too. For example, a student account should open the class share and be refused access to an instructor folder. A successful domain sign-in alone would miss a permissions problem.

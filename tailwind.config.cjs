@@ -1,5 +1,5 @@
 module.exports = {
-    content: ['./*.html', './js/**/*.{js,json}'],
+    content: ['./*.html', './scripts/generate_home_fallback.js', './js/**/*.{js,json}'],
     theme: { extend: {} },
     plugins: []
 };

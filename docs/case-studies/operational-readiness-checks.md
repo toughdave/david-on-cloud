@@ -1,25 +1,16 @@
-# Operational Readiness Checks
+# Preparing and recovering exam equipment
 
 ## Project Summary
-Performed systematic preventative maintenance and operational readiness verification on examination technology infrastructure before high-stakes testing periods, ensuring device compliance, software currency, and security baseline adherence across 150+ systems each exam cycle.
+I prepared laptops, biometric readers and CCTV tablets for exam sittings, then recovered the equipment and reconciled the inventory after each session.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), this readiness process was executed before each examination period. Assessments covered OS patch levels, antivirus currency, application version compliance, and hardware functionality across laptops and desktops used in examination environments. Remediation was coordinated with IT support teams within a 24-hour turnaround target.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I tracked the kit issued for each sitting and moved it between the office and exam hall. I installed the monitoring app on tablets so invigilators could watch the live camera feeds.
 
-## Current Implementation
-I continue applying the same pre-flight verification model in personal operations checklists and lab maintenance routines, using structured readiness assessments and status tracking for device compliance.
+## After each sitting
+I collected the equipment, retrieved the recordings and verification files, and prepared the final inventory and technical report. I kept maintenance logs to help diagnose recurring faults.
 
-## Results and Impact
-- Devices checked per cycle: 150+
-- Pre-exam compliance rate: 98%
-- Issue remediation turnaround: 24 hours
+## Example check
+The checklist follows a staff member from sign-in to a device test inside the exam application. After a repair, it calls for repeating the original task.
 
-## Deliverables
-- Pre-examination readiness assessment checklists
-- Remediation tracking dashboards with status summaries
-- Historical compliance reports supporting trend analysis and resource planning
-
-## Technical Notes
-- Assessment scope: OS patch levels, antivirus definitions, application versions, hardware functionality.
-- Security baseline checks include user account configurations, access control settings, and network connectivity.
-- Readiness outcomes are logged per cycle to support continuous process improvement.
+## A closer look
+After reconnecting a peripheral, repeat the application task that uses it. A device listed by the operating system may still be unavailable inside the exam software.

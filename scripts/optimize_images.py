@@ -54,7 +54,6 @@ IMAGES = [
     ("img/experience/data-analysis-mtd.jpg", "inset"),
     # Community Secondary School
     ("img/experience/ict-teacher-lab-bg.jpg", "card"),
-    ("img/experience/Teaching-Students-Anambra.jpg", "inset"),
 ]
 
 

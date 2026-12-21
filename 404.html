@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Page not found | Tope David Matthew</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/case.css">
+    <style>
+        body { display: grid; min-height: 100svh; margin: 0; place-items: center; }
+        main { width: min(88%, 40rem); }
+        .label { color: var(--accent); font-weight: 750; }
+        h1 { margin: 0; }
+        nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+        a { color: var(--accent); padding: .7rem 0; text-underline-offset: .3em; }
+        a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    </style>
+    <script>
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}
+    </script>
+</head>
+<body>
+    <main>
+        <p class="label">David on Cloud · 404</p>
+        <h1>Page not found</h1>
+        <p class="summary">This link may have changed. You can still explore my work or get in touch.</p>
+        <nav aria-label="Portfolio">
+            <a href="/projects.html">Browse projects</a>
+            <a href="/">Home</a>
+            <a href="/#contact">Contact me</a>
+        </nav>
+    </main>
+</body>
+</html>

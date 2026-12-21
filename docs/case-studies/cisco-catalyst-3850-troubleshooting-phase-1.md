@@ -1,26 +1,16 @@
-# Cisco Catalyst 3850 Troubleshooting Lab - Connectivity Recovery Playbook
+# Restoring connectivity on a Cisco switch
 
 ## Project Summary
-Executed a hands-on troubleshooting exercise on a physical Cisco Catalyst 3850 lab by resolving connectivity, subnet alignment, VLAN interface state, and DHCP conflict issues with command-level validation.
+In my Catalyst 3850 lab, I corrected a switch interface address and brought VLAN 30 back up. I retested the connection after each change.
 
 ## Work Context
-At Pures College (IT Systems Support and Computer Instructor, 2024–2025), I regularly guided students through structured switch troubleshooting routines where each fault was isolated, corrected, and validated before moving to the next stage. The same approach drove this lab execution to keep diagnostics clear and recovery steps consistent.
+Pures College of Technology (2024–2025) and a personal lab (2026). I taught students to narrow down a connection problem before changing switch settings. I later recreated several faults with two endpoints and my own Catalyst 3850.
 
-## Current Implementation
-I now run and document this workflow in my personal home lab and consultant operations, pairing switch diagnostics with Docker-based validation checks, domain/DNS verification, and Microsoft 365 access-impact checks before closure.
+## Checking the endpoints
+A failed ping gave me a symptom. I checked the host firewall and adapter sharing. Adjusting the firewall’s ICMP policy restored communication between the host and the switch.
 
-## Results and Impact
-- Issues resolved: 5
-- Focused visuals used: 4
-- Physical devices used: 3 (Catalyst switch + 2 endpoints)
+## In the lab
+In the physical lab, I corrected the VLAN 1 interface address to match the active subnet, brought VLAN 30 back up and checked DHCP bindings for conflicts with manual assignments. I repeated the original test after each change.
 
-## Deliverables
-- Stepwise troubleshooting timeline with root cause and corrective actions
-- Command snippets used for verification and DHCP cleanup
-- Curated visual checkpoints aligned to each major recovery step
-
-## Technical Notes
-- Connectivity checks used ICMP validation before and after each fix.
-- VLAN/subnet alignment was corrected by readdressing the VLAN 1 SVI to the active segment.
-- Inter-VLAN reachability was restored after bringing VLAN 30 out of shutdown state.
-- DHCP conflict handling included clearing active bindings and removing conflicting assignment definitions.
+## A closer look
+A blocked ping can point to the endpoint firewall, the switch or the network path. Checking local policy and adapter sharing helped isolate the host before I investigated the VLAN configuration.

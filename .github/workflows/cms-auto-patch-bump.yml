@@ -38,9 +38,11 @@ jobs:
       # audit's drift check fails.
       - name: Regenerate pages and docs from CMS content
         run: |
+          node scripts/generate_home_fallback.js
           node scripts/generate_llm_docs.js
           node scripts/generate_project_pages.js
-          git add -A llms.txt index.html.md projects.html.md sitemap.xml projects
+          node scripts/audit.js --web
+          git add -A index.html llms.txt index.html.md projects.html.md sitemap.xml projects
           if ! git diff --cached --quiet; then
             git commit -m "Auto regenerate project pages and docs from CMS content"
           fi

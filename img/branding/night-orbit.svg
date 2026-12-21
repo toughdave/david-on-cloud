@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" fill="none">
+  <!-- A dotted Atlantic hemisphere with orbital traces, rendered once as a background. -->
+  <defs>
+    <radialGradient id="air">
+      <stop offset=".68" stop-color="#3359ea" stop-opacity="0"/>
+      <stop offset=".74" stop-color="#556afa" stop-opacity=".28"/>
+      <stop offset=".76" stop-color="#469aff" stop-opacity=".85"/>
+      <stop offset=".785" stop-color="#647cfe" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#6251ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sea" cx=".68" cy=".66" r=".84">
+      <stop stop-color="#070e25"/><stop offset=".46" stop-color="#0c1636"/>
+      <stop offset=".78" stop-color="#1b2b70"/><stop offset=".95" stop-color="#326fc0"/><stop offset="1" stop-color="#96eaff"/>
+    </radialGradient>
+    <linearGradient id="rim" x1=".1" y1=".22" x2=".94" y2=".91">
+      <stop stop-color="#c0faff"/><stop offset=".44" stop-color="#5e82ff"/><stop offset="1" stop-color="#8e58ee"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop stop-color="#f4ffff"/><stop offset=".13" stop-color="#98f5ff"/><stop offset=".34" stop-color="#37acff" stop-opacity=".54"/><stop offset="1" stop-color="#377bfa" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lights" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#73bdff"/>
+    </pattern>
+    <clipPath id="edge"><circle cx="280" cy="280" r="213"/></clipPath>
+    <g id="city"><circle r="16" fill="url(#flare)"/><circle r="6" stroke="#98dbff" stroke-opacity=".6"/><circle r="2.4" fill="white"/></g>
+    <g id="grid" stroke="#72c8ff" stroke-width=".9">
+      <ellipse cx="280" cy="280" rx="57" ry="213"/><ellipse cx="280" cy="280" rx="110" ry="213"/>
+      <ellipse cx="280" cy="280" rx="157" ry="213"/><ellipse cx="280" cy="280" rx="196" ry="213"/>
+      <path d="M280 67V493 M65 280Q280 357 495 280 M68 226Q280 292 490 226 M93 177Q280 226 467 177 M125 134Q280 170 435 134 M176 91Q280 114 384 91 M75 337Q280 412 485 337 M89 387Q280 460 471 387 M122 435Q280 487 438 435"/>
+    </g>
+  </defs>
+  <circle cx="280" cy="280" r="280" fill="url(#air)"/>
+  <circle cx="280" cy="280" r="213" fill="url(#sea)"/>
+  <g clip-path="url(#edge)">
+    <use href="#grid" transform="rotate(-19 280 280)" opacity=".28"/>
+    <g fill="url(#lights)" opacity=".88">
+      <path d="M66 127L129 113 153 120 166 141 146 155 152 165 166 167 189 158 198 133 219 157 210 172 230 182 220 198 204 195 191 211 177 213 160 229 142 242 148 261 139 258 130 245 113 254 118 277 147 293 154 305 143 304 119 287 100 285 81 266 62 251Z"/>
+      <path d="M148 104L199 79 196 104 183 120 165 113Z M212 94L245 73 280 75 306 91 288 107 272 110 257 135 241 141 226 129Z M295 133L316 135 301 142Z"/>
+      <path d="M146 304L173 291 194 301 217 302 236 319 269 330 265 347 247 360 243 384 220 397 213 414 191 436 188 456 179 463 171 437 172 409 171 384 154 374 144 351 134 331Z M147 269L177 271 181 278 168 280Z"/>
+      <path d="M322 215L324 198 343 195 351 177 366 177 376 161 393 165 385 142 364 158 357 146 381 124 413 111 425 126 456 140 491 179 497 246 469 254 458 232 433 240 416 221 403 215 394 201 383 205 389 218 377 216 365 198 354 204 339 222Z M326 154L339 168 341 180 327 180Z M316 172L321 174 318 183 313 183Z"/>
+      <path d="M326 233L364 229 373 239 402 238 421 264 435 279 452 277 442 298 426 312 422 349 391 397 374 393 370 372 358 343 362 328 348 310 317 307 301 289 300 264Z M439 357L430 377 436 382 448 354Z M430 242L450 247 458 260 443 269Z"/>
+    </g>
+    <path stroke="url(#rim)" stroke-width="16" opacity=".14" d="M68 280a212 212 0 1 0 424 0 212 212 0 1 0-424 0"/>
+  </g>
+  <circle cx="280" cy="280" r="213" stroke="url(#rim)" stroke-width="2.1"/>
+  <g stroke-width="1.4" stroke="url(#rim)" stroke-linecap="round">
+    <path d="M156 216Q225 68 337 177Q420 147 385 284 M156 216Q240 217 224 340Q346 323 385 284" opacity=".9"/>
+    <path d="M156 216Q317 123 385 284M224 340Q255 151 337 177" stroke-dasharray="2 5"/>
+  </g>
+  <use href="#city" x="156" y="216"/><use href="#city" x="337" y="177"/>
+  <use href="#city" x="385" y="284"/><use href="#city" x="224" y="340"/>
+  <path d="M71 303C-88 490 281 361 442 215Q585 89 470 135" stroke="url(#rim)" stroke-width="1.3" opacity=".7"/>
+  <path d="M116 147C-104 45 221 397 486 437Q571 450 493 363" stroke="#a991ff" stroke-width="1" opacity=".55"/>
+  <circle cx="70" cy="366" r="18" fill="url(#flare)"/><circle cx="306" cy="312" r="12" fill="url(#flare)"/>
+</svg>

@@ -6,7 +6,6 @@
         hero:         '#intro',
         about:        '#about',
         skills:       '#skills',
-        toolsPlatforms:'#tools-platforms',
         scriptLibrary:'#script-library',
         experience:   '#experience',
         projects:     '#projects',
@@ -15,26 +14,12 @@
         contact:      '#contact'
     };
 
-    const NAV_HREFS = {
-        hero:         ['index.html', 'index.html#intro', '#intro', '#'],
-        about:        ['index.html#about', '#about'],
-        skills:       ['index.html#skills', '#skills'],
-        toolsPlatforms:['index.html#tools-platforms', '#tools-platforms'],
-        scriptLibrary:['index.html#script-library', '#script-library'],
-        experience:   ['index.html#experience', '#experience'],
-        projects:     ['projects.html', 'index.html#projects', '#projects'],
-        process:      ['index.html#process', '#process'],
-        testimonials: ['index.html#testimonials', '#testimonials'],
-        contact:      ['index.html#contact', '#contact']
-    };
-
     const DEFAULT_SECTION_ORDER = [
         'hero',
         'about',
         'experience',
         'projects',
         'skills',
-        'toolsPlatforms',
         'scriptLibrary',
         'process',
         'testimonials',
@@ -47,7 +32,6 @@
         'experience',
         'projects',
         'skills',
-        'toolsPlatforms',
         'scriptLibrary',
         'process',
         'testimonials',
@@ -55,7 +39,7 @@
     ];
 
     const DEFAULT_PRIMARY_NAV_ORDER = ['hero', 'about', 'experience', 'projects'];
-    const DEFAULT_SECONDARY_NAV_ORDER = ['skills', 'toolsPlatforms', 'scriptLibrary', 'process', 'testimonials'];
+    const DEFAULT_SECONDARY_NAV_ORDER = ['skills', 'scriptLibrary', 'process', 'testimonials'];
     const SCROLL_RESTORE_STORAGE_KEY = 'site-scroll-positions-v1';
 
     const BUILTIN_NAV_ITEMS = {
@@ -99,14 +83,6 @@
             indexHref: 'index.html#skills',
             projectsHref: 'index.html#skills'
         },
-        toolsPlatforms: {
-            key: 'toolsPlatforms',
-            label: 'Tools',
-            group: 'secondary',
-            sectionKey: 'toolsPlatforms',
-            indexHref: 'index.html#tools-platforms',
-            projectsHref: 'index.html#tools-platforms'
-        },
         scriptLibrary: {
             key: 'scriptLibrary',
             label: 'Scripts',
@@ -135,8 +111,7 @@
 
     /* ── Helpers ── */
     function fetchJSON(path) {
-        const cacheBust = path + (path.includes('?') ? '&' : '?') + '_v=' + Date.now();
-        return fetch(cacheBust).then(r => r.ok ? r.json() : null).catch(() => null);
+        return fetch(path).then(r => r.ok ? r.json() : null).catch(() => null);
     }
 
     function escapeHTML(str) {
@@ -197,11 +172,6 @@
             return `<span class="contact-email-text">${safeLabel}</span>`;
         }
         return `<a href="${escapeHTML(safeHref)}" class="contact-email-text">${safeLabel}</a>`;
-    }
-
-    function buildLocationLink(location) {
-        const q = encodeURIComponent(location + ', Canada');
-        return `<a href="https://www.google.com/maps/search/${q}" class="contact-location-text" target="_blank" rel="noopener noreferrer">${escapeHTML(location)}</a>`;
     }
 
     function normalizeOrderEntry(entry) {
@@ -309,7 +279,9 @@
             return sanitizeUrl(projectsTarget || '#', { allowMailto: false });
         }
 
-        return sanitizeUrl(indexHref || projectsHref || '#', { allowMailto: false });
+        // A fragment on this page should not reload it when served at '/'.
+        const local = indexHref === 'index.html' ? '#intro' : indexHref.replace(/^index\.html#/, '#');
+        return sanitizeUrl(local || projectsHref || '#', { allowMailto: false });
     }
 
     function buildNavigationCatalog(settings) {
@@ -509,25 +481,48 @@
         const hash = window.location.hash || '';
         if (!hash || hash === '#') return;
 
-        const targetId = decodeURIComponent(hash.slice(1));
+        let targetId;
+        try {
+            targetId = hash === '#tools-platforms' ? 'skills' : decodeURIComponent(hash.slice(1));
+        } catch {
+            return; // A malformed fragment should not interrupt the rest of the page.
+        }
         if (!targetId) return;
 
         const target = document.getElementById(targetId);
         if (!target || target.getAttribute('data-section-visible') === 'false') return;
 
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - getFixedNavOffset();
+        const offset = Math.max(getFixedNavOffset(), parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+        const targetTop = target.getBoundingClientRect().top + window.scrollY - offset;
         window.scrollTo({
             top: Math.max(0, targetTop),
-            behavior: 'auto'
+            // Initial deep links should not inherit smooth in-page navigation.
+            behavior: 'instant'
         });
     }
 
     function scheduleHashRealign() {
-        if (!window.location.hash) return;
-        requestAnimationFrame(() => {
-            realignHashTargetForFixedNav();
-            window.setTimeout(realignHashTargetForFixedNav, 180);
-        });
+        const hash = window.location.hash;
+        if (!hash) return;
+        // Card images and fonts may settle after a deep link first lands.
+        // Stop following the target as soon as a visitor takes control.
+        const controller = new AbortController();
+        const main = document.querySelector('main');
+        const align = () => {
+            if (!controller.signal.aborted && window.location.hash === hash) realignHashTargetForFixedNav();
+        };
+        const observer = main && 'ResizeObserver' in window ? new ResizeObserver(align) : null;
+        const done = () => {
+            observer?.disconnect();
+            controller.abort();
+        };
+        for (const name of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange', 'pagehide']) {
+            window.addEventListener(name, done, { passive: true, signal: controller.signal });
+        }
+        observer?.observe(main);
+        align();
+        document.fonts?.ready.then(align);
+        window.setTimeout(done, 2200);
     }
 
     window.addEventListener('pagehide', saveCurrentScrollPosition, { capture: true });
@@ -583,6 +578,14 @@
                 rendered += 1;
             });
 
+        if (!isMobile && keys.includes('skills') && rendered === 1) {
+            const search = buildSecondaryDropdownLink({
+                key: 'skillSearch', label: 'Search skills & tools',
+                indexHref: '#skill-search', projectsHref: 'index.html#skill-search'
+            }, isProjectsPage, false);
+            listNode.appendChild(search);
+            rendered++;
+        }
         return rendered;
     }
 
@@ -611,10 +614,13 @@
             if (desktopText) animateNavTextSwap(desktopText, desktopLabel, animate);
         }
 
+        // Keep two phone links in a stable order without a one-item submenu.
+        const mobileKey = state.keys.length === 2 ? state.keys[0] : nextKey;
         if (mobileLink) {
-            const mobileLabel = getNavItemLabel(item, item.key);
-            applyNavAnchorState(mobileLink, item, state.isProjectsPage, { preserveText: true });
-            mobileLink.setAttribute('data-secondary-current-key', nextKey);
+            const mobileItem = state.catalog.get(mobileKey);
+            const mobileLabel = getNavItemLabel(mobileItem, mobileKey);
+            applyNavAnchorState(mobileLink, mobileItem, state.isProjectsPage, { preserveText: true });
+            mobileLink.setAttribute('data-secondary-current-key', mobileKey);
             if (mobileText) animateNavTextSwap(mobileText, mobileLabel, animate);
         }
 
@@ -626,10 +632,11 @@
             state.isProjectsPage,
             false
         );
+        const mobileList = document.getElementById('mobile-secondary-dropdown-list');
         const mobileCount = renderSecondaryDropdownList(
-            document.getElementById('mobile-secondary-dropdown-list'),
+            mobileList,
             state.keys,
-            nextKey,
+            mobileKey,
             state.catalog,
             state.isProjectsPage,
             true
@@ -641,9 +648,11 @@
         }
 
         const mobileDetails = document.getElementById('mobile-secondary-details');
-        if (mobileDetails) {
-            mobileDetails.style.display = mobileCount > 0 ? '' : 'none';
-            if (mobileCount <= 0) mobileDetails.open = false;
+        if (mobileDetails && mobileList) {
+            if (mobileCount === 1) mobileDetails.after(mobileList);
+            else if (!mobileDetails.contains(mobileList)) mobileDetails.append(mobileList);
+            mobileDetails.style.display = mobileCount > 1 ? '' : 'none';
+            if (mobileCount <= 1) mobileDetails.open = false;
         }
 
         return true;
@@ -794,142 +803,6 @@
     }
 
     /* ── Vanta Settings ── */
-    function applyVantaSettings(vanta) {
-        if (!vanta) return;
-        if (vanta.mode === 'off') {
-            document.documentElement.style.setProperty('--vanta-opacity', '0');
-            if (window.vantaEffect) { window.vantaEffect.destroy(); window.vantaEffect = null; }
-        } else if (vanta.mode === 'dim') {
-            document.documentElement.style.setProperty('--vanta-opacity', String(vanta.opacity * 0.4));
-        } else {
-            document.documentElement.style.setProperty('--vanta-opacity', String(vanta.opacity));
-        }
-    }
-
-    /* ── Scripts Library Renderer ── */
-    function renderScriptLibrary(data) {
-        if (!data) return;
-        const section = document.querySelector('#script-library');
-        if (!section) return;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'Scripts Library';
-
-        const subtitle = section.querySelector('.scripts-library-subtitle');
-        if (subtitle && data.subtitle) subtitle.textContent = data.subtitle;
-
-        const grid = section.querySelector('#scriptLibraryGrid');
-        const filtersHost = section.querySelector('#scriptLibraryFilters');
-        const countEl = section.querySelector('#scriptLibraryCount');
-        const entries = Array.isArray(data.entries) ? data.entries : [];
-        const filterLabels = (data.filterLabels && typeof data.filterLabels === 'object') ? data.filterLabels : {};
-        const getCategory = (entry) => String(entry.category || 'other').toLowerCase();
-        const categories = Array.from(new Set(entries.map(getCategory)));
-        let activeFilter = 'all';
-
-        const formatFilterLabel = (key) => {
-            if (!key) return 'Other';
-            if (filterLabels[key]) return String(filterLabels[key]);
-            return key.charAt(0).toUpperCase() + key.slice(1);
-        };
-
-        if (filtersHost) {
-            const filterButtons = [
-                '<button type="button" class="scripts-library-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All</button>',
-                ...categories.map((key) => `<button type="button" class="scripts-library-filter-btn" data-filter="${escapeHTML(key)}" role="tab" aria-selected="false">${escapeHTML(formatFilterLabel(key))}</button>`)
-            ];
-            filtersHost.innerHTML = filterButtons.join('');
-        }
-
-        const renderCards = (filter) => {
-            const filtered = entries.filter((entry) => filter === 'all' || getCategory(entry) === filter);
-
-            if (grid) {
-                if (!filtered.length) {
-                    grid.innerHTML = '<div class="scripts-library-loading">No script families in this view yet.</div>';
-                } else {
-                    grid.innerHTML = filtered.map((entry, i) => {
-                        const category = getCategory(entry);
-                        const repoHref = sanitizeUrl(entry.repoUrl || '', { allowHash: false, allowMailto: false, fallback: '' });
-                        const sampleHref = sanitizeUrl(entry.sampleUrl || '', { allowHash: false, allowMailto: false, fallback: '' });
-                        const repoAction = entry.repoUrl
-                            ? (repoHref ? `<a href="${escapeHTML(repoHref)}" target="_blank" rel="noopener noreferrer" class="script-library-action script-library-action--repo">Family folder <i data-feather="folder" class="w-4 h-4"></i></a>` : '')
-                            : '';
-                        const sampleAction = entry.sampleUrl
-                            ? (sampleHref ? `<a href="${escapeHTML(sampleHref)}" target="_blank" rel="noopener noreferrer" class="script-library-action script-library-action--sample">View sample <i data-feather="external-link" class="w-4 h-4"></i></a>` : '')
-                            : '';
-                        const actionsHtml = (repoAction || sampleAction)
-                            ? `<div class="script-library-actions">${repoAction}${sampleAction}</div>`
-                            : '';
-
-                        return `
-                            <article data-aos="fade-up" ${i > 0 ? `data-aos-delay="${Math.min(i * 80, 320)}"` : ''} class="script-library-card" data-script-category="${escapeHTML(category)}">
-                                <header class="script-library-card-header">
-                                    <span class="script-library-icon" aria-hidden="true"><i data-feather="${escapeHTML(entry.icon || 'code')}"></i></span>
-                                    <div>
-                                        <h3>${escapeHTML(entry.title || '')}</h3>
-                                        <p class="script-library-summary">${escapeHTML(entry.summary || '')}</p>
-                                    </div>
-                                </header>
-                                <div class="script-library-stack">
-                                    ${(entry.stack || []).map(item => `<span class="script-library-stack-item">${escapeHTML(item)}</span>`).join('')}
-                                </div>
-                                <p class="script-library-path">${escapeHTML(entry.path || '')}</p>
-                                <ul class="script-library-highlights">
-                                    ${(entry.highlights || []).map(item => `<li>${escapeHTML(item)}</li>`).join('')}
-                                </ul>
-                                ${actionsHtml}
-                            </article>
-                        `;
-                    }).join('');
-                }
-            }
-
-            if (countEl) {
-                const prefix = filter === 'all'
-                    ? 'All categories'
-                    : `${formatFilterLabel(filter)} category`;
-                countEl.textContent = `${prefix}: ${filtered.length} of ${entries.length} script families`;
-            }
-
-            if (typeof feather !== 'undefined') feather.replace();
-        };
-
-        if (filtersHost && !filtersHost.dataset.bound) {
-            filtersHost.dataset.bound = 'true';
-            filtersHost.addEventListener('click', (event) => {
-                const button = event.target.closest('.scripts-library-filter-btn');
-                if (!button) return;
-                const nextFilter = button.getAttribute('data-filter') || 'all';
-                if (nextFilter === activeFilter) return;
-                activeFilter = nextFilter;
-
-                filtersHost.querySelectorAll('.scripts-library-filter-btn').forEach((btn) => {
-                    const isActive = btn === button;
-                    btn.classList.toggle('is-active', isActive);
-                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                });
-
-                renderCards(activeFilter);
-            });
-        }
-
-        renderCards(activeFilter);
-
-        const cta = section.querySelector('.scripts-library-cta');
-        if (cta && data.cta) {
-            if (data.cta.href) {
-                const safeCtaHref = sanitizeUrl(data.cta.href, { allowHash: false, allowMailto: false, fallback: '' });
-                if (safeCtaHref) {
-                    cta.setAttribute('href', safeCtaHref);
-                }
-            }
-            const ctaText = escapeHTML(data.cta.text || 'Explore Full Script Repository');
-            cta.innerHTML = `${ctaText} <i data-feather="arrow-up-right" class="w-4 h-4"></i>`;
-        }
-
-        if (typeof feather !== 'undefined') feather.replace();
-    }
 
     /* ── Hero Renderer ── */
     function renderHero(data) {
@@ -979,7 +852,7 @@
         const portrait = section.querySelector('.hero-portrait-img');
         if (portrait && data.profileImage) {
             const safeProfileImage = sanitizeUrl(data.profileImage, { allowHash: false, allowMailto: false, fallback: '' });
-            if (safeProfileImage) {
+            if (safeProfileImage && portrait.src !== new URL(safeProfileImage, document.baseURI).href) {
                 portrait.setAttribute('src', safeProfileImage);
             }
         }
@@ -994,10 +867,16 @@
             setText(intro, data.introText);
         }
 
+        // The three CMS labels provide hover and keyboard hints on the portrait.
+        ['.sat-c', '.sat-b', '.sat-a'].forEach((selector, index) => {
+            const label = section.querySelector(selector + ' span');
+            const tag = data.heroTags?.[index];
+            if (label && tag) label.textContent = tag;
+        });
         const tagsContainer = section.querySelector('.hero-tags');
         if (tagsContainer && data.heroTags) {
             tagsContainer.innerHTML = data.heroTags.map(t =>
-                `<span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">${escapeHTML(t)}</span>`
+                `<span>${escapeHTML(t)}</span>`
             ).join('');
         }
 
@@ -1070,81 +949,20 @@
         }
     }
 
-    /* ── Skills Renderer ── */
-    function renderSkills(data) {
-        if (!data) return;
-        const section = document.querySelector('#skills');
-        if (!section) return;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'My Skills';
-
-        const grid = section.querySelector('.grid.md\\:grid-cols-2.lg\\:grid-cols-3');
-        if (grid && data.categories) {
-            grid.innerHTML = data.categories.map((cat, i) => `
-                <div data-aos="fade-up" ${i > 0 ? `data-aos-delay="${i * 100}"` : ''} class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="${escapeHTML(cat.icon)}" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">${escapeHTML(cat.title)}</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        ${cat.items.map(item => `<span class="px-3 py-1 bg-gray-100 rounded-full text-sm">${escapeHTML(item)}</span>`).join('')}
-                    </div>
-                </div>
-            `).join('');
-            if (typeof feather !== 'undefined') feather.replace();
-        }
-    }
-
-    /* ── Tools & Platforms Renderer ── */
-    function renderToolsPlatforms(data) {
-        if (!data) return;
-        const section = document.querySelector('#tools-platforms');
-        if (!section) return;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'Tools & Platforms';
-
-        const subtitle = section.querySelector('.tools-platforms-subtitle');
-        if (subtitle && data.subtitle) subtitle.textContent = data.subtitle;
-
-        const grid = section.querySelector('.tools-platforms-grid');
-        const categories = Array.isArray(data.categories) ? data.categories : [];
-        if (grid) {
-            grid.innerHTML = categories.map((cat, i) => {
-                const items = Array.isArray(cat.items) ? cat.items : [];
-                return `
-                    <article data-aos="fade-up" ${i > 0 ? `data-aos-delay="${Math.min(i * 80, 320)}"` : ''} class="tools-platform-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                        <header class="flex items-center mb-4">
-                            <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                                <i data-feather="${escapeHTML(cat.icon || 'tool')}" class="text-indigo-600"></i>
-                            </div>
-                            <h3 class="text-lg font-bold">${escapeHTML(cat.title || '')}</h3>
-                        </header>
-                        <ul class="space-y-3">
-                            ${items.map((item) => `
-                                <li class="text-sm text-gray-700 leading-relaxed">
-                                    <span class="font-semibold text-gray-900">${escapeHTML(item.name || '')}:</span>
-                                    ${escapeHTML(item.usage || '')}
-                                </li>
-                            `).join('')}
-                        </ul>
-                    </article>
-                `;
-            }).join('');
-            if (typeof feather !== 'undefined') feather.replace();
-        }
-    }
-
     /* ── Experience Renderer ── */
+    function experienceImage(path) {
+        if (!/^\/?img\/[\w .+/-]+$/.test(path) || path.split('/').includes('..')) return 'none';
+        // Resolve portable preview paths here before an external stylesheet consumes them.
+        const url = new URL(path, document.baseURI).href.replaceAll('\'', '%27');
+        return `url('${url}')`;
+    }
+
     function renderExperience(data) {
         if (!data) return;
         const section = document.querySelector('#experience');
         if (!section) return;
 
-        const EXPERIENCE_PREVIEW_COUNT = 5;
+        const EXPERIENCE_PREVIEW_COUNT = 3;
 
         const title = section.querySelector('.section-title-container h2');
         if (title) title.textContent = data.sectionTitle || 'Work Experience';
@@ -1156,9 +974,11 @@
                 const visibleOutcomes = outcomes.slice(0, EXPERIENCE_PREVIEW_COUNT);
                 const hiddenOutcomes = outcomes.slice(EXPERIENCE_PREVIEW_COUNT);
                 const listId = `experience-outcomes-${i}`;
+                const background = experienceImage(exp.backgroundImage);
+                const inset = experienceImage(exp.insetImage);
                 return `
                 <div data-aos="fade-up" ${i > 0 ? `data-aos-delay="${i * 100}"` : ''} class="experience-item relative">
-                    <div class="experience-card" style="--experience-image: url('${exp.backgroundImage || ''}'); --experience-inset-image: url('${exp.insetImage || ''}');">
+                    <div class="experience-card" style="--experience-image: ${background}; --experience-inset-image: ${inset};">
                         <div class="experience-card-content">
                             <div>
                                 <h3 class="experience-title">${escapeHTML(exp.title)}</h3>
@@ -1173,86 +993,14 @@
                                     <span class="more-link-text">Read more...</span>
                                     <span class="more-link-icon" aria-hidden="true"></span>
                                 </button>` : ''}
-                                ${exp.logLine ? `<div class="experience-log" data-fun-element aria-hidden="true">
-                                    <span class="log-label">System log</span>
-                                    <span class="log-line">${escapeHTML(exp.logLine)}</span>
-                                </div>` : ''}
+
                             </div>
                         </div>
-                        <div class="experience-inset" aria-hidden="true" style="background-image: url('${exp.insetImage || ''}');"></div>
+                        <div class="experience-inset" aria-hidden="true" style="background-image: ${inset};"></div>
                     </div>
                 </div>
             `;
             }).join('');
-        }
-    }
-
-    /* ── Process Renderer ── */
-    function renderProcess(data) {
-        if (!data) return;
-        const section = document.querySelector('#process');
-        if (!section) return;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'Process & Services';
-
-        const subtitle = section.querySelector('.section-title-container + p');
-        if (subtitle && data.subtitle) subtitle.textContent = data.subtitle;
-
-        const grid = section.querySelector('.process-grid');
-        if (grid && data.steps) {
-            grid.innerHTML = data.steps.map((step, i) => `
-                <div data-aos="fade-up" ${i > 0 ? `data-aos-delay="${i * 100}"` : ''} class="process-card">
-                    <div class="process-icon" aria-hidden="true">
-                        <i data-feather="${escapeHTML(step.icon)}"></i>
-                    </div>
-                    <h3>${escapeHTML(step.title)}</h3>
-                    <p>${escapeHTML(step.description)}</p>
-                    <ul class="process-list">
-                        ${step.items.map(item => `<li>${escapeHTML(item)}</li>`).join('')}
-                    </ul>
-                </div>
-            `).join('');
-            if (typeof feather !== 'undefined') feather.replace();
-        }
-
-        const tagsContainer = section.querySelector('.process-tags');
-        if (tagsContainer && data.tags) {
-            tagsContainer.innerHTML = data.tags.map(tag =>
-                `<span class="process-tag">${escapeHTML(tag)}</span>`
-            ).join('');
-        }
-    }
-
-    /* ── Testimonials Renderer ── */
-    function renderTestimonials(data) {
-        if (!data) return;
-        const section = document.querySelector('#testimonials');
-        if (!section) return;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'Testimonials';
-
-        const subtitle = section.querySelector('.section-title-container + p');
-        if (subtitle && data.subtitle) subtitle.textContent = data.subtitle;
-
-        const grid = section.querySelector('.testimonial-grid');
-        if (grid && data.entries) {
-            grid.innerHTML = data.entries.map((t, i) => `
-                <figure data-aos="fade-up" ${i > 0 ? `data-aos-delay="${i * 150}"` : ''} class="testimonial-card">
-                    <div class="testimonial-quote">
-                        <span class="testimonial-mark" aria-hidden="true">&ldquo;</span>
-                        <p class="testimonial-text">${escapeHTML(t.quote)}</p>
-                    </div>
-                    <figcaption class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">${escapeHTML(t.initial)}</div>
-                        <div>
-                            <div class="testimonial-name">${escapeHTML(t.name)}</div>
-                            <div class="testimonial-role">${escapeHTML(t.role)}</div>
-                        </div>
-                    </figcaption>
-                </figure>
-            `).join('');
         }
     }
 
@@ -1302,7 +1050,7 @@
                     if (!safeHref) return '';
                     return `<a href="${escapeHTML(safeHref)}" class="contact-social-btn" data-umami-event="outbound-${escapeHTML(s.platform)}" data-umami-event-from="contact" aria-label="${escapeHTML(s.label)}" target="_blank" rel="noopener noreferrer">
                         <i data-feather="${escapeHTML(s.platform)}" class="text-gray-700"></i>
-                    </a>`
+                    </a>`;
                 }).join('');
                 if (typeof feather !== 'undefined') feather.replace();
             }
@@ -1344,7 +1092,7 @@
                     if (!safeHref) return '';
                     return `<a href="${escapeHTML(safeHref)}" class="text-gray-400 hover:text-white transition" data-umami-event="outbound-${escapeHTML(s.platform)}" data-umami-event-from="footer" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(s.label)}">
                         <i data-feather="${escapeHTML(s.platform)}"></i>
-                    </a>`
+                    </a>`;
                 }).join('');
                 if (typeof feather !== 'undefined') feather.replace();
             }
@@ -1359,39 +1107,33 @@
         }
     }
 
-    /* ── Fun Mode CMS Defaults ── */
-    function applyFunModeDefaults(settings) {
-        if (!settings) return;
-        if (settings.roverStyle && !localStorage.getItem('fun-rover-style')) {
-            localStorage.setItem('fun-rover-style', settings.roverStyle);
-        }
-        if (typeof settings.immersiveEffects === 'boolean') {
-            localStorage.setItem('fun_immersive', String(settings.immersiveEffects));
-        }
-        if (settings.defaultFunVantaMode && !localStorage.getItem('fun-vanta-mode')) {
-            localStorage.setItem('fun-vanta-mode', settings.defaultFunVantaMode);
-        }
-    }
-
     /* ── Main Loader ── */
     async function loadSiteContent() {
         const isIndex = !window.location.pathname.includes('projects.html');
         const shouldRestoreScroll = shouldRestoreSavedScrollPosition();
         const savedScrollTop = shouldRestoreScroll ? getSavedScrollPosition() : null;
-        const config = await fetchJSON('js/config.json');
+        // The navigation and effects share one config request, in either load order.
+        const config = await (window.__portfolioConfigRequest ??= fetchJSON('js/config.json'));
 
         if (config && config.settings) {
             if (isIndex) {
                 applySectionOrder(config.settings.sectionOrder);
             }
-            applySectionVisibility(config.settings.sections);
+            const sections = config.settings.sections || {};
+            applySectionVisibility({
+                ...sections,
+                process: sections.process === true && (!isIndex || !!document.getElementById('process')),
+                testimonials: sections.testimonials === true && (!isIndex || !!document.getElementById('testimonials'))
+            });
             applyGroupedNavigation(config.settings);
-            applyVantaSettings(config.settings.vanta);
-            applyFunModeDefaults(config.settings);
         } else {
             if (isIndex) {
                 applySectionOrder(DEFAULT_SECTION_ORDER);
             }
+            applySectionVisibility({
+                process: !!document.getElementById('process'),
+                testimonials: !!document.getElementById('testimonials')
+            });
             applyGroupedNavigation({
                 navOrder: DEFAULT_NAV_ORDER,
                 primaryNavOrder: DEFAULT_PRIMARY_NAV_ORDER,
@@ -1415,28 +1157,22 @@
             return;
         }
 
-        const [hero, about, skills, toolsPlatforms, scriptLibrary, experience, process, testimonials, contact, footerData] = await Promise.all([
+        const [hero, about, skills, toolsPlatforms, scriptLibrary, experience, contact, footerData] = await Promise.all([
             fetchJSON('js/hero.json'),
             fetchJSON('js/about.json'),
             fetchJSON('js/skills.json'),
             fetchJSON('js/tools-platforms.json'),
             fetchJSON('js/script-library.json'),
             fetchJSON('js/experience.json'),
-            fetchJSON('js/process.json'),
-            fetchJSON('js/testimonials.json'),
             fetchJSON('js/contact.json'),
             fetchJSON('js/footer.json')
         ]);
 
         renderHero(hero);
         renderAbout(about);
-        renderSkills(skills);
-        renderToolsPlatforms(toolsPlatforms);
-        renderScriptLibrary(scriptLibrary);
         renderExperience(experience);
-        renderProcess(process);
-        renderTestimonials(testimonials);
         renderContact(contact);
+        window.portfolioShowcase?.({ skills, toolsPlatforms, scriptLibrary, impact: about?.impact, sanitizeUrl });
         renderFooter(footerData);
 
         if (typeof feather !== 'undefined') feather.replace();

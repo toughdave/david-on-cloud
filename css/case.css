@@ -1,0 +1,78 @@
+/* Companion to the generated, independently readable project pages. */
+@font-face {
+    font-family: Manrope;
+    src: url("/static/fonts/Manrope-Variable.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+:root {
+    color-scheme: dark;
+
+    --bg: #090e21; --card: #141a34; --ink: #f5f7ff; --muted: #bdc5df;
+    --line: #2c3658; --accent: #bcaaff; --accent-ink: #ded6ff; --chip: #21284a;
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #f7f8ff; --card: #fff; --ink: #111937; --muted: #465172;
+    --line: #d9ddf2; --accent: #583cc4; --accent-ink: #3f3298; --chip: #ede9ff;
+}
+body {
+    font: 500 1.04rem/1.8 Manrope, system-ui, sans-serif;
+    background: radial-gradient(ellipse at 87% 0, #8360fa29, transparent 60%) no-repeat top right / 100% 900px, var(--bg);
+}
+header.site {
+    width: min(94%, 1140px); margin: 1.125rem auto 0; border-radius: 21px;
+    border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 75%, transparent);
+}
+header.site .wrap { padding: 13px 24px; max-width: none; }
+header.site .name { font-size: 1.1rem; line-height: 1.42; letter-spacing: -.02em; }
+header.site nav a { color: var(--ink); font-weight: 680; text-decoration: none; }
+header.site nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
+main.wrap { max-width: 830px; padding-block: 1.8rem 3.5rem; }
+h1 { font-size: clamp(2.25rem, 4.4vw, 3.7rem); line-height: 1.11; font-weight: 800; letter-spacing: -.052em; text-wrap: balance; }
+h2 { font-size: 1.72rem; letter-spacing: -.035em; }
+h3 { color: var(--accent); }
+h2::before { content: ""; display: block; width: 4rem; height: 3px; background: linear-gradient(90deg,#40cdfa,#8f6cff,#ec83ed); border-radius: 4px; }
+.summary { font-size: clamp(1.1rem, 2vw, 1.28rem); line-height: 1.61; color: var(--muted); }
+.tags li { font-weight: 650; border-radius: .65rem; padding: 4px 12px; }
+.actions a { font-weight: 700; border-radius: 12px; padding: .63rem 1.1rem; }
+.actions a.primary { color: white; background: linear-gradient(110deg,#4849d6,#812fcf); border: 0; }
+.actions a:hover { box-shadow: 0 11px 30px #604afd33; }
+figure img, .impact div { border-radius: 20px; }
+figure.lead img { aspect-ratio: auto; }
+.impact div { background: linear-gradient(140deg,#a06cfa18,transparent), var(--card); padding: 1.5rem; }
+.impact strong { font-weight: 800; letter-spacing: -.038em; font-size: 1.7rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .actions a { transition: transform .26s, box-shadow .26s; }
+    .actions a:hover { transform: translateY(-3px); }
+    @view-transition { navigation: auto; }
+    main { animation: case-entry .55s ease-out; }
+    @keyframes case-entry { from { opacity: 0; transform: translateY(20px); } }
+    @supports (animation-timeline: scroll()) {
+        body::before {
+            content: ""; position: fixed; z-index: 1; inset: 0 0 auto; height: 4px;
+            background: linear-gradient(90deg,#28c1ff,#8854ff,#ef77ed);
+            transform-origin: left; animation: read-progress auto linear both; animation-timeline: scroll();
+        }
+        @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    }
+}
+@media (max-width: 570px) {
+    header.site .wrap { padding: 14px 16px; }
+    header.site nav { justify-content: space-between; font-size: .86rem; gap: .6rem; width: 100%; }
+    main.wrap { padding-top: .72rem; }
+    .actions a { font-size: .84rem; padding: .65rem .75rem; }
+}
+@media print {
+    :root, :root[data-theme] { color-scheme: light; --ink: black; --muted: #222; --accent: #283673; --card: white; --chip: white; }
+    body { background: white; }
+    header.site, .actions, .crumbs, body::before { display: none; }
+}
+
+.case-context { font-weight: 720; color: var(--accent); margin: 1rem 0; }
+.detail-heading {
+    display: block;
+    margin-bottom: .2rem;
+    color: var(--ink);
+}

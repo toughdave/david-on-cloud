@@ -1,196 +1,254 @@
 {
-  "sectionTitle": "Tools & Platforms",
-  "subtitle": "I use these practical tools to deliver systems operations, data quality, identity governance, and implementation workflows across projects.",
+  "sectionTitle": "Tools I use",
+  "subtitle": "Select a tool to see how I use it.",
   "categories": [
     {
-      "icon": "bar-chart-2",
-      "title": "Data & Analytics Tools",
-      "items": [
-        {
-          "name": "Power BI",
-          "usage": "Build KPI dashboards, trend analysis views, and operational scorecards for leadership reporting."
-        },
-        {
-          "name": "Excel",
-          "usage": "Run validation formulas, reconciliation checks, and structured data review before publication."
-        },
-        {
-          "name": "Google Sheets",
-          "usage": "Coordinate shared review queues and live status tracking with distributed teams."
-        }
-      ]
-    },
-    {
-      "icon": "database",
-      "title": "Databases & Query Tools",
-      "items": [
-        {
-          "name": "SQL",
-          "usage": "Audit records, detect anomalies, and reconcile source-vs-target datasets with repeatable query templates."
-        },
-        {
-          "name": "MySQL Workbench",
-          "usage": "Inspect schema structures, validate query outputs, and manage reporting datasets during analysis cycles."
-        },
-        {
-          "name": "Gradent Platform",
-          "usage": "Extract admissions and academic processing exports for institutional data cleanup and reporting workflows."
-        },
-        {
-          "name": "Microsoft Dynamics 365",
-          "usage": "Support ERP-style workflows across admissions, reporting, identity alignment, and departmental process coordination."
-        }
-      ]
-    },
-    {
-      "icon": "cpu",
-      "title": "Automation & Scripting Tools",
-      "items": [
-        {
-          "name": "Python",
-          "usage": "Automate ETL, quality checks, reconciliation routines, and scheduled report generation tasks."
-        },
-        {
-          "name": "Bash",
-          "usage": "Orchestrate repeatable execution steps, scheduled runs, and lightweight operational workflows."
-        },
-        {
-          "name": "GitHub",
-          "usage": "Version script libraries, track workflow improvements, and publish reusable technical assets."
-        }
-      ]
-    },
-    {
+      "title": "Systems & access",
       "icon": "server",
-      "title": "Systems & Infrastructure Tools",
       "items": [
         {
           "name": "Windows Server",
-          "usage": "Configure Active Directory, policy baselines, and lab-ready system administration environments."
+          "usage": "Set up Windows Server labs for directory services and access testing.",
+          "shortcut": "Windows Server"
         },
         {
           "name": "Active Directory",
-          "usage": "Manage user/group structures, access policy testing, and organizational unit setup in lab deployments."
-        },
-        {
-          "name": "VirtualBox & VMware",
-          "usage": "Provision repeatable virtual labs for systems implementation, testing, and training delivery."
-        },
-        {
-          "name": "Docker",
-          "usage": "Package repeatable troubleshooting utilities and deployment checks for consistent execution across environments."
-        },
-        {
-          "name": "Domain & DNS Operations",
-          "usage": "Manage domain records, routing validation, and service continuity controls for web and email operations."
+          "usage": "Manage accounts and groups and check access policies.",
+          "shortcut": "Active Directory"
         },
         {
           "name": "Microsoft Entra ID",
-          "usage": "Manage directory synchronization, access assignments, and identity lifecycle controls across distributed systems."
+          "usage": "Register applications and troubleshoot delegated sign-in and consent.",
+          "shortcut": "Entra ID"
         },
         {
           "name": "Microsoft 365 Admin Center",
-          "usage": "Handle user provisioning, licensing, and service-access administration for day-to-day operations support."
+          "usage": "Assign, remove and reconcile user licences.",
+          "shortcut": "Microsoft 365"
+        },
+        {
+          "name": "Microsoft Intune",
+          "usage": "Manage Macs at FUTA and check device compliance when troubleshooting sign-in problems."
+        },
+        {
+          "name": "Windows Autopilot",
+          "usage": "Set up Windows laptops for staff at FUTA’s Centre for Continuing Education."
+        },
+        {
+          "name": "VirtualBox & VMware",
+          "usage": "Prepare repeatable Windows and Linux labs for students."
+        },
+        {
+          "name": "Docker",
+          "usage": "Package utilities for repeatable testing and deployment checks."
+        },
+        {
+          "name": "Biometric verification & CCTV",
+          "usage": "Verify identities and log incidents during examinations."
         }
       ]
     },
     {
-      "icon": "activity",
-      "title": "Networking & Security Tools",
+      "title": "Data & reporting",
+      "icon": "bar-chart-2",
       "items": [
         {
-          "name": "Cisco Packet Tracer",
-          "usage": "Model VLAN, routing, and VPN scenarios before applying configurations in practical labs."
+          "name": "Excel",
+          "usage": "Compare records and flag missing or inconsistent values.",
+          "shortcut": "Excel"
         },
         {
-          "name": "Managed Cisco Switches",
-          "usage": "Practice trunking, segmentation, and troubleshooting for enterprise-style network workflows."
+          "name": "Power BI",
+          "usage": "Build reporting views and check data before results are shared.",
+          "shortcut": "Power BI"
         },
         {
-          "name": "Cisco Routers",
-          "usage": "Configure static and dynamic routing, baseline ACL policies, and inter-site connectivity troubleshooting in lab and operations scenarios."
-        },
-        {
-          "name": "Biometric & CCTV Operations Stack",
-          "usage": "Support exam integrity workflows through identity verification checks and monitored incident logging."
+          "name": "Google Sheets",
+          "usage": "Share review queues and track outstanding checks."
         }
       ]
     },
     {
-      "icon": "users",
-      "title": "Delivery & Collaboration Tools",
+      "title": "Databases & CRM",
+      "icon": "database",
       "items": [
         {
-          "name": "Monday.com",
-          "usage": "Coordinate task boards, delivery timelines, and team status updates across implementation and operations cycles."
-        },
-        {
-          "name": "GoHighLevel",
-          "usage": "Manage client communication workflows, appointment scheduling, and operational follow-up sequences for service delivery."
-        },
-        {
-          "name": "Issue & SLA Tracker (Excel/Google Sheets)",
-          "usage": "Track incident queues, assign owners, monitor response timelines, and report service performance across operations cycles."
-        },
-        {
-          "name": "Deployment & UAT Checklists",
-          "usage": "Coordinate pre-deployment validation, user acceptance testing, and go-live sign-off for systems updates."
-        },
-        {
-          "name": "Implementation Handover Playbooks",
-          "usage": "Standardize transition notes, support escalation paths, and user guidance for stable post-rollout operations."
-        }
-      ]
-    },
-    {
-      "icon": "layers",
-      "title": "Web & Application Development",
-      "items": [
-        {
-          "name": "Next.js & TypeScript",
-          "usage": "Build and ship production features across a multi-tenant SaaS platform serving four distinct user roles."
+          "name": "SQL",
+          "usage": "Reconcile records and investigate mismatches before publication.",
+          "shortcut": "SQL"
         },
         {
           "name": "PostgreSQL",
-          "usage": "Model relational data and enforce rules at the database layer, including a safeguard that prevents overlapping bookings."
+          "usage": "Enforce booking rules that prevent overlapping sessions.",
+          "shortcut": "PostgreSQL"
         },
         {
-          "name": "Stripe",
-          "usage": "Handle client card payments, coach payouts, and reconciliation checks confirming charged fees match fees actually deducted."
+          "name": "Dynamics 365 Customer Engagement (CRM)",
+          "usage": "I worked with Microsoft Dynamics 365 Customer Engagement (CRM) at FUTA.",
+          "shortcut": "Dynamics 365 CE"
         },
         {
-          "name": "Supabase / InsForge",
-          "usage": "Manage backend data services and authentication for application features."
+          "name": "MySQL Workbench",
+          "usage": "Inspect tables and verify query results."
         },
         {
-          "name": "TipTap & Google OAuth",
-          "usage": "Implement rich-text composition for staff mail systems and federated sign-in for platform accounts."
-        },
-        {
-          "name": "GitHub Actions",
-          "usage": "Run CI checks, nightly end-to-end test suites, and documentation link validation on every pull request."
+          "name": "Gradent",
+          "usage": "I built this graphical grading system to import score sheets and calculate grades."
         }
       ]
     },
     {
+      "title": "Support & delivery",
+      "icon": "settings",
+      "items": [
+        {
+          "name": "Issue & SLA Tracker (Excel/Google Sheets)",
+          "usage": "Track incident owners, response times and outstanding work."
+        },
+        {
+          "name": "Deployment & UAT Checklists",
+          "usage": "Coordinate user testing and check that the system is ready for release."
+        },
+        {
+          "name": "Implementation Handover Playbooks",
+          "usage": "Document troubleshooting steps and escalation routes for support teams."
+        },
+        {
+          "name": "Sentry & PostHog",
+          "usage": "Monitor service health at Anchor Coaching and review errors that need investigation."
+        },
+        {
+          "name": "SharePoint Online",
+          "usage": "Track departmental score submissions and check version history before processing results."
+        }
+      ]
+    },
+    {
+      "title": "Automation & scripting",
+      "icon": "terminal",
+      "items": [
+        {
+          "name": "Python",
+          "usage": "Automate data checks, reconciliation and recurring reports.",
+          "shortcut": "Python"
+        },
+        {
+          "name": "PowerShell",
+          "usage": "Automate configuration tasks and staff record updates.",
+          "shortcut": "PowerShell"
+        },
+        {
+          "name": "Git & GitHub",
+          "usage": "Track script changes and review code before merging.",
+          "shortcut": "Git"
+        },
+        {
+          "name": "Bash",
+          "usage": "Run deployment steps and schedule routine checks."
+        },
+        {
+          "name": "Power Automate",
+          "usage": "Check each score upload, request missing details by email and send a Teams link when the file is ready."
+        }
+      ]
+    },
+    {
+      "title": "Networking & security",
+      "icon": "share-2",
+      "items": [
+        {
+          "name": "Cisco Packet Tracer",
+          "usage": "Model routing, VLANs and VPNs in a lab."
+        },
+        {
+          "name": "Managed Cisco Switches",
+          "usage": "Practise trunking, network segmentation and troubleshooting."
+        },
+        {
+          "name": "Cisco Routers",
+          "usage": "Test routes and access rules in lab scenarios."
+        },
+        {
+          "name": "Domain & DNS Operations",
+          "usage": "Check domain records and routing for web and email services."
+        }
+      ]
+    },
+    {
+      "title": "Web & applications",
+      "icon": "layers",
+      "items": [
+        {
+          "name": "Next.js & TypeScript",
+          "usage": "Build features for a coaching platform used by different account types."
+        },
+        {
+          "name": "Stripe",
+          "usage": "Reconcile payments, processing fees and coach payouts."
+        },
+        {
+          "name": "Supabase / InsForge",
+          "usage": "Connect applications to their data and authentication services."
+        },
+        {
+          "name": "TipTap & Google OAuth",
+          "usage": "Build rich-text email tools and integrate Google sign-in."
+        },
+        {
+          "name": "GitHub Actions",
+          "usage": "Run automated tests and check links in documentation."
+        }
+      ]
+    },
+    {
+      "title": "AI & data evaluation",
       "icon": "check-square",
-      "title": "AI & Data Evaluation",
       "items": [
         {
           "name": "Rubric & Test-Design Review",
-          "usage": "Assess training-data rubrics and unit tests for overfit assertions, self-referential logic, and scoring errors."
+          "usage": "Flag scoring errors and tests that reject valid alternative answers."
         },
         {
           "name": "pytest",
-          "usage": "Read and evaluate Python test suites used as programmatic verification criteria in AI training tasks."
+          "usage": "Review Python tests used to score AI responses."
         },
         {
           "name": "LLM Evaluation Methodology",
-          "usage": "Separate deterministic, programmatically-verifiable criteria from natural-language judgment criteria in written analysis."
+          "usage": "Separate checks that can run automatically from those that need judgement."
         },
         {
           "name": "Ground-Truth Verification",
-          "usage": "Validate dataset integrity through coverage-gap analysis and cross-validation against independent analysis."
+          "usage": "Cross-check reference answers and identify gaps in coverage."
+        }
+      ]
+    },
+    {
+      "title": "2D & 3D design",
+      "icon": "box",
+      "items": [
+        {
+          "name": "Adobe Photoshop",
+          "usage": "Prepare student photos and design identification cards at FUTA."
+        },
+        {
+          "name": "CorelDRAW",
+          "usage": "Lay out student ID cards for in-house printing and lamination."
+        },
+        {
+          "name": "Adobe Illustrator",
+          "usage": "Hands-on experience with vector graphics."
+        },
+        {
+          "name": "Adobe InDesign",
+          "usage": "Hands-on experience with page layout."
+        },
+        {
+          "name": "Adobe After Effects",
+          "usage": "Create and edit videos."
+        },
+        {
+          "name": "Maxon Cinema 4D",
+          "usage": "Explore 3D scenes through self-directed tutorials and hands-on practice."
         }
       ]
     }

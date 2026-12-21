@@ -295,10 +295,10 @@ if [ -z "$UPDATE_SUMMARY" ]; then
     if [ -z "$SAN_COMMITS" ]; then
         UPDATE_SUMMARY="- ✅ Internal release tooling updates"
     else
-        # Choose desired number of bullets and avoid mid-word cutoffs
+        # Limit the number of entries, keeping each reviewed commit subject intact.
         UPDATE_SUMMARY=$(echo "$SAN_COMMITS" \
             | head -n "$DESIRED_COUNT" \
-            | awk '{ s=$0; if (length(s)>100) { s=substr(s,1,100); while (length(s)>0 && substr(s,length(s),1)!=" ") s=substr(s,1,length(s)-1); } print "- ✅ " s }')
+            | sed 's/^/- ✅ /')
     fi
     # Ensure we at least mention the version bump
     if [ -z "$UPDATE_SUMMARY" ]; then
@@ -378,8 +378,8 @@ git tag "v$NEW_VERSION"
 echo "✅ Created tag v$NEW_VERSION"
 
 # Push changes (including the previous unpushed commits)
-echo "📤 Pushing all commits and tags to remote..."
 if [[ "$LOCAL_ONLY" == 0 ]]; then
+    echo "📤 Pushing main and the release tag..."
     git push origin main
     git push origin "v$NEW_VERSION"
 else

@@ -1,13 +1,8 @@
 {
   "_comment": [
-    "Authoritative employment facts and banned claims for davidoncloud.com.",
-    "Source of truth is the job-search skill at:",
-    "  H:\\Other computers\\My laptop\\Personal Documents\\Resume Edits\\.claude\\skills\\tailor-tech-resume\\",
-    "  (SKILL.md 'Non-negotiable facts', references/evidence-bank.md, references/document-production.md)",
-    "This file is a MIRROR of that source so the site can be checked offline. When the source changes,",
-    "update this file in the same commit as the content change. Never edit site copy to disagree with it."
+    "Public content requirements for the website and its printable documents."
   ],
-  "_sourceCheckedOn": "2026-11-07",
+  "_sourceCheckedOn": "2026-12-21",
   "requiredPhrases": {
     "js/experience.json": [
       "IT Application/Production Support Analyst",
@@ -19,76 +14,88 @@
       "Aug. 2025",
       "Mar. 2017",
       "Aug. 2023",
-      "Federal University of Technology, Akure"
+      "Federal University of Technology, Akure",
+      "System Programmer / Head of the System Programmer’s Office",
+      "IT Systems Support and Computer Instructor",
+      "250+ students across semesters",
+      "4,000+ cumulative users",
+      "800+ student records per cycle",
+      "250+ reports per academic or programme cycle",
+      "Dynamics 365 Customer Engagement (CRM)",
+      "July 2026",
+      "Gradent",
+      "SMARTY",
+      "about 200 hours a year",
+      "300+ pull requests",
+      "biometric registration software",
+      "Power Automate"
     ],
     "js/about.json": [
-      "9+ years"
-    ]
-  },
-  "bannedPhrases": {
-    "_note": "Unsupported metrics and withdrawn display conventions. Checked across all CMS JSON, both HTML pages, every case study in docs/case-studies, and the resume PDF text. Linking to https://www.theanchorcoach.com as a project source is fine; appending it to the employer line is not.",
-    "global": [
-      "99.9%",
-      "99% uptime",
-      "40%",
-      "60% processing",
-      "8,000+ records",
-      "Anchor Coaching (www.",
-      "Full-Stack Developer for Anchor",
-      "Independent Practice",
-      "independent consultant",
-      "Self-employed",
-      "freelance",
-      "March 2026",
-      "February–July 2026",
-      "Computer IT Instructor"
-    ]
-  },
-  "bannedInExperience": {
-    "_note": "Anchor must never read as ongoing, and no generic umbrella entry may sit beside it.",
-    "patterns": [
-      "Aug\\. 2025 . Present",
-      "Mar\\. 2026 . present",
-      "Anchor[^\"]{0,40}Present",
-      "Systems Consultant",
-      "Full-Stack Developer & Systems"
+      "team of three",
+      "Gradent",
+      "SMARTY"
+    ],
+    "js/hero.json": [
+      "Application and systems support"
+    ],
+    "js/projects.json": [
+      "Gradent",
+      "SMARTY",
+      "about 200 hours a year",
+      "biometric registration software",
+      "4,000+ cumulative users",
+      "System Programmer / Head of the System Programmer’s Office"
     ]
   },
   "resume": {
-    "path": "docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf",
+    "path": "docs/T-David-Matthew-Resume.pdf",
     "mustContain": [
       "TOPE DAVID MATTHEW",
       "IT Application/Production Support Analyst",
       "Anchor Coaching",
-      "Sept 2025",
-      "Sept 2026",
+      "September 2025",
+      "September 2026",
       "Pures College of Technology",
       "Federal University of Technology, Akure",
       "Master of Technology",
-      "Bachelor of Technology"
-    ],
-    "mustNotContain": [
-      "99.9%",
-      "40%",
-      "Present",
-      "(Contract)",
-      "theanchorcoach.com",
-      "Independent",
-      "Full-Stack Developer"
+      "Bachelor of Technology",
+      "Application Support Analyst",
+      "IT Systems Support and Computer Instructor",
+      "System Programmer / Head of the System Programmer’s Office",
+      "December 2025",
+      "July 2026",
+      "January 2024",
+      "August 2025",
+      "March 2017",
+      "August 2023",
+      "AI Training Data Scientist / Data Analyst",
+      "Outlier",
+      "Computer Science (ICT) Teacher",
+      "Community Secondary School, Agulu-Awka",
+      "December 2014",
+      "August 2015",
+      "300+ pull requests",
+      "200 hours",
+      "Loyalist College",
+      "Power Automate",
+      "Gradent",
+      "continuing education centre with 4,000+ cumulative users"
     ],
     "mustNotContainChars": [
       "—"
     ],
     "_charNote": "Em dash (U+2014) is banned as a prose interrupter in resumes. En dash in date ranges is allowed.",
-    "maxPages": 2,
+    "maxPages": 1,
     "educationMustNotMatch": "(Master|Bachelor) of Technology[^\\n]*(19|20)\\d{2}",
-    "_eduNote": "Education carries degree and institution only; never a year or a date range."
+    "_eduNote": "Education carries degree and institution only; never a year or a date range.",
+    "minLinks": 3,
+    "legacyPath": "docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf"
   },
   "structuralFloors": {
     "_note": "Guards against silently losing content that already exists. Raise these when content is deliberately added; never lower them without saying so.",
     "js/projects.json": {
       "key": "projects",
-      "minCount": 21
+      "minCount": 25
     },
     "js/experience.json": {
       "key": "entries",
@@ -97,10 +104,6 @@
     "js/skills.json": {
       "key": "categories",
       "minCount": 9
-    },
-    "js/testimonials.json": {
-      "key": "entries",
-      "minCount": 2
     },
     "js/script-library.json": {
       "key": "entries",
@@ -187,7 +190,9 @@
     "robots.txt",
     "sitemap.xml",
     "llms.txt",
-    "site.webmanifest"
+    "site.webmanifest",
+    "docs/T-David-Matthew-Resume.pdf",
+    "docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf"
   ],
   "seo": {
     "_note": "Recruiter-facing discoverability floors. The full legal name must be present and machine-readable.",
@@ -207,5 +212,37 @@
         "application/ld+json"
       ]
     }
-  }
+  },
+  "roles": [
+    [
+      "Anchor Coaching",
+      "IT Application/Production Support Analyst",
+      "Sept. 2025 - Sept. 2026",
+      "Remote, North York, ON"
+    ],
+    [
+      "Outlier",
+      "AI Training Data Scientist / Data Analyst",
+      "Dec. 2025 - July 2026",
+      "Remote, North York, ON"
+    ],
+    [
+      "Pures College of Technology",
+      "IT Systems Support and Computer Instructor",
+      "Jan. 2024 - Aug. 2025",
+      "Scarborough, ON"
+    ],
+    [
+      "Federal University of Technology, Akure - Centre for Continuing Education",
+      "System Programmer / Head of the System Programmer’s Office",
+      "Mar. 2017 - Aug. 2023",
+      "Nigeria"
+    ],
+    [
+      "Community Secondary School, Agulu-Awka",
+      "Computer Science (ICT) Teacher",
+      "Dec. 2014 - Aug. 2015",
+      "Nigeria"
+    ]
+  ]
 }

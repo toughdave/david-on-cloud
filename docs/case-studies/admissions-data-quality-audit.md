@@ -1,26 +1,19 @@
-# Admissions Data Quality Audit
+# Checking admissions records
 
 ## Project Summary
-Conducted systematic audits of multi-intake admissions datasets at a federal university, reconciling applicant records across identity fields, eligibility criteria, and enrollment status to ensure data integrity before final approvals for 2,000+ applicants per cycle. Validation workflows used advanced lookup formulas, deduplication rules, and eligibility logic to systematically cross-reference submissions against institutional admission criteria.
+I compared applicant IDs, programme choices and eligibility across intake lists so registration staff could review conflicting entries before enrolment.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), this audit pattern was used to verify admissions rosters before committee sign-off each intake cycle. The institution's Gradent data processing platform was used alongside Excel and Google Sheets to extract audit exports, reconcile discrepancies between portal submissions and backend records, and deliver clean, verified rosters to admissions committees. Variance summary reports and sign-off documentation packets gave department heads clear visibility into correction actions taken, residual error rates, and data quality metrics.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I processed applications from several regions. A repeated name alone could not tell me whether two rows belonged to the same applicant.
 
-## Current Implementation
-I now maintain the same rules through script-driven validation assets and reusable configuration files. Field completeness, score thresholds, and eligibility logic stay consistent across cycles using the config-driven rules engine.
+## How I matched records
+I compared applicant identifiers across intake lists, checked the programme and eligibility fields, and referred to the original application when entries disagreed. This gave registration staff a short list of applications to verify.
 
-## Results and Impact
-- Applicants reviewed: 2,000+ per multi-intake audit cycle
-- Residual error rate after cleanup and verification: 0.8%
-- Validation rule sets: 4 (ID, eligibility, duplicates, missing fields)
+## Example check
+In the sample, two rows can share an ID but list different programmes. The check keeps both rows visible until someone verifies the original choice.
 
-## Deliverables
-- Data quality scripts: https://github.com/toughdave/scripting/tree/main/scripts/python/data_quality
-- Rules validator: `scripts/python/data_quality/config_rules_validator.py`
-- Validation rule sample: `data/sample/validation_rules.json`
+## A closer look
+Consider two forms with the same identifier. Spaces or a difference in letter case can be resolved on a working copy. If the programmes still differ, the original application is needed. A duplicate name alone is never enough to merge records.
 
-## Technical Notes
-- Rule categories: required fields, score range thresholds, duplicate identity checks, conditional eligibility conditions.
-- Outputs include row-level violation queues for manual review and summary metadata for sign-off.
-- Repeatable audit procedures standardized how incoming applicant data was reviewed across multiple intake cycles.
-- Config-driven approach allows rule definitions to be updated without modifying validation logic.
+## Related material
+https://github.com/toughdave/scripting/tree/main/google-sheets/apps-script

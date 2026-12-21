@@ -1,25 +1,16 @@
-# Examination Integrity Monitoring
+# Verifying students at exam check-in
 
 ## Project Summary
-Designed and implemented a multi-layered examination integrity workflow integrating biometric identity verification, CCTV-based monitoring, and structured incident reporting to strengthen compliance and audit readiness across 12+ high-stakes examination cycles.
+I designed and shipped biometric registration software, brought ID card production in-house and checked exam attendance against the scripts handed in.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), this workflow supported high-stakes exam operations where biometric fingerprint devices authenticated student identities before hall entry, CCTV footage was systematically logged, and incident reports were captured using standardized templates aligned with institutional compliance standards.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I built and operated the software used to register students and verify them at the exam hall. I captured fingerprints and photos at enrolment and checked each student before entry.
 
-## Current Implementation
-I continue maintaining the same control flow as checklist-driven templates in personal operations projects for readiness drills and audit reporting.
+## From enrolment to exam day
+I used the enrolment photos to design, print and laminate ID cards in our office, taking over work previously outsourced. After each sitting I compared the number of submitted answer scripts with the number of students verified online.
 
-## Results and Impact
-- Verification compliance rate: 98%
-- Exam cycles covered: 12+
-- Critical gaps in incident handling: 0
+## Example check
+The walkthrough uses a test case to distinguish a faulty reader from an identity mismatch that needs staff review. It contains no student records.
 
-## Deliverables
-- Biometric verification setup and calibration procedures
-- CCTV monitoring workflow with incident logging templates
-- Audit trail documentation linking verification records, footage timestamps, and incident reports
-
-## Technical Notes
-- Biometric devices were calibrated and tested before each examination period.
-- CCTV workflows maintained chain-of-custody for recorded footage used in post-exam reviews.
-- Incident templates captured irregularities with enough detail for disciplinary and audit processes.
+## A closer look
+The escalation record separates the time and location of a device fault from the private identity decision. Staff can then replace a faulty unit without losing the case that needs review.

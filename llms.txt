@@ -1,5 +1,5 @@
 # David On Cloud Portfolio
-> Systems and Data Analyst portfolio with project summaries, work context, current implementation notes, and impact records.
+> Application and systems support portfolio with project summaries, work context, technical checks and outcomes.
 
 Primary content is maintained in CMS-managed JSON files and rendered into website sections. Use the Markdown pages below for efficient retrieval, and use JSON sources for canonical structured values.
 

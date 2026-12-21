@@ -3,7 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const problems = [];
-const resourceKeys = new Set(['href', 'image', 'pdf', 'resumePath', 'profileImage', 'src', 'link', 'sourceUrl', 'formAction', 'url']);
+const resourceKeys = new Set(['href', 'image', 'thumbnail', 'thumbnailSmall', 'backgroundImage', 'insetImage', 'pdf', 'resumePath', 'profileImage', 'src', 'link', 'sourceUrl', 'formAction', 'url']);
 
 function checkReference(value, source, base = root) {
     if (typeof value !== 'string' || !value || value.startsWith('#')) return;

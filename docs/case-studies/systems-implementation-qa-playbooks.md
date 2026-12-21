@@ -1,25 +1,16 @@
-# Systems Implementation & QA Playbooks
+# Testing an academic systems change
 
 ## Project Summary
-Created comprehensive implementation checklists, quality assurance scripts, and standardized documentation to bring consistency and repeatability to software rollouts, lab environment provisioning, and technical deployment workflows across classroom and examination environments.
+I worked with central IT on registration and results changes. This example follows one student record from registration through to the published result.
 
 ## Work Context
-Across FUTA (Systems & Data Analyst / System Programmer, 2017–2023) and Pures College (IT Systems Support and Computer Instructor, 2024–2025), these playbooks stabilized rollouts and reduced configuration drift across teams. Testing gates, compatibility checks, and rollback procedures were defined for each deployment phase.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. The admissions, registration and exam systems my team supported served 4,000+ cumulative users over the years. I brought the Centre’s requirements to the university’s central IT department.
 
-## Current Implementation
-I continue maintaining the same checklist-first model in personal projects to keep deployments repeatable and auditable, with version-tracked playbooks covering common installation and configuration scenarios.
+## What I checked
+After importing results, I checked that individual marks still belonged to the right registrations. A matching total alone could miss a mark assigned to the wrong student.
 
-## Results and Impact
-- Deployments standardized: 30+
-- Setup time improvement: 15% faster
-- Playbooks maintained: 6 (install, QA, rollback, docs, onboarding, reset)
+## Example check
+The checklist pairs expected and observed results for user acceptance testing (UAT). It records discrepancies, who will review them and when to stop or roll back a release.
 
-## Deliverables
-- Step-by-step QA scripts covering pre-deployment checks, installation verification, and post-deployment testing
-- Handoff checklists capturing configuration details, version information, and known-issue workarounds
-- Living library of deployment playbooks for development tools, OS configuration, VM setup, and network services
-
-## Technical Notes
-- Playbook scope: Eclipse, VS Code, MySQL installation; OS configuration; VM setup; network service provisioning.
-- Each playbook includes version tracking to stay current with software updates.
-- Rollback procedures are documented alongside forward deployment steps.
+## A closer look
+For a test student, check registration, permissions and the published result. Record the expected and observed values together. A mismatch needs an owner and a decision before sign-off.

@@ -43,4 +43,5 @@ function initializeContactForm(form, request = fetch) {
 }
 
 if (typeof document !== 'undefined') initializeContactForm(document.getElementById('contactForm'));
+/* global module */
 if (typeof module !== 'undefined') module.exports = { initializeContactForm };

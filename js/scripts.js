@@ -1,35 +1,36 @@
 /* ===== CONFIGURATION ===== */
 window.siteConfig = {
     settings: {
-        shootingStarInterval: 25000,
         defaultFunMode: false,
-        defaultTheme: 'light',
+        defaultTheme: 'dark',
         primaryNavOrder: ['hero', 'about', 'experience', 'projects'],
-        secondaryNavOrder: ['skills', 'toolsPlatforms', 'scriptLibrary', 'process', 'testimonials'],
+        secondaryNavOrder: ['skills', 'scriptLibrary', 'process', 'testimonials'],
         customNavItems: [],
-        vanta: {
-            dark: { color: "#7c3aed", color2: "#6366f1", backgroundColor: "#0f172a" },
-            light: { color: "#667eea", color2: "#f8fafc", backgroundColor: "#f8fafc" }
-        }
+
     }
 };
 
 const DEBUG_MODE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 const debugLog = (...args) => {
+    // eslint-disable-next-line no-console -- Local diagnostics only.
     if (DEBUG_MODE) console.log(...args);
 };
 const debugWarn = (...args) => {
+    // eslint-disable-next-line no-console -- Local diagnostics only.
     if (DEBUG_MODE) console.warn(...args);
 };
 
-// Load external config
-fetch('js/config.json?v=' + Date.now())
-    .then(response => response.json())
+// Reuse the same CMS response as site-loader.js, including on a slow connection.
+window.__portfolioConfigRequest ??= fetch('js/config.json')
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null);
+window.__portfolioConfigRequest
     .then(data => {
         if (data && data.settings) {
             window.siteConfig.settings = { ...window.siteConfig.settings, ...data.settings };
 
-            const storedTheme = localStorage.getItem('theme');
+            let storedTheme;
+            try { storedTheme = localStorage.getItem('theme'); } catch { /* Storage is optional. */ }
             if (!storedTheme) {
                 const configuredTheme = window.siteConfig.settings.defaultTheme === 'dark' ? 'dark' : 'light';
                 document.documentElement.setAttribute('data-theme', configuredTheme);
@@ -38,16 +39,10 @@ fetch('js/config.json?v=' + Date.now())
             if (typeof document !== 'undefined') {
                 document.dispatchEvent(new Event('siteconfig:loaded'));
             }
-            // Re-initialize effects if config loaded after page load
-            if (document.readyState === 'complete') {
-                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                if (typeof initVanta === 'function') initVanta();
-            }
+
         }
     })
     .catch(() => debugLog('Using default config'));
-
-const MODIFIED_MATCH_TOLERANCE_MS = 60 * 1000;
 
 const escapeHTML = (value) => {
     const node = document.createElement('div');
@@ -91,12 +86,6 @@ const sanitizeUrl = (value, options = {}) => {
     } catch (_err) {
         return fallback;
     }
-};
-
-const parseDateValue = (value) => {
-    if (!value) return null;
-    const date = value instanceof Date ? value : new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
 };
 
 // Optional analytics (Umami). Does nothing if the script is absent or blocked,
@@ -186,29 +175,66 @@ const renderCaseStudyMarkdown = (source) => {
     return out.join('');
 };
 
-const hasMeaningfulModification = (postedValue, modifiedValue) => {
-    const modifiedDate = parseDateValue(modifiedValue);
-    if (!modifiedDate) return false;
-    const postedDate = parseDateValue(postedValue);
-    if (!postedDate) return true;
-    return Math.abs(modifiedDate.getTime() - postedDate.getTime()) > MODIFIED_MATCH_TOLERANCE_MS;
+// Publication timestamps determine display order, never the period of the work.
+const projectContext = project => [project.workType, project.workPeriod]
+    .filter(Boolean).map(escapeHTML).join(' · ');
+
+// Lazy cards can use their actual layout width. Older browsers get a conservative estimate.
+const coverAttributes = (project, sizes, detail = false) => {
+    const clean = url => sanitizeUrl(url, {allowHash: false, allowMailto: false, fallback: ''});
+    const small = clean(project.thumbnailSmall);
+    const src = clean(detail && !small ? project.image : project.thumbnail || project.image);
+    const alt = escapeHTML(project.imageAlt || project.title || '');
+    const attrs = `src="${escapeHTML(src)}" alt="${alt}" loading="lazy" decoding="async"`;
+    if (!small || !project.thumbnail || !src || /[,\s]/.test(src + small)) return attrs;
+    return `${attrs} width="1200" height="800" sizes="auto, ${sizes}" srcset="${escapeHTML(small)} 720w, ${escapeHTML(src)} 1200w"`;
 };
 
 // Load and render projects dynamically
+const showProjectFallback = (message) => {
+    const container = document.querySelector('#projectsList, #projectsCarousel');
+    if (!container) return;
+    const section = container.closest('section');
+    section.querySelectorAll('.fun-project-filters, .carousel-nav').forEach(control => control.hidden = true);
+    if (container.querySelector('.case-directory a')) return;
+    const note = document.createElement('p');
+    note.className = 'project-fallback';
+    note.setAttribute('role', 'status');
+    note.textContent = message + ' ';
+    const link = document.createElement('a');
+    link.href = 'projects/booking-conflict-prevention-postgresql.html';
+    link.textContent = 'Read the booking case study';
+    note.appendChild(link);
+    container.replaceChildren(note);
+};
+
 const loadProjects = () => {
-    fetch('js/projects.json?v=' + Date.now())
+    fetch('js/projects.json')
         .then(response => response.json())
         .then(data => {
-            if (!data || !data.projects) return;
+            if (!Array.isArray(data?.projects)) throw Error('Missing project list');
             
             const projectsList = document.getElementById('projectsList');
             const projectsCarousel = document.getElementById('projectsCarousel');
             const allProjects = (Array.isArray(data.projects) ? data.projects : []).filter(project => project && project.hidden !== true);
             window.portfolioProjects = allProjects;
+            const visibleProjects = projectsCarousel
+                ? allProjects.filter(p => p.featured).sort((a, b) =>
+                    (a.featuredOrder || Infinity) - (b.featuredOrder || Infinity))
+                : allProjects;
+            if (visibleProjects.length === 0) {
+                showProjectFallback('There are no projects in this collection.');
+                return;
+            }
+            const categories = new Set(visibleProjects.map(project => project.category));
+            document.querySelectorAll('#projects [data-filter]').forEach(button => {
+                button.hidden = button.dataset.filter !== 'all' && !categories.has(button.dataset.filter);
+            });
             const getProjectSummary = (project) => project.summary || project.description || '';
-            const isMobileCarousel = window.matchMedia('(max-width: 768px)').matches;
-            const getCarouselSummary = (project) => {
-                if (isMobileCarousel && project.mobileSummary) return project.mobileSummary;
+            const compactCards = window.matchMedia('(max-width: 768px)');
+            const cardSummaries = new Map();
+            const getCardSummary = (project) => {
+                if (compactCards.matches && project.mobileSummary) return project.mobileSummary;
                 return getProjectSummary(project);
             };
             const getProjectDetails = (project) => Array.isArray(project.details) ? project.details : [];
@@ -218,14 +244,17 @@ const loadProjects = () => {
                 const payload = {
                     id: project.id || '',
                     title: project.title,
+                    workType: project.workType,
+                    workPeriod: project.workPeriod,
                     summary,
                     details: getProjectDetails(project),
                     impact: getProjectImpact(project),
                     tags: project.tags || [],
                     image: project.image,
+                    imageAlt: project.imageAlt,
+                    thumbnail: project.thumbnail,
+                    thumbnailSmall: project.thumbnailSmall,
                     category: project.category || 'other',
-                    posted: project.posted,
-                    modified: project.modified,
                     link: project.link || '',
                     linkText: project.linkText || '',
                     sourceUrl: project.sourceUrl || '',
@@ -240,22 +269,17 @@ const loadProjects = () => {
             if (projectsList) {
                 projectsList.innerHTML = '';
                 const sortedProjects = [...allProjects].sort((a, b) => {
-                    return new Date(b.posted).getTime() - new Date(a.posted).getTime();
+                    return (a.galleryOrder || Infinity) - (b.galleryOrder || Infinity)
+                        || Date.parse(b.posted) - Date.parse(a.posted);
                 });
 
                 sortedProjects.forEach((project, index) => {
                     const uniqueId = `body-dyn-${index}`;
-                    const summary = getProjectSummary(project);
+                    const summary = getCardSummary(project);
                     const projectPayload = encodeProjectPayload(project);
                     const safeProjectPayload = escapeHTML(projectPayload);
                     const safeCategory = escapeHTML(project.category || 'other');
-                    const safeImage = escapeHTML(sanitizeUrl(project.image || '', {
-                        allowHash: false,
-                        allowMailto: false,
-                        fallback: ''
-                    }));
                     const safeTitle = escapeHTML(project.title || '');
-                    const safePosted = escapeHTML(project.posted || '');
                     const safeSummary = escapeHTML(summary);
                     const tagsHtml = (project.tags || []).map(tag => 
                         `<span class="px-2 py-1 bg-gray-100 rounded-full text-xs">${escapeHTML(tag)}</span>`
@@ -267,11 +291,11 @@ const loadProjects = () => {
                         <div data-aos="fade-up" class="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full flex flex-col md:flex-row project-card" data-category="${safeCategory}" data-project="${safeProjectPayload}" style="position:relative;">
                             ${publishedSticker}
                             <div class="w-full md:w-1/3 flex-shrink-0">
-                                <img src="${safeImage}" alt="${safeTitle}" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                                <img ${coverAttributes(project, '(max-width: 768px) 94vw, 540px')} class="w-full h-full">
                             </div>
                             <div class="p-8 flex flex-col flex-1 justify-start">
-                                <div class="project-times-row project-times-row--top">
-                                    <time class="project-time project-time-posted" data-posted="${safePosted}" datetime="${safePosted}"></time>
+                                <div class="project-times-row">
+                                    <span class="project-work-context">${projectContext(project)}</span>
                                 </div>
                                 <h3 class="text-xl font-semibold mb-2">${safeTitle}</h3>
                                 <p class="text-gray-600 card-body" id="${uniqueId}">
@@ -295,43 +319,20 @@ const loadProjects = () => {
                         </div>
                     `;
                     projectsList.insertAdjacentHTML('beforeend', cardHtml);
+                    cardSummaries.set(projectsList.lastElementChild.querySelector('.card-body'), project);
                 });
             }
 
             // 2. Render Home Page (Carousel View - Featured Only)
             if (projectsCarousel) {
                 projectsCarousel.innerHTML = '';
-                const featuredProjects = allProjects.filter(p => p.featured);
-                
-                // Weighted Random Shuffle: Random but slightly favoring recent
-                if (featuredProjects.length > 0) {
-                    const times = featuredProjects.map(p => new Date(p.modified || p.posted).getTime());
-                    const maxTime = Math.max(...times);
-                    const minTime = Math.min(...times);
-                    const timeRange = maxTime - minTime || 1;
-
-                    featuredProjects.forEach(p => {
-                        const timeVal = new Date(p.modified || p.posted).getTime();
-                        const normTime = (timeVal - minTime) / timeRange; // 0.0 (oldest) to 1.0 (newest)
-                        // Score = Random (0-1) + Recency Bias (0-0.5)
-                        // Higher score = appears earlier
-                        p._shuffleScore = Math.random() + (normTime * 0.5);
-                    });
-                    featuredProjects.sort((a, b) => b._shuffleScore - a._shuffleScore);
-                }
-
+                const featuredProjects = visibleProjects;
                 featuredProjects.forEach((project) => {
-                    const summary = getCarouselSummary(project);
+                    const summary = getCardSummary(project);
                     const projectPayload = encodeProjectPayload(project);
                     const safeProjectPayload = escapeHTML(projectPayload);
                     const safeCategory = escapeHTML(project.category || 'other');
-                    const safeImage = escapeHTML(sanitizeUrl(project.image || '', {
-                        allowHash: false,
-                        allowMailto: false,
-                        fallback: ''
-                    }));
                     const safeTitle = escapeHTML(project.title || '');
-                    const safePosted = escapeHTML(project.posted || '');
                     const safeSummary = escapeHTML(summary);
                     const tagsHtml = (project.tags || []).map(tag => 
                         `<span class="project-tag">${escapeHTML(tag)}</span>`
@@ -342,10 +343,10 @@ const loadProjects = () => {
                     const cardHtml = `
                         <div class="project-card" data-aos="fade-up" data-category="${safeCategory}" data-project="${safeProjectPayload}">
                             ${publishedStickerC}
-                            <img src="${safeImage}" alt="${safeTitle}" loading="lazy" decoding="async">
+                            <img ${coverAttributes(project, '(max-width: 767px) 88vw, 380px')}>
                             <div class="project-card-content">
-                                <div class="project-times-row project-times-row--top">
-                                    <time class="project-time project-time-posted" data-posted="${safePosted}" datetime="${safePosted}"></time>
+                                <div class="project-times-row">
+                                    <span class="project-work-context">${projectContext(project)}</span>
                                 </div>
                                 <h3>${safeTitle}</h3>
                                 <p>${safeSummary}</p>
@@ -361,11 +362,21 @@ const loadProjects = () => {
                         </div>
                     `;
                     projectsCarousel.insertAdjacentHTML('beforeend', cardHtml);
+                    cardSummaries.set(projectsCarousel.lastElementChild.querySelector('.project-card-content > p'), project);
                 });
                 
                 // Trigger carousel readiness (if logic depends on content presence)
                 if (window.initCarousel) window.initCarousel();
             }
+
+            // A phone rotation or a change of preview width must not leave the wrong summary in place.
+            compactCards.addEventListener('change', () => {
+                for (const [paragraph, project] of cardSummaries) {
+                    if (paragraph) paragraph.textContent = getCardSummary(project);
+                }
+                window.refreshProjectOverflow?.();
+                window._equalizeCarouselCards?.();
+            });
 
             // Re-initialize components
             if (typeof feather !== 'undefined') feather.replace();
@@ -374,7 +385,6 @@ const loadProjects = () => {
             if (typeof window.updateViewLinks === 'function') window.updateViewLinks();
             if (typeof window.openRequestedProject === 'function') window.openRequestedProject();
             if (typeof window.refreshProjectOverflow === 'function') window.refreshProjectOverflow();
-            if (typeof updateTimes === 'function') updateTimes();
             
             // Refresh AOS
             if (typeof AOS !== 'undefined') {
@@ -405,44 +415,20 @@ const loadProjects = () => {
             }
 
         })
-        .catch(err => console.error('Error loading projects:', err));
+        .catch(err => {
+            debugWarn('Error loading projects:', err);
+            showProjectFallback('The gallery could not load.');
+        });
 };
 
 /* ===== DARK MODE THEME SWITCHER ===== */
 // Initialize theme before page renders to prevent flash
 (function() {
-    const savedTheme = localStorage.getItem('theme') || window.siteConfig?.settings?.defaultTheme || 'light';
+    let savedTheme = window.siteConfig?.settings?.defaultTheme || 'dark';
+    try { savedTheme = localStorage.getItem('theme') || savedTheme; } catch { /* Storage is optional. */ }
     const normalizedTheme = savedTheme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', normalizedTheme);
 })();
-
-/* ===== DEFERRED MAP EMBED ===== */
-// The contact map pulls in roughly 400KB of Google scripts. The page scrolls
-// inside a snap container, which defeats the browser's own loading="lazy"
-// distance check, so the iframe keeps its address in data-src until the
-// contact section is close to view. Visitors who never scroll there skip it.
-const loadDeferredFrame = (frame) => {
-    const src = frame.getAttribute('data-src');
-    if (!src) return;
-    frame.setAttribute('src', src);
-    frame.removeAttribute('data-src');
-};
-document.addEventListener('DOMContentLoaded', () => {
-    const frames = document.querySelectorAll('iframe[data-src]');
-    if (!frames.length) return;
-    if (!('IntersectionObserver' in window)) {
-        frames.forEach(loadDeferredFrame);
-        return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            loadDeferredFrame(entry.target);
-            observer.unobserve(entry.target);
-        });
-    }, { rootMargin: '600px 0px' });
-    frames.forEach(frame => observer.observe(frame));
-});
 
 // The experience cards carry about 225KB of photos as CSS backgrounds, and
 // browsers fetch every rendered background at once. CSS withholds them while
@@ -464,119 +450,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ===== INITIALIZATION ===== */
 // Initialize AOS animations
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('site-active');
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const scrollBehavior = () => reducedMotionQuery.matches ? 'instant' : 'smooth';
 if (typeof AOS !== 'undefined') {
     AOS.init({
         duration: 800,
         easing: 'ease-in-out',
         once: true,
-        disable: prefersReducedMotion
+        disable: reducedMotionQuery.matches
     });
+    document.documentElement.classList.add('aos-ready');
 } else {
     debugWarn('[AOS] Skipped: AOS library not available.');
 }
 
-    // Initialize Vanta.js background
-    let vantaEffect = null;
-    document.addEventListener('vanta:change', () => initVanta());
-    let vantaLoading = null;
-    const loadVanta = () => {
-        if (!vantaLoading) {
-            const load = src => new Promise((resolve, reject) => {
-                const script = document.createElement('script');
-                script.src = src;
-                script.onload = resolve;
-                script.onerror = reject;
-                document.head.appendChild(script);
-            });
-            vantaLoading = load('/static/vendor/three/three.min.js')
-                .then(() => load('/static/vendor/vanta/vanta.globe.min.js'))
-                .catch(error => { vantaLoading = null; throw error; });
-        }
-        return vantaLoading;
-    };
-    const initVanta = () => {
-        if (!document.body.classList.contains('fun-mode') || document.body.classList.contains('fun-vanta-off')) {
-            if (vantaEffect) { vantaEffect.destroy(); vantaEffect = null; }
-            return;
-        }
-        if (prefersReducedMotion) {
-            debugLog('[Vanta] Skipped: prefers-reduced-motion is enabled');
-            return;
-        }
-        if (!document.getElementById('vanta-bg')) {
-            debugWarn('[Vanta] Skipped: #vanta-bg element not found');
-            return;
-        }
-        if (typeof VANTA === 'undefined' || typeof VANTA.GLOBE !== 'function') {
-            loadVanta().then(initVanta).catch(() => debugWarn('[Vanta] Optional background could not load.'));
-            return;
-        }
-        if (typeof THREE === 'undefined') {
-            debugWarn('[Vanta] Skipped: THREE.js not available. CDN may have failed to load.');
-            return;
-        }
-        try {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            // Destroy existing instance if parameters need to change
-            if (vantaEffect) {
-                vantaEffect.destroy();
-                vantaEffect = null;
-            }
-            vantaEffect = VANTA.GLOBE({
-                el: '#vanta-bg',
-                THREE: THREE,
-                mouseControls: true,
-                touchControls: true,
-                gyroControls: false,
-                minHeight: 200.00,
-                minWidth: 200.00,
-                scale: 1.00,
-                color: isDark ? window.siteConfig.settings.vanta.dark.color : window.siteConfig.settings.vanta.light.color,
-                color2: isDark ? window.siteConfig.settings.vanta.dark.color2 : window.siteConfig.settings.vanta.light.color2,
-                backgroundColor: isDark ? window.siteConfig.settings.vanta.dark.backgroundColor : window.siteConfig.settings.vanta.light.backgroundColor,
-                backgroundAlpha: isDark ? 0 : 1,
-                size: 0.8,
-                scaleMobile: 1.50
-            });
-            debugLog('[Vanta] Globe initialized successfully');
-            // Fade in vanta after a short delay so page background is visible first
-            const vantaEl = document.getElementById('vanta-bg');
-            if (vantaEl) {
-                setTimeout(() => vantaEl.classList.add('vanta-ready'), 400);
-            }
-        } catch (err) {
-            console.error('[Vanta] Initialization failed:', err);
-        }
-    };
-    
-    // Single init path: wait for page load, then delay so background renders first
-    window.addEventListener('load', () => {
-        setTimeout(() => { if (!vantaEffect) initVanta(); }, 600);
-    });
-
-    /* ===== VANTA VERTICAL PARALLAX ===== */
-    let vantaParallaxTicking = false;
-    const vantaBgEl = document.getElementById('vanta-bg');
-    const isMobileScrollReduce = window.matchMedia('(max-width: 768px)').matches;
-    if (vantaBgEl && !isMobileScrollReduce) {
-        window.addEventListener('scroll', () => {
-            if (!vantaParallaxTicking) {
-                vantaParallaxTicking = true;
-                requestAnimationFrame(() => {
-                    const scrollY = window.scrollY || window.pageYOffset;
-                    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-                    const scrollFraction = maxScroll > 0 ? scrollY / maxScroll : 0;
-                    const maxParallax = window.innerHeight * 0.12;
-                    vantaBgEl.style.transform = `translateY(${scrollFraction * maxParallax}px)`;
-                    vantaParallaxTicking = false;
-                });
-            }
-        }, { passive: true });
-    }
-
-    /* ===== ENHANCED CAROUSEL WITH INFINITE LOOP ===== */
-    document.addEventListener('DOMContentLoaded', function() {
+/* ===== ENHANCED CAROUSEL WITH INFINITE LOOP ===== */
+document.addEventListener('DOMContentLoaded', function() {
     const isMobileScrollReduce = window.matchMedia('(max-width: 768px)').matches;
     if (isMobileScrollReduce) {
         let scrollTimer = null;
@@ -588,184 +478,197 @@ if (typeof AOS !== 'undefined') {
             }, 200);
         }, { passive: true });
     }
-        const carousel = document.getElementById('projectsCarousel');
-        const leftBtn = document.getElementById('scrollLeft');
-        const rightBtn = document.getElementById('scrollRight');
+    const carousel = document.getElementById('projectsCarousel');
+    const leftBtn = document.getElementById('scrollLeft');
+    const rightBtn = document.getElementById('scrollRight');
         
-        if (!carousel || !leftBtn || !rightBtn) return;
+    if (!carousel || !leftBtn || !rightBtn) return;
 
-        // DYNAMIC getter for cards
-        const getCards = () => Array.from(carousel.querySelectorAll('.project-card'));
+    // DYNAMIC getter for cards
+    const getCards = () => Array.from(carousel.querySelectorAll('.project-card'));
         
-        // Visible = not dimmed AND not hidden by filters
-        const getVisibleCards = () => getCards().filter(c =>
-            !c.classList.contains('fun-filter-dim') && !c.classList.contains('fun-filter-hidden')
-        );
+    // Visible = not dimmed AND not hidden by filters
+    const getVisibleCards = () => getCards().filter(c =>
+        !c.classList.contains('fun-filter-dim') && !c.classList.contains('fun-filter-hidden')
+    );
 
-        // Find the card closest to the carousel centre (among visible cards only)
-        const getActiveVisibleIndex = () => {
-            const visible = getVisibleCards();
-            if (visible.length === 0) return -1;
+    // Find the card closest to the carousel centre (among visible cards only)
+    const getActiveVisibleIndex = () => {
+        const visible = getVisibleCards();
+        if (visible.length === 0) return -1;
             
-            // Priority 1: If manual navigation just happened, trust the is-active class
-            const activeIdx = visible.findIndex(c => c.classList.contains('is-active'));
-            if (activeIdx !== -1 && manualNav) return activeIdx;
+        // Priority 1: If manual navigation just happened, trust the is-active class
+        const activeIdx = visible.findIndex(c => c.classList.contains('is-active'));
+        if (activeIdx !== -1 && manualNav) return activeIdx;
 
-            // Priority 2: If content fits (no scroll), trust is-active or default to 0
-            if (carousel.scrollWidth <= carousel.clientWidth + 5) {
-                return activeIdx !== -1 ? activeIdx : 0;
-            }
-            
-            // Priority 3: Geometric center (for scroll/swipe)
-            const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-            if (carousel.scrollLeft <= 10) return 0;
-            if (carousel.scrollLeft >= maxScroll - 10) return visible.length - 1;
-
-            const cx = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
-            let best = 0;
-            let bestDist = Infinity;
-            visible.forEach((card, i) => {
-                const r = card.getBoundingClientRect();
-                const d = Math.abs(r.left + r.width / 2 - cx);
-                if (d < bestDist) { bestDist = d; best = i; }
-            });
-            return best;
-        };
-
-        const setActiveCard = (card) => {
-            getCards().forEach(c => c.classList.remove('is-active'));
-            if (card) card.classList.add('is-active');
-        };
-
-        const scrollToCard = (card, behavior = 'smooth') => {
-            if (!card) return;
-            const cardW = card.getBoundingClientRect().width;
-            const target = card.offsetLeft - (carousel.clientWidth - cardW) / 2;
-            const max = carousel.scrollWidth - carousel.clientWidth;
-            if (carousel.scrollWidth <= carousel.clientWidth) return;
-            carousel.scrollTo({ left: Math.max(0, Math.min(target, max)), behavior });
-        };
-
-        // Navigation state
-        let manualNav = false;
-        let manualNavTimer;
-
-        // Navigate
-        function navigate(direction) {
-            const visible = getVisibleCards();
-            if (visible.length === 0) return;
-            
-            let curIdx = visible.findIndex(c => c.classList.contains('is-active'));
-            if (curIdx === -1) curIdx = getActiveVisibleIndex(); 
-            
-            let next;
-            if (direction === 'right') {
-                next = curIdx + 1 >= visible.length ? 0 : curIdx + 1;
-            } else {
-                next = curIdx - 1 < 0 ? visible.length - 1 : curIdx - 1;
-            }
-
-            const targetCard = visible[next];
-            manualNav = true;
-            clearTimeout(manualNavTimer);
-            
-            scrollToCard(targetCard, 'smooth');
-            setActiveCard(targetCard);
-            
-            manualNavTimer = setTimeout(() => { manualNav = false; }, 600);
+        // Priority 2: If content fits (no scroll), trust is-active or default to 0
+        if (carousel.scrollWidth <= carousel.clientWidth + 5) {
+            return activeIdx !== -1 ? activeIdx : 0;
         }
-        
-        // Listeners (attached once)
-        leftBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('left'); });
-        rightBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('right'); });
-        
-        carousel.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') { e.preventDefault(); navigate('left'); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); navigate('right'); }
+            
+        // Priority 3: Geometric center (for scroll/swipe)
+        const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+        if (carousel.scrollLeft <= 10) return 0;
+        if (carousel.scrollLeft >= maxScroll - 10) return visible.length - 1;
+
+        const cx = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
+        let best = 0;
+        let bestDist = Infinity;
+        visible.forEach((card, i) => {
+            const r = card.getBoundingClientRect();
+            const d = Math.abs(r.left + r.width / 2 - cx);
+            if (d < bestDist) { bestDist = d; best = i; }
         });
+        return best;
+    };
+
+    const setActiveCard = (card) => {
+        getCards().forEach(c => c.classList.remove('is-active'));
+        if (card) card.classList.add('is-active');
+    };
+
+    const scrollToCard = (card, behavior = 'smooth') => {
+        if (!card) return;
+        const cardW = card.getBoundingClientRect().width;
+        const target = carousel.clientWidth > cardW * 1.7
+            ? card.offsetLeft - getVisibleCards()[0].offsetLeft
+            : card.offsetLeft - (carousel.clientWidth - cardW) / 2;
+        const max = carousel.scrollWidth - carousel.clientWidth;
+        if (carousel.scrollWidth <= carousel.clientWidth) return;
+        carousel.scrollTo({ left: Math.max(0, Math.min(target, max)), behavior: reducedMotionQuery.matches ? 'instant' : behavior });
+    };
+
+    // Navigation state
+    let manualNav = false;
+    let manualNavTimer;
+
+    // Navigate
+    function navigate(direction) {
+        const visible = getVisibleCards();
+        if (visible.length === 0) return;
+            
+        let curIdx = visible.findIndex(c => c.classList.contains('is-active'));
+        if (curIdx === -1) curIdx = getActiveVisibleIndex();
+            
+        let next;
+        if (direction === 'right') {
+            next = curIdx + 1 >= visible.length ? 0 : curIdx + 1;
+        } else {
+            next = curIdx - 1 < 0 ? visible.length - 1 : curIdx - 1;
+        }
+
+        // When several cards fit, advance the viewport by a card on
+        // each press. Centring card two can leave the row at its start.
+        const max = carousel.scrollWidth - carousel.clientWidth;
+        const many = carousel.clientWidth > visible[0].offsetWidth * 1.7;
+        if (many && max > 5 && visible.length > 1) {
+            const step = visible[1].offsetLeft - visible[0].offsetLeft;
+            const current = Math.round(carousel.scrollLeft / step);
+            const end = Math.min(visible.length - 1, Math.round(max / step));
+            next = direction === 'right'
+                ? (current >= end ? 0 : current + 1)
+                : (current <= 0 ? end : current - 1);
+        }
+        const targetCard = visible[next];
+        manualNav = true;
+        clearTimeout(manualNavTimer);
+            
+        scrollToCard(targetCard, 'smooth');
+        setActiveCard(targetCard);
+            
+        manualNavTimer = setTimeout(() => { manualNav = false; }, 600);
+    }
         
-        // Drag support
-        let isDown = false, startX, scrollLeftStart, hasMoved = false;
-        carousel.addEventListener('mousedown', (e) => {
-            isDown = true; hasMoved = false; manualNav = false;
-            startX = e.pageX - carousel.offsetLeft;
-            scrollLeftStart = carousel.scrollLeft;
-            carousel.style.cursor = 'grabbing';
-            carousel.style.userSelect = 'none';
-        });
-        const endDrag = () => {
-            if (isDown && hasMoved) snapToNearest();
-            isDown = false;
-            carousel.style.cursor = 'grab';
-            carousel.style.userSelect = 'auto';
-        };
-        carousel.addEventListener('mouseleave', endDrag);
-        carousel.addEventListener('mouseup', endDrag);
-        carousel.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault(); hasMoved = true;
-            carousel.scrollLeft = scrollLeftStart - (e.pageX - carousel.offsetLeft - startX) * 2;
-        });
-        carousel.addEventListener('touchstart', () => {
-            manualNav = false;
-            carousel.style.scrollBehavior = 'auto';
-        }, { passive: true });
-        carousel.addEventListener('touchend', () => {
-            carousel.style.scrollBehavior = 'smooth';
-        }, { passive: true });
+    // Listeners (attached once)
+    leftBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('left'); });
+    rightBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('right'); });
         
-        function snapToNearest() {
+    carousel.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); navigate('left'); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); navigate('right'); }
+    });
+        
+    // Drag support
+    let isDown = false, startX, scrollLeftStart, hasMoved = false;
+    carousel.addEventListener('mousedown', (e) => {
+        isDown = true; hasMoved = false; manualNav = false;
+        startX = e.pageX - carousel.offsetLeft;
+        scrollLeftStart = carousel.scrollLeft;
+        carousel.style.cursor = 'grabbing';
+        carousel.style.userSelect = 'none';
+    });
+    const endDrag = () => {
+        if (isDown && hasMoved) snapToNearest();
+        isDown = false;
+        carousel.style.cursor = 'grab';
+        carousel.style.userSelect = 'auto';
+    };
+    carousel.addEventListener('mouseleave', endDrag);
+    carousel.addEventListener('mouseup', endDrag);
+    carousel.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault(); hasMoved = true;
+        carousel.scrollLeft = scrollLeftStart - (e.pageX - carousel.offsetLeft - startX) * 2;
+    });
+    carousel.addEventListener('touchstart', () => {
+        manualNav = false;
+        carousel.style.scrollBehavior = 'auto';
+    }, { passive: true });
+    carousel.addEventListener('touchend', () => {
+        carousel.style.scrollBehavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
+    }, { passive: true });
+        
+    function snapToNearest() {
+        const idx = getActiveVisibleIndex();
+        const visible = getVisibleCards();
+        if (idx >= 0 && visible[idx]) {
+            scrollToCard(visible[idx]);
+            setActiveCard(visible[idx]);
+        }
+    }
+        
+    leftBtn.style.opacity = '1';
+    rightBtn.style.opacity = '1';
+        
+    let scrollTimeout;
+    carousel.addEventListener('scroll', () => {
+        if (manualNav) return;
+        if (scrollTimeout) clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
             const idx = getActiveVisibleIndex();
             const visible = getVisibleCards();
-            if (idx >= 0 && visible[idx]) {
-                scrollToCard(visible[idx]);
-                setActiveCard(visible[idx]);
-            }
-        }
-        
-        leftBtn.style.opacity = '1';
-        rightBtn.style.opacity = '1';
-        
-        let scrollTimeout;
-        carousel.addEventListener('scroll', () => {
-            if (manualNav) return; 
-            if (scrollTimeout) clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                const idx = getActiveVisibleIndex();
-                const visible = getVisibleCards();
-                if (idx >= 0 && visible[idx]) setActiveCard(visible[idx]);
-            }, 120);
-        });
-        
-        // Handle resize
-        window.addEventListener('resize', () => { setTimeout(snapToNearest, 100); });
-
-        // Expose init function for dynamic content
-        window.initCarousel = () => {
-            carousel.classList.remove('loaded');
-            // Give layout a moment to settle then snap
-            requestAnimationFrame(() => {
-                const visible = getVisibleCards();
-                if (visible.length > 0) { 
-                    setActiveCard(visible[0]); 
-                    // Don't scroll to 0 immediately if we want to keep position, 
-                    // but for new load it's fine.
-                    // If reloading, maybe resetting to 0 is good.
-                    carousel.scrollLeft = 0; 
-                }
-                setTimeout(() => carousel.classList.add('loaded'), 150);
-            });
-        };
+            if (idx >= 0 && visible[idx]) setActiveCard(visible[idx]);
+        }, 120);
     });
+        
+    // Handle resize
+    window.addEventListener('resize', () => { setTimeout(snapToNearest, 100); });
 
-    /* ===== NAVIGATION FUNCTIONALITY ===== */
+    // Expose init function for dynamic content
+    window.initCarousel = () => {
+        carousel.classList.remove('loaded');
+        // Give layout a moment to settle then snap
+        requestAnimationFrame(() => {
+            const visible = getVisibleCards();
+            if (visible.length > 0) {
+                setActiveCard(visible[0]);
+                // Don't scroll to 0 immediately if we want to keep position,
+                // but for new load it's fine.
+                // If reloading, maybe resetting to 0 is good.
+                carousel.scrollLeft = 0;
+            }
+            setTimeout(() => carousel.classList.add('loaded'), 150);
+        });
+    };
+});
+
+/* ===== NAVIGATION FUNCTIONALITY ===== */
 const SECTION_KEY_TO_ID = {
     hero: 'intro',
     about: 'about',
     experience: 'experience',
     projects: 'projects',
     skills: 'skills',
-    toolsPlatforms: 'tools-platforms',
     scriptLibrary: 'script-library',
     process: 'process',
     testimonials: 'testimonials',
@@ -777,7 +680,7 @@ const SECTION_ID_TO_KEY = Object.entries(SECTION_KEY_TO_ID).reduce((acc, [key, i
     return acc;
 }, {});
 
-const DEFAULT_SECONDARY_NAV_KEYS = ['skills', 'toolsPlatforms', 'scriptLibrary', 'process', 'testimonials'];
+const DEFAULT_SECONDARY_NAV_KEYS = ['skills', 'scriptLibrary', 'process', 'testimonials'];
 
 const DEFAULT_SCROLL_SPY_SECTION_IDS = [
     'intro',
@@ -785,7 +688,6 @@ const DEFAULT_SCROLL_SPY_SECTION_IDS = [
     'experience',
     'projects',
     'skills',
-    'tools-platforms',
     'script-library',
     'process',
     'testimonials',
@@ -793,6 +695,8 @@ const DEFAULT_SCROLL_SPY_SECTION_IDS = [
 ];
 
 let navScrollObserver = null;
+let projectLabelTimer;
+let navResizeTimer;
 
 const getSecondaryNavKeys = () => {
     if (Array.isArray(window.__siteSecondaryNavOrder) && window.__siteSecondaryNavOrder.length) {
@@ -905,7 +809,7 @@ const setActiveNavLink = (targetId) => {
     }
 
     if (normalized === 'home') {
-        document.querySelectorAll('a[href="index.html"]').forEach(link => {
+        document.querySelectorAll('#studio-nav a[data-nav-key="hero"]').forEach(link => {
             link.classList.add('active-page', 'transition-none', 'font-bold');
         });
         return;
@@ -931,7 +835,8 @@ function updateActiveNavStates() {
     }
 
     if (currentHash) {
-        setActiveNavLink(currentHash);
+        const section = document.getElementById(currentHash.slice(1))?.closest('section');
+        if (section) setActiveNavLink(section.id);
         return;
     }
 
@@ -939,6 +844,7 @@ function updateActiveNavStates() {
 }
 
 const setupScrollSpy = () => {
+    clearTimeout(projectLabelTimer);
     if (navScrollObserver) {
         navScrollObserver.disconnect();
         navScrollObserver = null;
@@ -956,6 +862,9 @@ const setupScrollSpy = () => {
         .filter((section) => section && isSectionVisible(section));
     if (!sections.length) return;
 
+    // Observe a thin band in viewport pixels. Comparing fractions of entire
+    // sections favours a short neighbour over a long section at the reading line.
+    const line = Math.round(window.innerHeight * .32);
     const visibilityMap = new Map();
     sections.forEach((section) => visibilityMap.set(section.id, 0));
 
@@ -1010,7 +919,8 @@ const setupScrollSpy = () => {
                 
                 // FLIP animation helper: smoothly slide ALL sibling nav items
                 const flipNavSiblings = (callback) => {
-                    const navItems = Array.from(document.querySelectorAll('.nav-links > *'));
+                    if (reducedMotionQuery.matches) return callback();
+                    const navItems = Array.from(document.querySelectorAll('.nav-primary-track > *, .nav-links > .nav-item-secondary'));
                     // FIRST: capture current positions
                     const firstRects = navItems.map(el => el.getBoundingClientRect());
                     
@@ -1021,7 +931,10 @@ const setupScrollSpy = () => {
                     requestAnimationFrame(() => {
                         navItems.forEach((el, i) => {
                             const lastRect = el.getBoundingClientRect();
-                            const deltaX = firstRects[i].left - lastRect.left;
+                            // When the projects label grows, preserve its right edge
+                            // so it never paints over the neighbouring link.
+                            const deltaX = el.classList.contains('nav-item-projects')
+                                ? firstRects[i].right - lastRect.right : firstRects[i].left - lastRect.left;
                             if (Math.abs(deltaX) > 0.5) {
                                 el.style.transition = 'none';
                                 el.style.transform = `translateX(${deltaX}px)`;
@@ -1034,55 +947,36 @@ const setupScrollSpy = () => {
                     });
                 };
                 
-                if (activeId === 'projects') {
-                    if (!projectsContainer.classList.contains('mode-featured')) {
-                        // Phase 1: Hide current text
-                        projectsText.classList.add('morphing');
-                        
-                        // Phase 2: Swap text (still hidden) and start FLIP early
-                        setTimeout(() => {
-                            flipNavSiblings(() => {
-                                projectsContainer.classList.add('mode-featured');
-                                projectsText.textContent = 'Featured Projects';
-                                projectsLink.setAttribute('href', '#projects');
-                            });
-                            // Phase 3: Reveal text after siblings are already moving
-                            setTimeout(() => {
-                                projectsText.classList.remove('morphing');
-                            }, 100);
-                        }, 120);
-                    }
-                } else {
-                    if (projectsContainer.classList.contains('mode-featured')) {
-                        // Phase 1: Hide current text
-                        projectsText.classList.add('morphing');
-                        
-                        setTimeout(() => {
-                            flipNavSiblings(() => {
-                                projectsContainer.classList.remove('mode-featured');
-                                projectsText.textContent = 'Projects';
-                                projectsLink.setAttribute('href', 'projects.html');
-                            });
-                            setTimeout(() => {
-                                projectsText.classList.remove('morphing');
-                            }, 100);
-                        }, 120);
-                    }
+                // A second scroll or a hash jump can supersede the delayed swap.
+                clearTimeout(projectLabelTimer);
+                const featured = activeId === 'projects';
+                if (projectsContainer.classList.contains('mode-featured') === featured) {
+                    projectsText.classList.remove('morphing');
+                    return;
                 }
+                projectsText.classList.add('morphing');
+                projectLabelTimer = setTimeout(() => {
+                    flipNavSiblings(() => {
+                        projectsContainer.classList.toggle('mode-featured', featured);
+                        projectsText.textContent = featured ? 'Featured Projects' : 'Projects';
+                        projectsLink.setAttribute('href', featured ? '#projects' : 'projects.html');
+                    });
+                    projectsText.classList.remove('morphing');
+                }, reducedMotionQuery.matches ? 0 : 120);
             }
         }
     }, {
-        rootMargin: '-35% 0px -45% 0px',
-        threshold: [0, 0.2, 0.4, 0.6]
+        rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 2)}px 0px`,
+        threshold: 0
     });
 
     sections.forEach((section) => observer.observe(section));
     navScrollObserver = observer;
 };
-
-function randomBetween(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+window.addEventListener('resize', () => {
+    clearTimeout(navResizeTimer);
+    navResizeTimer = setTimeout(setupScrollSpy, 150);
+});
 
 /* ===== MOBILE NAVIGATION ===== */
 (function() {
@@ -1117,7 +1011,7 @@ function randomBetween(min, max) {
     document.addEventListener('focusin', event => {
         if (isOpen() && !menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
     });
-    window.matchMedia('(min-width: 768px)').addEventListener('change', event => {
+    window.matchMedia('(min-width: 970px)').addEventListener('change', event => {
         if (event.matches) setOpen(false);
     });
     setOpen(false);
@@ -1148,7 +1042,7 @@ function updateFooterYear() {
 // Version loading
 async function loadVersion() {
     try {
-        const response = await fetch('/VERSION?v=' + Date.now());
+        const response = await fetch('/VERSION');
         if (response.ok) {
             const version = await response.text();
             const versionElement = document.getElementById('version-display');
@@ -1171,6 +1065,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const moonIcon = document.getElementById('theme-icon-moon');
     
     function updateThemeIcon(theme) {
+        themeToggle?.setAttribute('aria-pressed', String(theme === 'dark'));
         if (theme === 'dark') {
             sunIcon.style.display = 'none';
             moonIcon.style.display = 'block';
@@ -1183,288 +1078,66 @@ document.addEventListener('DOMContentLoaded', function() {
     // Set initial icon state
     const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     updateThemeIcon(currentTheme);
+    document.addEventListener('siteconfig:loaded', () => updateThemeIcon(document.documentElement.dataset.theme));
     
     // Theme toggle click handler
     if (themeToggle) {
-        themeToggle.addEventListener('click', function() {
+        const changeTheme = () => {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             
             document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
+            try { localStorage.setItem('theme', newTheme); } catch { /* Keep this page usable. */ }
             updateThemeIcon(newTheme);
-            scheduleShootingStar();
-            // Re-init Vanta to update colors based on new theme
-            if (typeof initVanta === 'function') {
-                initVanta();
-            }
+
+        };
+        let pulse;
+        themeToggle.addEventListener('click', () => {
+            changeTheme();
+            pulse?.remove();
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            // A root view transition freezes hit testing. This wave never covers
+            // the interactive surface, even when the theme changes mid-animation.
+            const rect = themeToggle.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            pulse = document.createElement('span');
+            pulse.setAttribute('aria-hidden', 'true');
+            pulse.className = 'theme-pulse';
+            pulse.style.left = x + 'px';
+            pulse.style.top = y + 'px';
+            pulse.style.setProperty('--reach', String(radius / 220));
+            const remove = event => event.currentTarget.remove();
+            pulse.addEventListener('animationend', remove);
+            pulse.addEventListener('animationcancel', remove);
+            document.body.append(pulse);
         });
     }
-
-    // Fun mode toggle
-    const funButtons = document.querySelectorAll('[data-fun-toggle]');
-    const funElements = document.querySelectorAll('[data-fun-element]');
-    const funMessageElements = document.querySelectorAll('.fun-message');
-    const funLabButton = document.querySelector('[data-fun-lab-toggle]');
-    const funLabPanel = document.getElementById('funLabPanel');
-    const funLabClose = document.querySelector('[data-fun-lab-close]');
-    const roverSelect = document.querySelector('[data-fun-rover]');
-    const vantaRadios = document.querySelectorAll('[data-fun-vanta]');
-    const vantaBg = document.getElementById('vanta-bg');
-    const funModeKey = 'fun-mode';
-    const funRoverKey = 'fun-rover-style';
-    const funVantaKey = 'fun-vanta-mode';
-    const funMessageTimers = new Map();
-    let starTexturesApplied = false;
-
-    // Generate a seamless tileable star texture via canvas
-    const generateStarTexture = (size, starCount, palette) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const pad = 6; // wrap padding for seamless tiling
-
-        for (let i = 0; i < starCount; i++) {
-            const x = Math.random() * size;
-            const y = Math.random() * size;
-            const r = 0.4 + Math.random() * 1.2;
-            const color = palette[Math.floor(Math.random() * palette.length)];
-            const alpha = 0.25 + Math.random() * 0.55;
-
-            const drawDot = (dx, dy) => {
-                ctx.beginPath();
-                ctx.arc(dx, dy, r, 0, Math.PI * 2);
-                ctx.fillStyle = color.replace('ALPHA', alpha.toFixed(2));
-                ctx.fill();
-            };
-
-            drawDot(x, y);
-            // Wrap near edges for seamless tiling
-            if (x < pad) drawDot(x + size, y);
-            if (x > size - pad) drawDot(x - size, y);
-            if (y < pad) drawDot(x, y + size);
-            if (y > size - pad) drawDot(x, y - size);
-            if (x < pad && y < pad) drawDot(x + size, y + size);
-            if (x > size - pad && y > size - pad) drawDot(x - size, y - size);
-            if (x < pad && y > size - pad) drawDot(x + size, y - size);
-            if (x > size - pad && y < pad) drawDot(x - size, y + size);
-        }
-        return canvas.toDataURL('image/png');
-    };
-
-    const applyStarTextures = () => {
-        if (starTexturesApplied) return;
-        starTexturesApplied = true;
-
-        const darkPalette = [
-            'rgba(226, 232, 240, ALPHA)',
-            'rgba(129, 140, 248, ALPHA)',
-            'rgba(244, 114, 182, ALPHA)',
-            'rgba(186, 230, 253, ALPHA)',
-            'rgba(255, 255, 255, ALPHA)'
-        ];
-
-        // Generate two differently-seeded textures for variety
-        const tex1 = generateStarTexture(512, 180, darkPalette);
-        const tex2 = generateStarTexture(384, 120, darkPalette);
-
-        // Set as CSS custom properties on body
-        document.body.style.setProperty('--star-tex-1', `url(${tex1})`);
-        document.body.style.setProperty('--star-tex-2', `url(${tex2})`);
-    };
-
-    const removeStarTextures = () => {
-        document.body.style.removeProperty('--star-tex-1');
-        document.body.style.removeProperty('--star-tex-2');
-        starTexturesApplied = false;
-    };
-    let analystSparkTimer = null;
-    let roverBuddies = [];
-    let roverStates = [];
-    let roverFrameId = null;
-    let roverActive = false;
-    let roverFooterVisible = false;
-    let roverObserver = null;
-    let funRoverStyle = localStorage.getItem(funRoverKey) || 'rover';
-    let funVantaMode = localStorage.getItem(funVantaKey) || 'dim';
-    let funImmersive = localStorage.getItem('fun_immersive') === 'true'; // Unified toggle
-    let shootingStarTimer = null;
-    let isShootingStarActive = false;
-
-    const isDarkFunMode = () => (
-        document.body.classList.contains('fun-mode')
-        && document.documentElement.getAttribute('data-theme') === 'dark'
-    );
-
-    const triggerShootingStar = () => {
-        // Guard: skip if tab is hidden, mode is wrong, or a star is already flying
-        if (!isDarkFunMode() || prefersReducedMotion) return;
-        if (document.hidden || isShootingStarActive) return;
-        
-        isShootingStarActive = true;
-        
-        // Create a fresh element for every star to ensure CSS variables update correctly
-        const star = document.createElement('div');
-        star.className = 'fun-shooting-star';
-        star.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(star);
-        
-        // Broaden mobile check to include tablets/larger phones
-        const isMobile = window.innerWidth < 1024;
-        
-        // Calculate the exact trajectory angle based on the CSS animation path (130vw, 50vh)
-        const dx = window.innerWidth * 1.3;
-        const dy = window.innerHeight * 0.5;
-        const trajectoryAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-        
-        const topPos = randomBetween(5, 45);
-        
-        const angleVariance = isMobile ? randomBetween(0, 10) : randomBetween(-2, 5);
-        const angle = trajectoryAngle + angleVariance;
-        
-        // Mobile/medium: 550-800ms (fast streak)
-        // Desktop: 700-1100ms (scenic glide)
-        const duration = isMobile ? randomBetween(550, 800) : randomBetween(700, 1100);
-        
-        star.style.top = `${topPos}%`;
-        star.style.setProperty('--star-angle', `${angle}deg`);
-        star.style.setProperty('--shooting-duration', `${duration}ms`);
-        
-        // Trigger animation
-        requestAnimationFrame(() => {
-            star.classList.add('is-active');
-        });
-        
-        // Cleanup after animation
-        star.addEventListener('animationend', () => {
-            star.remove();
-            isShootingStarActive = false;
-        });
-    };
-
-    // Timer management for shooting stars
-    const scheduleShootingStar = () => {
-        clearTimeout(shootingStarTimer);
-        if (!isDarkFunMode() || prefersReducedMotion) return;
-
-        // Show shooting star based on config interval ONLY if no scrolling and tab is visible
-        const interval = window.siteConfig?.settings?.shootingStarInterval || 25000;
-        shootingStarTimer = setTimeout(() => {
-            triggerShootingStar();
-            scheduleShootingStar();
-        }, interval);
-    };
-
-    // Pause/resume on tab visibility to prevent accumulated bursts
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            clearTimeout(shootingStarTimer);
-        } else {
-            // Restart fresh countdown when tab becomes visible again
-            scheduleShootingStar();
-        }
-    });
-
-    // Reset timer on scroll
-    let scrollResetTimer = null;
-    const resetShootingStarTimer = () => {
-        if (!isDarkFunMode()) return;
-        clearTimeout(shootingStarTimer);
-        if (scrollResetTimer) clearTimeout(scrollResetTimer);
-        
-        scrollResetTimer = setTimeout(() => {
-            scheduleShootingStar();
-        }, 200);
-    };
-    window.addEventListener('scroll', resetShootingStarTimer, { passive: true });
-
-    const roverStyleOptions = ['rover', 'hopper', 'skimmer', 'orb', 'drone', 'squad', 'none'];
-    if (!roverStyleOptions.includes(funRoverStyle)) {
-        funRoverStyle = 'none';
-    }
-    if (!['dim', 'off'].includes(funVantaMode)) {
-        funVantaMode = 'dim';
-    }
-
-    const updateFunButtons = (enabled) => {
-        funButtons.forEach((button) => {
-            if (button.type === 'checkbox') {
-                button.checked = enabled;
-                button.setAttribute('aria-checked', enabled ? 'true' : 'false');
-            } else {
-                // Update label span if present, otherwise set textContent
-                const label = button.querySelector('.fun-lab-label');
-                if (label) {
-                    label.textContent = enabled ? 'Fun Lab' : 'Fun Lab';
-                } else {
-                    button.textContent = enabled ? 'Fun Mode: On' : 'Fun Mode';
-                }
-            }
-            button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-        });
-    };
-
-    const setFunLabOpen = (open) => {
-        if (!funLabPanel) return;
-        funLabPanel.classList.toggle('is-open', open);
-        funLabPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        if (funLabButton) {
-            funLabButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-    };
-
-    const syncFunLabInputs = () => {
-        if (roverSelect) roverSelect.value = funRoverStyle;
-        vantaRadios.forEach((radio) => {
-            radio.checked = radio.value === funVantaMode;
-        });
-        const immersiveCheck = document.querySelector('[data-fun-immersive]');
-        if (immersiveCheck) {
-            immersiveCheck.checked = funImmersive;
-            immersiveCheck.setAttribute('aria-pressed', funImmersive ? 'true' : 'false');
-        }
-    };
-
-    const applyVantaMode = (mode, enabled) => {
-        document.body.classList.toggle('fun-vanta-dim', enabled && mode === 'dim');
-        document.body.classList.toggle('fun-vanta-off', !enabled || mode === 'off');
-        document.dispatchEvent(new Event('vanta:change'));
-        if (vantaBg) {
-            vantaBg.setAttribute('aria-hidden', 'true');
-        }
-    };
-
-    const applySkillAnimations = (enabled, funEnabled) => {
-        document.body.classList.toggle('fun-skills-on', funEnabled && enabled);
-        if (funEnabled && enabled) {
-            setupSkillConstellations();
-        } else {
-            // Optional: teardown or just let CSS hide it
-        }
-    };
-
-    const applySystemConsole = (enabled, funEnabled) => {
-        document.body.classList.toggle('fun-console-on', funEnabled && enabled);
-    };
-
-    const applyExperienceLogs = (enabled, funEnabled) => {
-        document.body.classList.toggle('fun-logs-on', funEnabled && enabled);
-    };
 
     const setupStickySectionTitles = () => {
         const stickyTitles = Array.from(document.querySelectorAll('.sticky-section-title'));
         const stickyFilters = Array.from(document.querySelectorAll('#projects .fun-project-filters'));
 
+        const carousel = document.querySelector('.featured-collection .carousel-container');
+        const narrow = matchMedia('(max-width: 1151px)');
         const updateStickyStates = () => {
-            stickyTitles.forEach((title) => {
-                const stickyTop = parseFloat(getComputedStyle(title).top) || 0;
+            stickyTitles.forEach(title => {
+                const style = getComputedStyle(title);
                 const rect = title.getBoundingClientRect();
-                // Check if element is at the sticky position (within tolerance)
-                // Wider threshold (5px) ensures mobile momentum scrolling still triggers
-                const isSticky = Math.abs(rect.top - stickyTop) < 5;
-                title.classList.toggle('is-sticky', isSticky);
+                const stuck = style.position === 'sticky' && Math.abs(rect.top - parseFloat(style.top)) < 1;
+                if (stuck === title.classList.contains('is-sticky')) return;
+                if (stuck) {
+                    // Preserve the title's original space so the reader's line never jumps.
+                    title.style.setProperty('--title-space', (rect.height + parseFloat(style.marginBottom)) + 'px');
+                }
+                title.classList.toggle('is-sticky', stuck);
             });
+            if (carousel) {
+                const {top, bottom} = carousel.getBoundingClientRect();
+                document.body.classList.toggle('reading-carousel',
+                    narrow.matches && top < innerHeight && bottom > innerHeight - 150);
+            }
             stickyFilters.forEach((filters) => {
                 const stickyTop = parseFloat(getComputedStyle(filters).top) || 0;
                 const rect = filters.getBoundingClientRect();
@@ -1485,115 +1158,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         updateStickyStates();
         window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', updateStickyStates);
-    };
-
-    const clearFunMessageTimers = () => {
-        funMessageTimers.forEach((timerId) => clearTimeout(timerId));
-        funMessageTimers.clear();
-        funMessageElements.forEach((element) => element.classList.remove('is-fading'));
-    };
-
-    const startFunMessageRotation = () => {
-        if (prefersReducedMotion) return;
-        funMessageElements.forEach((element) => {
-            const rawMessages = element.dataset.messages;
-            if (!rawMessages) return;
-            const messages = rawMessages.split('|').map((entry) => entry.trim()).filter(Boolean);
-            if (messages.length < 2) return;
-
-            // Use typing effect for footer ticker
-            const isTicker = element.classList.contains('footer-ticker-text');
-            if (isTicker) {
-                // Collect all segments from all message groups
-                const allSegments = [];
-                messages.forEach(msg => {
-                    msg.split('•').map(s => s.trim()).filter(Boolean).forEach(s => allSegments.push(s));
-                });
-                if (allSegments.length === 0) return;
-
-                let segIdx = 0;
-                const typeSpeed = 35;
-                const eraseSpeed = 18;
-                const pauseAfterType = 2200;
-                const pauseAfterErase = 300;
-
-                const typeSegment = () => {
-                    const text = allSegments[segIdx];
-                    let charIdx = 0;
-                    element.textContent = '';
-
-                    const typeChar = () => {
-                        if (charIdx <= text.length) {
-                            element.textContent = text.substring(0, charIdx);
-                            charIdx++;
-                            funMessageTimers.set(element, setTimeout(typeChar, typeSpeed));
-                        } else {
-                            // Pause then erase
-                            funMessageTimers.set(element, setTimeout(eraseSegment, pauseAfterType));
-                        }
-                    };
-
-                    const eraseSegment = () => {
-                        let eraseIdx = text.length;
-                        const eraseChar = () => {
-                            if (eraseIdx >= 0) {
-                                element.textContent = text.substring(0, eraseIdx);
-                                eraseIdx--;
-                                funMessageTimers.set(element, setTimeout(eraseChar, eraseSpeed));
-                            } else {
-                                segIdx = (segIdx + 1) % allSegments.length;
-                                funMessageTimers.set(element, setTimeout(typeSegment, pauseAfterErase));
-                            }
-                        };
-                        eraseChar();
-                    };
-
-                    typeChar();
-                };
-
-                funMessageTimers.set(element, setTimeout(typeSegment, 800));
-                return;
-            }
-
-            // Default fade rotation for non-ticker elements
-            let index = 0;
-            const rotate = () => {
-                index = (index + 1) % messages.length;
-                element.classList.add('is-fading');
-                const fadeDelay = 280;
-                const timerId = setTimeout(() => {
-                    element.textContent = messages[index];
-                    element.classList.remove('is-fading');
-                    const nextDelay = randomBetween(3200, 5200);
-                    funMessageTimers.set(element, setTimeout(rotate, nextDelay));
-                }, fadeDelay);
-                funMessageTimers.set(element, timerId);
-            };
-
-            const initialDelay = randomBetween(2600, 4200);
-            funMessageTimers.set(element, setTimeout(rotate, initialDelay));
+        window.addEventListener('resize', () => {
+            stickyTitles.forEach(title => title.classList.remove('is-sticky'));
+            updateStickyStates();
         });
     };
 
     const setupProjectFilters = () => {
-        // Sort projects by date (newest first) if on projects page
-        if (window.location.pathname.includes('projects.html')) {
-            const projectsList = document.getElementById('projectsList');
-            if (projectsList) {
-                const cards = Array.from(projectsList.children);
-                cards.sort((a, b) => {
-                    const getPostedDate = (card) => {
-                        const timeEl = card.querySelector('time[data-posted]');
-                        const dateStr = timeEl ? (timeEl.getAttribute('data-posted') || timeEl.getAttribute('datetime')) : '';
-                        return dateStr ? new Date(dateStr).getTime() : 0;
-                    };
-                    return getPostedDate(b) - getPostedDate(a); // Descending order
-                });
-                cards.forEach(card => projectsList.appendChild(card));
-            }
-        }
-
         const filterGroups = document.querySelectorAll('.fun-project-filters');
         filterGroups.forEach((group) => {
             const scopeSelector = group.dataset.filterScope;
@@ -1657,7 +1228,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     .map((value) => value.trim().toLowerCase())
                     .filter(Boolean);
                 let firstMatch = null;
-                const shouldFlip = shouldScroll && !prefersReducedMotion && !scope.classList.contains('carousel-track');
+                const shouldFlip = shouldScroll && !reducedMotionQuery.matches && !scope.classList.contains('carousel-track');
                 const firstRects = shouldFlip ? new Map() : null;
 
                 if (shouldFlip) {
@@ -1703,12 +1274,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         item.classList.remove('fun-filter-dim');
                     }
 
-                    const disableInteractions = filterMode === 'soft' ? !matches : !matches;
-                    updateItemInteractivity(item, disableInteractions);
+                    updateItemInteractivity(item, !matches);
                 });
 
                 // Refresh AOS after layout updates to prevent gaps
                 requestAnimationFrame(() => {
+                    if (scope.classList.contains('carousel-track')) window._equalizeCarouselCards?.();
                     refreshAosVisibility();
                 });
 
@@ -1719,15 +1290,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     });
 
                     if (shouldScroll && scope.classList.contains('carousel-track') && target) {
-                        const cardWidth = target.getBoundingClientRect().width || target.offsetWidth;
-                        const targetLeft = target.offsetLeft - (scope.clientWidth - cardWidth) / 2;
-                        const max = scope.scrollWidth - scope.clientWidth;
-                        if (scope.scrollWidth > scope.clientWidth + 1) {
-                            scope.scrollTo({
-                                left: Math.max(0, Math.min(targetLeft, max)),
-                                behavior: 'smooth'
-                            });
-                        }
+                        // Reset after the new card widths take effect. A single centred result
+                        // otherwise leaves an obsolete snap point in the next category.
+                        requestAnimationFrame(() => {
+                            if (target.classList.contains('is-active')) {
+                                scope.scrollTo({left: 0, behavior: 'instant'});
+                            }
+                        });
                     }
 
                     // Scroll to top of list if needed (only for list view)
@@ -1736,7 +1305,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const listTop = scope.getBoundingClientRect().top + window.scrollY - stickyOffset;
                         window.scrollTo({
                             top: Math.max(0, listTop),
-                            behavior: 'smooth'
+                            behavior: scrollBehavior()
                         });
                     }
 
@@ -1789,574 +1358,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     };
 
-    const roverProfiles = {
-        rover: {
-            style: 'rover',
-            motion: 'ground',
-            speedRange: [2, 6],
-            bounceRange: [4, 8],
-            gravity: 0.18,
-            floorOffset: 10,
-            wobble: 1.4,
-            timeStep: 0.022,
-            spinRange: [12, 18]
-        },
-        hopper: {
-            style: 'hopper',
-            motion: 'ground',
-            speedRange: [2, 5],
-            bounceRange: [6, 10],
-            gravity: 0.35,
-            floorOffset: 0,
-            wobble: 0.6,
-            timeStep: 0.026,
-            spinRange: [14, 22]
-        },
-        skimmer: {
-            style: 'skimmer',
-            motion: 'glide',
-            speedRange: [2, 5],
-            floatAmpRange: [6, 14],
-            driftAmpRange: [16, 28],
-            baseHeight: 0.72,
-            floorOffset: 22,
-            wobble: 1.6,
-            timeStep: 0.02,
-            spinRange: [16, 24]
-        },
-        orb: {
-            style: 'orb',
-            motion: 'float',
-            speedRange: [1, 3],
-            floatAmpRange: [10, 20],
-            driftAmpRange: [20, 32],
-            baseHeight: 0.35,
-            wobble: 1.1,
-            timeStep: 0.018
-        },
-        drone: {
-            style: 'drone',
-            motion: 'float',
-            speedRange: [2, 4],
-            floatAmpRange: [8, 16],
-            driftAmpRange: [18, 34],
-            baseHeight: 0.25,
-            wobble: 1.2,
-            timeStep: 0.02,
-            spinRange: [12, 20]
-        }
-    };
-
-    const roverRosters = {
-        rover: ['rover'],
-        orb: ['orb'],
-        drone: ['drone'],
-        hopper: ['hopper'],
-        skimmer: ['skimmer'],
-        squad: ['rover', 'hopper', 'orb', 'drone', 'skimmer']
-    };
-
-    const getRoverRoster = (style) => {
-        const roster = roverRosters[style] || [style];
-        return roster.filter((value, index, array) => (
-            array.indexOf(value) === index && roverProfiles[value]
-        ));
-    };
-
-    const clearRoverBuddies = () => {
-        roverStates = [];
-        roverBuddies.forEach((buddy) => buddy.remove());
-        roverBuddies = [];
-    };
-
-    const roverQuips = [
-        "This site runs on 100% pure creativity!",
-        "I found zero bugs here. Just features!",
-        "David's code is cleaner than my chassis!",
-        "Scanning for awesomeness... found it!",
-        "10/10 would visit again.",
-        "My sensors detect high quality data structures.",
-        "Optimized for fun and function!",
-        "Beep boop! This portfolio rocks!",
-        "Data integrity verified: Excellent.",
-        "I could bounce around here all day!",
-        "Systems nominal. Aesthetic operational.",
-        "Have you seen the cool projects yet?",
-        "Searching for loose semicolons... none found!",
-        "This UI is smoother than my wheel bearings."
-    ];
-
-    const concerningQuips = [
-        "Wait... did something just move in the shadows?",
-        "I'm picking up strange energy readings here...",
-        "Why is the footer planet vibrating?",
-        "There are things in this code... ancient things.",
-        "My sensors are glitching. Is that a ghost?",
-        "I swear I heard a binary whisper.",
-        "Do not look directly at the void.",
-        "Searching for mythical bugs... found a trace.",
-        "Alert: Anomalous data detected in sector 7.",
-        "Is it just me, or is the background watching us?",
-        "I think we are not alone in this DOM.",
-        "Scavenging for lost packets... it's dark down here."
-    ];
-
-    const showRoverQuip = (buddy) => {
-        // Remove existing bubble if any
-        let bubble = buddy.querySelector('.rover-quip-bubble');
-        if (bubble) bubble.remove();
-
-        // Create new bubble
-        bubble = document.createElement('div');
-        bubble.className = 'rover-quip-bubble';
-        
-        // 30% chance for a concerning message
-        const useConcerning = Math.random() < 0.3;
-        const text = useConcerning 
-            ? concerningQuips[Math.floor(Math.random() * concerningQuips.length)]
-            : roverQuips[Math.floor(Math.random() * roverQuips.length)];
-            
-        if (useConcerning) bubble.classList.add('is-alert');
-        
-        bubble.textContent = text;
-        buddy.appendChild(bubble);
-
-        // Position - slightly random to feel natural
-        bubble.style.left = `${randomBetween(-20, 20)}px`;
-        bubble.style.bottom = '45px'; // Above the rover
-
-        // Animate in
-        requestAnimationFrame(() => {
-            bubble.classList.add('is-visible');
-        });
-
-        // Animate rover reaction (small jump)
-        const originalTransform = buddy.style.transform;
-        // Jitter shake if alerting, normal jump if happy
-        if (useConcerning) {
-             buddy.style.transform = `${originalTransform} rotate(10deg) scale(1.1)`;
-             setTimeout(() => { buddy.style.transform = `${originalTransform} rotate(-10deg) scale(1.1)`; }, 100);
-             setTimeout(() => { buddy.style.transform = originalTransform; }, 200);
-        } else {
-             buddy.style.transform = `${originalTransform} scale(1.2)`;
-             setTimeout(() => { buddy.style.transform = originalTransform; }, 200);
-        }
-
-        // Remove after delay
-        setTimeout(() => {
-            bubble.classList.remove('is-visible');
-            setTimeout(() => bubble.remove(), 500);
-        }, 3000);
-    };
-
-    const createRoverBuddy = (profileName, index, total) => {
-        const profile = roverProfiles[profileName];
-        if (!profile) return;
-        const buddy = document.createElement('div');
-        buddy.className = 'fun-rover-buddy';
-        buddy.dataset.style = profile.style;
-        buddy.dataset.motion = profile.motion;
-        buddy.setAttribute('aria-hidden', 'true');
-        // Allow clicks
-        buddy.style.pointerEvents = 'auto';
-        buddy.style.cursor = 'pointer';
-        
-        const spinRange = profile.spinRange || [14, 20];
-        buddy.style.setProperty('--wheel-speed', `${randomBetween(spinRange[0], spinRange[1]) / 10}s`);
-        
-        let extraParts = '';
-        if (profile.style === 'hopper') {
-             extraParts = `
-                <span class="rover-leg rover-leg-left"></span>
-                <span class="rover-leg rover-leg-right"></span>
-             `;
-        }
-        if (profile.style === 'drone' || profile.style === 'skimmer') {
-             extraParts += `<span class="rover-headlight"></span>`;
-        }
-
-        buddy.innerHTML = `
-            <span class="rover-glow"></span>
-            ${extraParts}
-            <span class="rover-body"></span>
-            <span class="rover-visor"></span>
-            <span class="rover-wheel rover-wheel-left"></span>
-            <span class="rover-wheel rover-wheel-right"></span>
-            <span class="rover-antenna"></span>
-            <span class="rover-fin"></span>
-        `;
-        
-        // Add click listener for quips
-        buddy.addEventListener('click', (e) => {
-            e.stopPropagation(); // Prevent triggering other things
-            showRoverQuip(buddy);
-        });
-
-        const footer = document.querySelector('footer');
-        if (footer) {
-            footer.appendChild(buddy);
-        } else {
-            document.body.appendChild(buddy);
-        }
-
-        const rect = buddy.getBoundingClientRect();
-        const width = rect.width || 60;
-        const height = rect.height || 32;
-        
-        // Use footer dimensions for X positioning
-        const containerWidth = footer ? footer.clientWidth : window.innerWidth;
-        const spacing = (containerWidth - width - 40) / Math.max(total, 1);
-        const baseX = Math.max(16, Math.min(containerWidth - width - 16, spacing * (index + 0.6)));
-        
-        const speed = randomBetween(profile.speedRange[0], profile.speedRange[1]) / 10;
-        const floatAmp = profile.floatAmpRange
-            ? randomBetween(profile.floatAmpRange[0], profile.floatAmpRange[1])
-            : 0;
-        const driftAmp = profile.driftAmpRange
-            ? randomBetween(profile.driftAmpRange[0], profile.driftAmpRange[1])
-            : 0;
-        const state = {
-            element: buddy,
-            profile,
-            width,
-            height,
-            x: baseX,
-            baseX,
-            y: 0, // Initial Y will be set by bounds
-            vx: speed * (Math.random() < 0.5 ? -1 : 1),
-            vy: profile.motion === 'ground' ? -randomBetween(4, 12) / 10 : 0,
-            gravity: profile.gravity || 0,
-            bounce: profile.bounceRange ? randomBetween(profile.bounceRange[0], profile.bounceRange[1]) / 10 : 0,
-            baseY: 0,
-            floatAmp,
-            driftAmp,
-            phase: Math.random() * Math.PI * 2,
-            time: Math.random() * 4,
-            timeStep: profile.timeStep || 0.02,
-            wobble: profile.wobble || 1.2,
-            floor: 0,
-            ceiling: 0,
-            maxX: 0,
-            hopperState: 'hopping', // 'hopping' or 'scavenging'
-            scavengeTimer: 0
-        };
-        roverBuddies.push(buddy);
-        roverStates.push(state);
-    };
-
-    const updateRoverStyle = () => {
-        updateRoverVisibility();
-    };
-
-    const updateRoverBounds = (state) => {
-        const footer = document.querySelector('footer');
-        if (!footer) return;
-        const rect = state.element.getBoundingClientRect();
-        const width = rect.width || state.width || 60;
-        const height = rect.height || state.height || 32;
-        state.width = width;
-        state.height = height;
-        
-        // Use footer dimensions
-        const containerWidth = footer.clientWidth;
-        const containerHeight = footer.clientHeight;
-        
-        state.maxX = Math.max(0, containerWidth - width - 16);
-        if (state.profile.motion === 'ground') {
-            const floorOffset = state.profile.floorOffset || 10;
-            // Floor is relative to footer bottom
-            state.floor = containerHeight - height - floorOffset;
-            state.ceiling = Math.max(containerHeight * 0.2, state.floor - height * 4);
-        } else {
-            // For floaters, keep them in the upper/middle part of footer
-            const base = containerHeight * 0.5;
-            state.baseY = Math.min(containerHeight - height - 20, Math.max(20, base));
-        }
-    };
-
-    const renderRover = (state) => {
-        const drift = Math.sin(state.time * 1.6 + state.phase) * state.wobble;
-        const tilt = Math.max(-8, Math.min(8, state.vx * 10)) + drift;
-        
-        // Hopper squash/stretch visual
-        if (state.profile.style === 'hopper') {
-            const legs = state.element.querySelectorAll('.rover-leg');
-            const nearFloor = state.y >= state.floor - 2;
-            const rising = state.vy < -2;
-            const isScavenging = state.hopperState === 'scavenging';
-            
-            // Gentle squash on ground, mild stretch when rising, neutral mid-air
-            // Scavenging: flat legs
-            const scaleY = isScavenging ? 0.9 : (nearFloor ? 0.78 : (rising ? 1.15 : 1));
-            const scaleX = isScavenging ? 1.05 : (nearFloor ? 1.12 : (rising ? 0.92 : 1));
-            
-            legs.forEach(leg => {
-                leg.style.transform = `scaleY(${nearFloor || isScavenging ? 0.65 : 1})`;
-            });
-            state.element.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) rotate(${tilt}deg) scaleX(${scaleX}) scaleY(${scaleY})`;
-            return;
-        }
-        
-        state.element.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) rotate(${tilt}deg)`;
-    };
-
-    const animateRover = () => {
-        if (!roverStates.length) return;
-        roverStates.forEach((state) => {
-            updateRoverBounds(state);
-            state.time += state.timeStep;
-            if (state.profile.motion === 'ground') {
-                state.vy += state.gravity;
-                state.x += state.vx;
-                state.y += state.vy;
-
-                if (state.y >= state.floor) {
-                    state.y = state.floor;
-                    
-                    if (state.profile.style === 'hopper') {
-                         if (state.hopperState === 'scavenging') {
-                             // Scavenge behavior: move slowly or stop
-                             state.vy = 0; // Stick to floor
-                             state.scavengeTimer -= 0.016; // Approx 60fps
-                             if (state.scavengeTimer <= 0) {
-                                 state.hopperState = 'hopping';
-                                 // Big jump to start hopping
-                                 state.vy = -randomBetween(state.profile.bounceRange[0], state.profile.bounceRange[1]);
-                                 // Regular speed
-                                 state.vx = (Math.random() < 0.5 ? -1 : 1) * (randomBetween(state.profile.speedRange[0], state.profile.speedRange[1]) / 10);
-                             }
-                         } else {
-                             // Hopping behavior
-                             // 40% chance to switch to scavenging on landing
-                             if (Math.random() < 0.4) {
-                                 state.hopperState = 'scavenging';
-                                 state.scavengeTimer = randomBetween(2, 6); // 2-6 seconds
-                                 state.vx = (Math.random() < 0.5 ? -1 : 1) * (randomBetween(1, 3) / 10); // Slow crawl
-                                 state.vy = 0;
-                             } else {
-                                 // Keep hopping
-                                 state.vy = -randomBetween(state.profile.bounceRange[0], state.profile.bounceRange[1]);
-                                 const dir = state.vx >= 0 ? 1 : -1;
-                                 const flip = Math.random() < 0.25 ? -1 : 1; 
-                                 state.vx = dir * flip * (randomBetween(state.profile.speedRange[0], state.profile.speedRange[1]) / 10);
-                             }
-                         }
-                    } else {
-                        state.vy *= -state.bounce;
-                    }
-                }
-
-                if (state.y <= state.ceiling) {
-                    state.y = state.ceiling;
-                    state.vy = Math.abs(state.vy);
-                }
-            } else {
-                state.baseX += state.vx;
-                const lift = Math.cos(state.time + state.phase) * state.floatAmp;
-                const sway = Math.sin(state.time * 0.9 + state.phase) * state.driftAmp;
-                state.y = state.baseY + lift;
-                state.x = state.baseX + sway;
-            }
-
-            if (state.profile.motion === 'ground') {
-                if (state.x <= 8 || state.x >= state.maxX) {
-                    state.vx *= -1;
-                    state.x = Math.max(8, Math.min(state.x, state.maxX));
-                }
-            } else {
-                if (state.baseX <= 8 || state.baseX >= state.maxX) {
-                    state.vx *= -1;
-                    state.baseX = Math.max(8, Math.min(state.baseX, state.maxX));
-                }
-            }
-
-            renderRover(state);
-        });
-        roverFrameId = requestAnimationFrame(animateRover);
-    };
-
-    const startRoverBuddy = () => {
-        clearRoverBuddies();
-        const roster = getRoverRoster(funRoverStyle);
-        const footer = document.querySelector('footer');
-        // Only spawn if footer exists; otherwise abort (footer-only display)
-        if (!footer) return;
-
-        roverActive = true;
-        roster.forEach((profileName, index) => createRoverBuddy(profileName, index, roster.length));
-        roverStates.forEach((state) => {
-            updateRoverBounds(state);
-            if (state.profile.motion === 'ground') {
-                state.y = state.floor;
-            } else {
-                state.y = state.baseY;
-            }
-            renderRover(state);
-        });
-        if (prefersReducedMotion) return;
-        if (roverFrameId) cancelAnimationFrame(roverFrameId);
-        roverFrameId = requestAnimationFrame(animateRover);
-    };
-
-    const stopRoverBuddy = () => {
-        if (roverFrameId) {
-            cancelAnimationFrame(roverFrameId);
-            roverFrameId = null;
-        }
-        roverActive = false;
-        clearRoverBuddies();
-    };
-
-    const updateRoverVisibility = () => {
-        const shouldRun = roverFooterVisible
-            && document.body.classList.contains('fun-mode')
-            && funRoverStyle !== 'none';
-        if (shouldRun && !roverActive) {
-            startRoverBuddy();
-        } else if (!shouldRun && roverActive) {
-            stopRoverBuddy();
-        }
-    };
-
-    const observeRoverFooter = () => {
-        if (roverObserver) return;
-        const footer = document.querySelector('footer');
-        if (!footer || !('IntersectionObserver' in window)) return;
-        roverObserver = new IntersectionObserver((entries) => {
-            roverFooterVisible = entries.some((entry) => entry.isIntersecting);
-            updateRoverVisibility();
-        }, {
-            root: null,
-            rootMargin: '0px 0px 240px 0px',
-            threshold: 0.01
-        });
-        roverObserver.observe(footer);
-    };
-
-    const getSkillVisualType = (title) => {
-        const label = title.toLowerCase();
-        if (label.includes('data')) return 'data';
-        if (label.includes('automation')) return 'automation';
-        if (label.includes('operating')) return 'os';
-        if (label.includes('infrastructure')) return 'infra';
-        if (label.includes('network')) return 'network';
-        if (label.includes('systems')) return 'systems';
-        return 'systems';
-    };
-
-    const skillVisualTemplates = {
-        systems: `
-            <span class="circuit-line line-x"></span>
-            <span class="circuit-line line-x line-x2"></span>
-            <span class="circuit-line line-y"></span>
-            <span class="circuit-line line-y line-y2"></span>
-            <span class="circuit-node node-a"></span>
-            <span class="circuit-node node-b"></span>
-            <span class="circuit-node node-c"></span>
-        `,
-        data: `
-            <span class="radar-ring ring-1"></span>
-            <span class="radar-ring ring-2"></span>
-            <span class="radar-ring ring-3"></span>
-            <span class="radar-sweep"></span>
-            <span class="radar-dot dot-1"></span>
-            <span class="radar-dot dot-2"></span>
-            <span class="radar-dot dot-3"></span>
-        `,
-        automation: `
-            <svg viewBox="0 0 120 60" aria-hidden="true">
-                <path class="flow-path" d="M8 48 C 30 20, 60 20, 112 12" />
-                <circle class="flow-node" cx="8" cy="48" r="3" />
-                <circle class="flow-node" cx="55" cy="26" r="2.4" />
-                <circle class="flow-node" cx="112" cy="12" r="3" />
-                <circle class="flow-spark" cx="84" cy="18" r="2.2" />
-            </svg>
-        `,
-        os: `
-            <span class="terminal-line line-1"></span>
-            <span class="terminal-line line-2"></span>
-            <span class="terminal-line line-3"></span>
-            <span class="terminal-line line-4"></span>
-            <span class="terminal-cursor"></span>
-            <span class="terminal-scan"></span>
-        `,
-        infra: `
-            <span class="rack-unit unit-1"></span>
-            <span class="rack-unit unit-2"></span>
-            <span class="rack-unit unit-3"></span>
-            <span class="rack-light light-1"></span>
-            <span class="rack-light light-2"></span>
-            <span class="rack-light light-3"></span>
-        `,
-        network: `
-            <span class="net-line line-1"></span>
-            <span class="net-line line-2"></span>
-            <span class="net-line line-3"></span>
-            <span class="net-node node-1"></span>
-            <span class="net-node node-2"></span>
-            <span class="net-node node-3"></span>
-            <span class="net-node node-4"></span>
-            <span class="net-pulse"></span>
-        `
-    };
-
-    const setupSkillConstellations = () => {
-        document.querySelectorAll('.skill-card').forEach((card) => {
-            const existing = card.querySelector('.skill-constellation');
-            if (existing) existing.remove();
-            const existingSpark = card.querySelector('.skill-spark');
-            if (existingSpark) existingSpark.remove();
-
-            const title = card.querySelector('h3')?.textContent || '';
-            const type = getSkillVisualType(title);
-            const constellation = document.createElement('div');
-            constellation.className = 'skill-constellation';
-            constellation.dataset.visual = type;
-            constellation.setAttribute('aria-hidden', 'true');
-            constellation.style.setProperty('--constellation-delay', `${randomBetween(0, 12) / 10}s`);
-            constellation.innerHTML = skillVisualTemplates[type] || skillVisualTemplates.systems;
-            card.appendChild(constellation);
-        });
-    };
-
-    const setupAnalystSparks = () => {
-        document.querySelectorAll('.analyst-spark span').forEach((bar) => {
-            if (bar.dataset.baseHeight) return;
-            const baseHeight = bar.style.getPropertyValue('--bar') || `${randomBetween(50, 90)}%`;
-            bar.dataset.baseHeight = baseHeight.trim();
-            bar.style.setProperty('--bar', bar.dataset.baseHeight);
-            bar.style.setProperty('--spark-delay', `${randomBetween(0, 8) / 10}s`);
-        });
-    };
-
-    const startAnalystSparkCycle = () => {
-        if (prefersReducedMotion) return;
-        setupAnalystSparks();
-        if (analystSparkTimer) clearInterval(analystSparkTimer);
-        const bars = Array.from(document.querySelectorAll('.analyst-spark span'));
-        analystSparkTimer = setInterval(() => {
-            bars.forEach((bar) => {
-                const baseValue = parseFloat(bar.dataset.baseHeight || '70');
-                if (Number.isNaN(baseValue)) return;
-                const next = Math.min(95, Math.max(35, baseValue + randomBetween(-16, 16)));
-                bar.style.setProperty('--bar', `${next}%`);
-                bar.style.setProperty('--spark-delay', `${randomBetween(0, 8) / 10}s`);
-            });
-        }, 1800);
-    };
-
-    const stopAnalystSparkCycle = () => {
-        if (analystSparkTimer) {
-            clearInterval(analystSparkTimer);
-            analystSparkTimer = null;
-        }
-        document.querySelectorAll('.analyst-spark span').forEach((bar) => {
-            if (bar.dataset.baseHeight) {
-                bar.style.setProperty('--bar', bar.dataset.baseHeight);
-            }
-        });
-    };
-
     const ensureViewLinkText = (link) => {
         let textSpan = link.querySelector('.view-link-text');
         if (textSpan) return textSpan;
@@ -2370,52 +1371,13 @@ document.addEventListener('DOMContentLoaded', function() {
         return textSpan;
     };
 
-    const timeAgo = (input) => {
-        const now = new Date();
-        const date = input instanceof Date ? input : new Date(input);
-        if (Number.isNaN(date.getTime())) return 'recently';
-        const diff = Math.floor((now - date) / 1000);
-        if (diff < 60) return 'just now';
-        if (diff < 3600) {
-            const minutes = Math.floor(diff / 60);
-            return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-        }
-        if (diff < 86400) {
-            const hours = Math.floor(diff / 3600);
-            return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-        }
-        if (diff < 604800) {
-            const days = Math.floor(diff / 86400);
-            return `${days} day${days !== 1 ? 's' : ''} ago`;
-        }
-        if (diff < 2592000) {
-            const weeks = Math.floor(diff / 604800);
-            return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-        }
-        if (diff < 31536000) {
-            const months = Math.floor(diff / 2592000);
-            return `${months} month${months !== 1 ? 's' : ''} ago`;
-        }
-        const years = Math.floor(diff / 31536000);
-        return `${years} year${years !== 1 ? 's' : ''} ago`;
-    };
-
     const setViewLinkHint = (link) => {
         const textSpan = ensureViewLinkText(link);
         if (!textSpan.dataset.originalText) {
             textSpan.dataset.originalText = textSpan.textContent.trim();
         }
 
-        let revealText = "Read project details";
-        const card = link.closest('.project-card') || link.closest('.project-list-card');
-        if (card) {
-            const project = parseProjectPayload(card);
-            if (project && hasMeaningfulModification(project.posted, project.modified)) {
-                revealText = `Modified: ${timeAgo(project.modified)}`;
-            }
-        }
-
-        link.setAttribute('data-reveal-text', revealText);
+        link.setAttribute('data-reveal-text', 'Read project details');
     };
 
     const parseProjectPayload = (card) => {
@@ -2430,11 +1392,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
+    const pageTitle = document.title;
     const modalState = {
+        returnScroll: null,
         overlay: null,
         activeTrigger: null,
         closeTimer: null,
+        transition: 0,
         sourceCard: null,
+        sequence: [],
+        position: -1,
         backgroundInert: new Map()
     };
 
@@ -2586,8 +1553,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const formatProjectDetailText = (detail) => {
         const escaped = escapeHTML(detail || '');
         const highlighted = escaped
-            .replace(/\bWork Context:/g, '<strong>Work Context:</strong>')
-            .replace(/\bCurrent Implementation:/g, '<strong>Current Implementation:</strong>');
+            .replace(/^([A-Z][A-Za-z ,&’-]{2,48}): /, '<strong>$1</strong> ');
         return linkifyProjectDetailReferences(highlighted);
     };
 
@@ -2654,8 +1620,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return tags.map(tag => `<span class="project-modal-tag">${escapeHTML(tag)}</span>`).join('');
     };
 
-    const syncModalHeaderAlignment = () => {};
-
     const syncModalDateSpacing = () => {};
 
     const ensureProjectModal = () => {
@@ -2664,12 +1628,25 @@ document.addEventListener('DOMContentLoaded', function() {
         overlay.className = 'project-modal-overlay';
         overlay.setAttribute('aria-hidden', 'true');
         overlay.innerHTML = `
-            <div class="project-modal-card" role="dialog" aria-modal="true" aria-label="Project details" aria-labelledby="project-modal-title" tabindex="-1">
+            <div class="project-modal-card" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" tabindex="-1">
                 <button type="button" class="project-modal-close close-control" aria-label="Close project details">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
+                <div class="case-toolbar">
+                    <div class="case-pager" role="group" aria-label="Browse projects">
+                        <button type="button" data-step="-1" aria-label="Previous project" aria-keyshortcuts="ArrowLeft">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                        </button>
+                        <span class="case-position"><span class="case-number"></span> <span aria-hidden="true">/</span> <span class="case-count"></span></span>
+                        <button type="button" data-step="1" aria-label="Next project" aria-keyshortcuts="ArrowRight">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                        </button>
+                        <span class="case-collection"></span>
+                    </div>
+                    <span class="sr-only" role="status" aria-atomic="true"></span>
+                </div>
                 <div class="project-modal-content"></div>
             </div>
         `;
@@ -2683,9 +1660,42 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         closeBtn.addEventListener('click', () => closeProjectModal());
+        overlay.querySelectorAll('[data-step]').forEach(button => {
+            button.addEventListener('click', () => stepProject(Number(button.dataset.step)));
+        });
+
+        // The close button and pager sit outside both responsive scroll regions.
+        // Forward scroll keys only when the focused element cannot scroll natively.
+        overlay.addEventListener('keydown', event => {
+            const { key, target } = event;
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+                !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(key) ||
+                target.closest('input, textarea, select, [contenteditable], [role="slider"], pre') ||
+                (key === ' ' && target.closest('button, a'))) return;
+
+            const content = overlay.querySelector('.project-modal-content');
+            const scroller = getComputedStyle(content).overflowY === 'auto'
+                ? content : content.querySelector('.project-modal-body');
+            if (scroller.contains(target) || scroller.scrollHeight <= scroller.clientHeight) return;
+
+            const page = Math.round(scroller.clientHeight * 0.9);
+            const top = {
+                ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page,
+                Home: -scroller.scrollHeight, End: scroller.scrollHeight, ' ': page
+            }[key];
+            event.preventDefault();
+            scroller.scrollBy({ top, behavior: 'instant' });
+        });
 
         document.addEventListener('keydown', (event) => {
             if (!document.body.classList.contains('project-modal-open')) return;
+            if (['ArrowLeft','ArrowRight'].includes(event.key) && !event.altKey && !event.ctrlKey &&
+                !event.metaKey && !event.shiftKey && !event.defaultPrevented && modalState.sequence.length > 1 &&
+                !event.target.closest('input, textarea, select, [contenteditable], [role="slider"], pre')) {
+                event.preventDefault();
+                stepProject(event.key === 'ArrowLeft' ? -1 : 1);
+                return;
+            }
             if (event.key === 'Escape') {
                 event.preventDefault();
                 closeProjectModal();
@@ -2708,18 +1718,60 @@ document.addEventListener('DOMContentLoaded', function() {
         return overlay;
     };
 
+    // Read the ordered cards once, after the gallery or featured carousel is filtered.
+    // Keep the original opener for the return animation and focus restoration.
+    const captureProjectSequence = project => {
+        const scope = document.querySelector('#projectsList, #projectsCarousel');
+        const cards = scope?.querySelectorAll('.project-card[data-project]:not(.fun-filter-dim,.fun-filter-hidden,[hidden])') || [];
+        const sequence = Array.from(cards, parseProjectPayload).filter(Boolean);
+        const index = sequence.findIndex(item => item.id === project.id);
+        modalState.sequence = index === -1 ? [project] : sequence;
+        modalState.position = Math.max(0, index);
+        const active = document.querySelector('#projects .fun-filter-btn.is-active');
+        const collection = active && active.dataset.filter !== 'all' ? active.textContent.trim()
+            : scope?.id === 'projectsCarousel' ? 'Featured projects' : 'All projects';
+        const pager = modalState.overlay.querySelector('.case-pager');
+        pager.hidden = modalState.sequence.length < 2;
+        pager.querySelector('.case-collection').textContent = collection;
+        pager.querySelector('.case-count').textContent = modalState.sequence.length;
+    };
+
+    const stepProject = direction => {
+        const { overlay, sequence, position } = modalState;
+        if (sequence.length < 2 || overlay.dataset.closing || !overlay.classList.contains('is-active')) return;
+        modalState.position = (position + direction + sequence.length) % sequence.length;
+        const project = sequence[modalState.position];
+        const content = overlay.querySelector('.project-modal-content');
+        const focusInContent = content.contains(document.activeElement);
+        // All steps belong to a single history entry. Direct links have no
+        // preceding gallery entry of their own and must keep that distinction.
+        const url = new URL(window.location.href);
+        const ownsEntry = history.state?.projectModal === url.searchParams.get('project');
+        url.searchParams.set('project', project.id);
+        if (location.protocol !== 'file:') {
+            history.replaceState(ownsEntry ? { ...history.state, projectModal: project.id } : history.state, '', url);
+        }
+        renderProjectModal(project);
+        bindModalScroll(overlay);
+        if (focusInContent) overlay.querySelector('.project-modal-card').focus({ preventScroll: true });
+        const status = overlay.querySelector('.case-toolbar [role="status"]');
+        status.textContent = `${project.title}, project ${modalState.position + 1} of ${sequence.length}`;
+        if (!reducedMotionQuery.matches && content.animate) {
+            content.getAnimations().forEach(animation => animation.cancel());
+            content.animate([{ opacity: .55, transform: `translateX(${direction * 22}px)` },
+                { opacity: 1, transform: 'none' }], { duration: 230, easing: 'cubic-bezier(.22,.8,.24,1)' });
+        }
+        trackEvent('project-view', { project: project.id });
+    };
+
     const renderProjectModal = (project) => {
         const overlay = ensureProjectModal();
         const content = overlay.querySelector('.project-modal-content');
-        const postedText = project.posted ? `Posted · ${timeAgo(project.posted)}` : 'Posted recently';
-        const modifiedText = hasMeaningfulModification(project.posted, project.modified)
-            ? `Updated · ${timeAgo(project.modified)}`
-            : '';
-        const safePostedText = escapeHTML(postedText);
-        const safeModifiedText = escapeHTML(modifiedText);
-        const safeImageSrc = escapeHTML(sanitizeUrl(project.image || '', { allowHash: false, allowMailto: false, fallback: '' }));
-        const safeImageAlt = escapeHTML(project.title || 'Project image');
-        const safeTitle = escapeHTML(project.title || 'Project details');
+        overlay.querySelector('.case-number').textContent = modalState.position + 1;
+        content.scrollTop = 0;
+        const title = project.title || 'Project details';
+        document.title = title + ' | ' + pageTitle;
+        const safeTitle = escapeHTML(title);
         const safeSummary = escapeHTML(project.summary || '');
         const safeLinkHref = sanitizeUrl(project.link || '', { allowHash: false, allowMailto: false, fallback: '' });
         const safePdfHref = sanitizeUrl(project.pdf || '', { allowHash: false, allowMailto: false, fallback: '' });
@@ -2734,7 +1786,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const readsInPage = isLocalMarkdown(safeLinkHref);
         let caseStudyControl = '';
         if (safeLinkHref && readsInPage) {
-            caseStudyControl = `<button type="button" class="project-modal-link project-modal-link--casestudy" data-case-study="${escapeHTML(safeLinkHref)}" aria-expanded="false"><i data-feather="book-open" class="w-4 h-4"></i> <span class="case-study-label">Read case study</span></button>`;
+            caseStudyControl = `<button type="button" class="project-modal-link project-modal-link--casestudy" data-case-study="${escapeHTML(safeLinkHref)}" aria-expanded="false"><i data-feather="book-open" class="w-4 h-4"></i> <span class="case-study-label">Read case notes</span></button>`;
         } else if (safeLinkHref) {
             caseStudyControl = `<a href="${escapeHTML(safeLinkHref)}" target="_blank" rel="noopener noreferrer" class="project-modal-link"><i data-feather="external-link" class="w-4 h-4"></i> ${safeLinkText}</a>`;
         }
@@ -2753,9 +1805,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 section.hidden = !opening;
                 button.setAttribute('aria-expanded', String(opening));
                 const label = button.querySelector('.case-study-label');
-                if (label) label.textContent = opening ? 'Hide case study' : 'Read case study';
+                if (label) label.textContent = opening ? 'Hide case notes' : 'Read case notes';
                 if (!opening || loaded) {
-                    if (opening) section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (opening) section.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
                     return;
                 }
                 body.innerHTML = '<p class="project-modal-casestudy-status">Loading case study...</p>';
@@ -2763,11 +1815,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     const response = await fetch(href, { credentials: 'same-origin' });
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const markdown = await response.text();
-                    body.innerHTML = renderCaseStudyMarkdown(markdown)
+                    if (!section.isConnected) return;
+                    const example = markdown.split(/^## A closer look\s*$/m)[1]?.split(/^## Related material\s*$/m)[0];
+                    body.innerHTML = renderCaseStudyMarkdown(example?.trim() || markdown)
                         + `<p class="project-modal-casestudy-download"><a href="${escapeHTML(href)}" download>Download this case study (Markdown)</a></p>`;
                     loaded = true;
                     trackEvent('case-study-read', { project: project.id || '' });
-                    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (!section.hidden) section.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
                 } catch (error) {
                     body.innerHTML = `<p class="project-modal-casestudy-status">Could not load the case study here. <a href="${escapeHTML(href)}" download>Download it instead</a>.</p>`;
                 }
@@ -2776,13 +1830,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         content.innerHTML = `
             <div class="project-modal-header">
-                <div class="project-modal-dates">
-                    <p class="project-modal-date">${safePostedText}</p>
-                    ${safeModifiedText ? `<p class="project-modal-date project-modal-date--updated">${safeModifiedText}</p>` : ''}
-                </div>
+                <p class="project-work-context">${projectContext(project)}</p>
                 <div class="project-modal-hero">
                     <div class="project-modal-image">
-                        <img src="${safeImageSrc}" alt="${safeImageAlt}" loading="lazy" decoding="async">
+                        <img ${coverAttributes(project, '(max-width: 768px) 32vw, 390px', true)}>
                     </div>
                     <div class="project-modal-intro">
                         <h3 id="project-modal-title">${safeTitle}</h3>
@@ -2799,14 +1850,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 ` : ''}
             </div>
-            <div class="project-modal-body">
+            <div class="project-modal-body" role="region" aria-labelledby="project-modal-title" tabindex="0">
                 <div class="project-modal-section">
                     <h4>Project details</h4>
                     <div class="project-modal-details">${buildDetails(project.details, project.images)}</div>
                 </div>
                 ${project.impact && project.impact.length ? `
                     <div class="project-modal-section">
-                        <h4>Impact metrics</h4>
+                        <h4>${project.impact.some(m => /^\d[\d,]*\+$/.test(m.value)) ? 'Impact' : 'At a glance'}</h4>
                         <div class="project-modal-impact-grid">
                             ${buildImpactCards(project.impact)}
                         </div>
@@ -2814,7 +1865,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 ` : ''}
                 ${readsInPage ? `
                     <div class="project-modal-section project-modal-section--casestudy" hidden>
-                        <h4>Case study</h4>
+                        <h4>A closer look</h4>
                         <div class="project-modal-casestudy-body" aria-live="polite"></div>
                     </div>
                 ` : ''}
@@ -2844,20 +1895,32 @@ document.addEventListener('DOMContentLoaded', function() {
             modalState.closeTimer = null;
         }
         const overlay = ensureProjectModal();
+        const transition = ++modalState.transition;
+        // Back and Forward can switch projects before the return animation ends.
+        if (modalState.sourceCard) {
+            modalState.sourceCard.classList.remove('project-card--morphing');
+            modalState.sourceCard.style.removeProperty('opacity');
+            modalState.activeTrigger?.setAttribute('aria-expanded', 'false');
+        }
+        trigger?.setAttribute('aria-expanded', 'true');
         modalState.activeTrigger = trigger || null;
         const modalCard = overlay.querySelector('.project-modal-card');
         const sourceCard = getSourceCard(trigger);
         modalState.sourceCard = sourceCard || null;
 
-        renderProjectModal(project);
-        trackEvent('project-view', { project: project.id || '' });
+        captureProjectSequence(project);
+        overlay.querySelector('.case-toolbar [role="status"]').textContent = '';
+        modalState.returnScroll = null;
         if (project.id) {
             const url = new URL(window.location.href);
-            if (url.searchParams.get('project') !== project.id) {
+            if (location.protocol !== 'file:' && url.searchParams.get('project') !== project.id) {
                 url.searchParams.set('project', project.id);
-                history.pushState(null, '', url);
+                modalState.returnScroll = { top: window.scrollY, left: window.scrollX };
+                history.pushState({ projectModal: project.id }, '', url);
             }
         }
+        renderProjectModal(project);
+        trackEvent('project-view', { project: project.id || '' });
         Array.from(document.body.children).forEach(element => {
             if (element === overlay || element.tagName === 'SCRIPT' || modalState.backgroundInert.has(element)) return;
             modalState.backgroundInert.set(element, element.inert);
@@ -2866,6 +1929,48 @@ document.addEventListener('DOMContentLoaded', function() {
         overlay.classList.remove('is-closing');
         delete overlay.dataset.closing;
 
+        bindModalScroll(overlay);
+
+        // Position modal at source card, start invisible
+        modalCard.style.setProperty('--modal-card-opacity', '0');
+        if (sourceCard && !reducedMotionQuery.matches) {
+            applyModalMorphInstant(modalCard, sourceCard);
+            sourceCard.classList.add('project-card--morphing');
+        }
+
+        setModalScrollbarCompensation(true);
+        document.body.classList.add('project-modal-open');
+        document.documentElement.classList.add('project-modal-open');
+        overlay.classList.add('is-active');
+        overlay.setAttribute('aria-hidden', 'false');
+
+        modalCard.focus({ preventScroll: true });
+
+        // Never wait for animation frames when motion is disabled. Ignore frames
+        // belonging to a previous dialog when opening or closing in quick succession.
+        const reveal = () => {
+            if (transition !== modalState.transition) return;
+            if (sourceCard) sourceCard.style.opacity = '0';
+            modalCard.style.setProperty('--modal-card-opacity', '1');
+            modalCard.style.setProperty('--modal-translate-x', '0px');
+            modalCard.style.setProperty('--modal-translate-y', '0px');
+            modalCard.style.setProperty('--modal-scale-x', '1');
+            modalCard.style.setProperty('--modal-scale-y', '1');
+            modalCard.style.setProperty('--modal-radius', '1.5rem');
+        };
+        if (reducedMotionQuery.matches) reveal();
+        else requestAnimationFrame(() => requestAnimationFrame(reveal));
+
+        // Clean up morphing class after animation completes
+        const morphDuration = reducedMotionQuery.matches ? 0 : 420;
+        setTimeout(() => {
+            if (transition !== modalState.transition) return;
+            if (sourceCard) sourceCard.classList.remove('project-card--morphing');
+        }, morphDuration);
+
+    };
+
+    const bindModalScroll = overlay => {
         // Scroll listener: toggle compact header with hysteresis to prevent jitter
         const modalBody = overlay.querySelector('.project-modal-body');
         const modalHeader = overlay.querySelector('.project-modal-header');
@@ -2900,44 +2005,10 @@ document.addEventListener('DOMContentLoaded', function() {
             };
         }
 
-        // Position modal at source card, start invisible
-        modalCard.style.setProperty('--modal-card-opacity', '0');
-        if (sourceCard) {
-            applyModalMorphInstant(modalCard, sourceCard);
-            sourceCard.classList.add('project-card--morphing');
-        }
-
-        setModalScrollbarCompensation(true);
-        document.body.classList.add('project-modal-open');
-        document.documentElement.classList.add('project-modal-open');
-        overlay.classList.add('is-active');
-        overlay.setAttribute('aria-hidden', 'false');
-
-        // Crossfade: source card fades out, modal fades in + morphs to center
+        // A replaced project leaves detached elements behind while images load.
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                if (sourceCard) sourceCard.style.opacity = '0';
-                modalCard.style.setProperty('--modal-card-opacity', '1');
-                modalCard.style.setProperty('--modal-translate-x', '0px');
-                modalCard.style.setProperty('--modal-translate-y', '0px');
-                modalCard.style.setProperty('--modal-scale-x', '1');
-                modalCard.style.setProperty('--modal-scale-y', '1');
-                modalCard.style.setProperty('--modal-radius', '1.5rem');
-                modalCard.focus({ preventScroll: true });
-            });
+            if (modalBody?.isConnected) headerShrinkEnabled = checkHeaderShrinkEligibility();
         });
-
-        // Clean up morphing class after animation completes
-        const morphDuration = prefersReducedMotion ? 0 : 420;
-        setTimeout(() => {
-            if (sourceCard) sourceCard.classList.remove('project-card--morphing');
-        }, morphDuration);
-
-        // Measure header after open animations complete before enabling shrink-on-scroll.
-        const alignDelay = prefersReducedMotion ? 50 : Math.max(morphDuration + 30, 800);
-        setTimeout(() => {
-            headerShrinkEnabled = checkHeaderShrinkEligibility();
-        }, alignDelay);
     };
 
     const closeProjectModal = () => {
@@ -2954,11 +2025,37 @@ document.addEventListener('DOMContentLoaded', function() {
             modalState.closeTimer = null;
         }
 
+        const transition = ++modalState.transition;
         overlay.dataset.closing = 'true';
+        document.title = pageTitle;
+        const opener = modalState.activeTrigger;
+        const scroll = modalState.returnScroll;
+        modalState.returnScroll = null;
+        // Fragment traversal can move the viewport after popstate. Restore only
+        // the position saved by a card click, leaving other history entries alone.
+        const restoreAfterTraversal = () => {
+            if (transition !== modalState.transition || !opener?.isConnected) return;
+            if (scroll) requestAnimationFrame(() => {
+                if (transition === modalState.transition) window.scrollTo({ ...scroll, behavior: 'instant' });
+            });
+            // Firefox can clear focus after a reduced-motion close.
+            if (!overlay.classList.contains('is-active') && document.activeElement === document.body) {
+                opener.focus({ preventScroll: true });
+            }
+        };
         const url = new URL(window.location.href);
-        if (url.searchParams.has('project')) {
-            url.searchParams.delete('project');
-            history.replaceState(null, '', url);
+        if (location.protocol !== 'file:' && url.searchParams.has('project')) {
+            if (history.state?.projectModal === url.searchParams.get('project')) {
+                window.addEventListener('popstate', restoreAfterTraversal, { once: true });
+                history.back();
+            } else {
+                // A direct link has no gallery entry behind it.
+                url.searchParams.delete('project');
+                history.replaceState(history.state, '', url);
+            }
+        } else if (scroll) {
+            // Browser Back has already removed the query.
+            restoreAfterTraversal();
         }
         const modalCard = overlay.querySelector('.project-modal-card');
         const sourceCard = modalState.sourceCard || getSourceCard(modalState.activeTrigger);
@@ -2974,7 +2071,8 @@ document.addEventListener('DOMContentLoaded', function() {
         overlay.classList.add('is-closing');
 
         // Morph modal to card position + fade out, fade source card back in
-        requestAnimationFrame(() => {
+        if (!reducedMotionQuery.matches) requestAnimationFrame(() => {
+            if (transition !== modalState.transition || !overlay.dataset.closing) return;
             if (sourceCard) {
                 applyModalMorph(modalCard, sourceCard);
                 sourceCard.style.opacity = '1';
@@ -2982,12 +2080,11 @@ document.addEventListener('DOMContentLoaded', function() {
             modalCard.style.setProperty('--modal-card-opacity', '0');
         });
 
-        const closeDuration = prefersReducedMotion ? 0 : 420;
+        const closeDuration = reducedMotionQuery.matches ? 0 : 420;
 
         modalState.closeTimer = setTimeout(() => {
             // Full cleanup after animation completes
             overlay.classList.remove('is-active', 'is-closing');
-            overlay.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('project-modal-open');
             document.documentElement.classList.remove('project-modal-open');
             setModalScrollbarCompensation(false);
@@ -3004,8 +2101,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 modalState.activeTrigger.setAttribute('aria-expanded', 'false');
                 modalState.activeTrigger.focus({ preventScroll: true });
             }
+            overlay.setAttribute('aria-hidden', 'true');
             modalState.activeTrigger = null;
             modalState.sourceCard = null;
+            modalState.sequence = [];
+            modalState.position = -1;
             delete overlay.dataset.closing;
             modalState.closeTimer = null;
         }, closeDuration);
@@ -3033,7 +2133,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!card) return;
                 const project = parseProjectPayload(card);
                 if (!project) return;
-                link.setAttribute('aria-expanded', 'true');
                 openProjectModal(project, link);
             });
         });
@@ -3054,7 +2153,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     const project = parseProjectPayload(card);
                     if (!project) return;
                     const link = card.querySelector('.view-link');
-                    if (link) link.setAttribute('aria-expanded', 'true');
                     openProjectModal(project, link || card);
                 });
             });
@@ -3088,193 +2186,6 @@ document.addEventListener('DOMContentLoaded', function() {
     window.setupProjectFilters = setupProjectFilters;
     window.updateViewLinks = updateViewLinks;
 
-    const brightStarColors = ['', 'star-blue', 'star-pink'];
-    let brightStarsCreated = false;
-
-    const createBrightStars = () => {
-        if (brightStarsCreated) return;
-        brightStarsCreated = true;
-        const sections = document.querySelectorAll('.fun-galaxy-section, .fun-star-scatter');
-        sections.forEach((section) => {
-            const count = 2 + Math.floor(Math.random() * 2); // 2–3 stars per section
-            for (let i = 0; i < count; i++) {
-                const star = document.createElement('span');
-                const colorClass = brightStarColors[Math.floor(Math.random() * brightStarColors.length)];
-                star.className = `fun-bright-star${colorClass ? ' ' + colorClass : ''}`;
-                star.style.left = `${8 + Math.random() * 84}%`;
-                star.style.top = `${8 + Math.random() * 84}%`;
-                // Wide range of durations and offsets so each star twinkles independently
-                star.style.setProperty('--twinkle-duration', `${5 + Math.random() * 8}s`);
-                star.style.setProperty('--twinkle-delay', `${Math.random() * 10}s`);
-                star.setAttribute('aria-hidden', 'true');
-                section.appendChild(star);
-            }
-        });
-    };
-
-    const removeBrightStars = () => {
-        document.querySelectorAll('.fun-bright-star').forEach((star) => star.remove());
-        brightStarsCreated = false;
-    };
-
-    const setFunMode = (enabled) => {
-        document.body.classList.toggle('fun-mode', enabled);
-        document.documentElement.classList.toggle('fun-mode-active', enabled); // For Vanta visibility
-        updateFunButtons(enabled);
-        funElements.forEach((element) => {
-            element.setAttribute('aria-hidden', enabled ? 'false' : 'true');
-        });
-        applyVantaMode(funVantaMode, enabled);
-        
-        // Apply sub-feature toggles - all controlled by funImmersive
-        applySkillAnimations(funImmersive, enabled);
-        applySystemConsole(funImmersive, enabled);
-        applyExperienceLogs(funImmersive, enabled);
-
-        scheduleShootingStar();
-        
-        if (enabled) {
-            applyStarTextures();
-            startAnalystSparkCycle();
-            clearFunMessageTimers();
-            startFunMessageRotation();
-            observeRoverFooter();
-            updateRoverVisibility();
-            createBrightStars();
-            if (typeof AOS !== 'undefined' && AOS.refresh) {
-                AOS.refresh();
-            }
-        } else {
-            clearFunMessageTimers();
-            stopAnalystSparkCycle();
-            stopRoverBuddy();
-            removeBrightStars();
-            removeStarTextures();
-        }
-        localStorage.setItem(funModeKey, enabled ? 'on' : 'off');
-    };
-
-    funButtons.forEach((button) => {
-        const handler = () => {
-            const enabled = button.type === 'checkbox'
-                ? button.checked
-                : !document.body.classList.contains('fun-mode');
-            setFunMode(enabled);
-            // Ensure localStorage reflects the toggle state
-            localStorage.setItem(funModeKey, enabled ? 'on' : 'off');
-        };
-        if (button.type === 'checkbox') {
-            button.addEventListener('change', handler);
-        } else {
-            button.addEventListener('click', (event) => {
-                handler();
-                if (event.detail > 0) {
-                    button.blur();
-                }
-            });
-        }
-    });
-
-    // Event listener for unified Immersive toggle
-    const immersiveCheck = document.querySelector('[data-fun-immersive]');
-    if (immersiveCheck) {
-        immersiveCheck.addEventListener('change', (e) => {
-            funImmersive = e.target.checked;
-            localStorage.setItem('fun_immersive', funImmersive);
-            const enabled = document.body.classList.contains('fun-mode');
-            applySkillAnimations(funImmersive, enabled);
-            applySystemConsole(funImmersive, enabled);
-            applyExperienceLogs(funImmersive, enabled);
-            e.target.setAttribute('aria-pressed', funImmersive ? 'true' : 'false');
-        });
-    }
-
-    if (funLabButton && funLabPanel) {
-        funLabButton.addEventListener('click', () => {
-            const isOpen = funLabPanel.classList.contains('is-open');
-            setFunLabOpen(!isOpen);
-        });
-    }
-
-    if (funLabClose) {
-        funLabClose.addEventListener('click', () => setFunLabOpen(false));
-    }
-
-    if (roverSelect) {
-        roverSelect.addEventListener('change', (event) => {
-            funRoverStyle = event.target.value;
-            localStorage.setItem(funRoverKey, funRoverStyle);
-            updateRoverStyle();
-        });
-    }
-
-    vantaRadios.forEach((radio) => {
-        radio.addEventListener('change', () => {
-            if (!radio.checked) return;
-            funVantaMode = radio.value;
-            localStorage.setItem(funVantaKey, funVantaMode);
-            applyVantaMode(funVantaMode, document.body.classList.contains('fun-mode'));
-        });
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!funLabPanel || !funLabButton || !funLabPanel.classList.contains('is-open')) return;
-        const wrap = funLabButton.closest('.fun-lab-button-wrap');
-        if (funLabPanel.contains(event.target) || (wrap && wrap.contains(event.target)) || funLabButton.contains(event.target)) return;
-        setFunLabOpen(false);
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            setFunLabOpen(false);
-        }
-    });
-
-    window.addEventListener('resize', () => {
-        if (!roverStates.length) return;
-        roverStates.forEach((state) => {
-            updateRoverBounds(state);
-            if (state.profile.motion === 'ground') {
-                state.y = state.floor;
-            } else {
-                state.y = state.baseY;
-            }
-            state.baseX = Math.max(8, Math.min(state.baseX, state.maxX));
-            state.x = Math.max(8, Math.min(state.x, state.maxX));
-            renderRover(state);
-        });
-    });
-
-    const storedFunMode = localStorage.getItem(funModeKey);
-    const shouldFollowConfigDefault = storedFunMode === null;
-    const funModeEnabled = shouldFollowConfigDefault
-        ? !!window.siteConfig?.settings?.defaultFunMode
-        : storedFunMode !== 'off';
-    syncFunLabInputs();
-    setFunLabOpen(false);
-    setupProjectCardReveal(); // Initialize universally
-    setFunMode(funModeEnabled);
-
-    document.addEventListener('siteconfig:loaded', () => {
-        if (shouldFollowConfigDefault) {
-            const configDefault = !!window.siteConfig?.settings?.defaultFunMode;
-            if (document.body.classList.contains('fun-mode') !== configDefault) {
-                setFunMode(configDefault);
-            }
-        }
-
-        // Always re-sync immersive effects from CMS config
-        const cfgImmersive = window.siteConfig?.settings?.immersiveEffects;
-        if (typeof cfgImmersive === 'boolean') {
-            funImmersive = cfgImmersive;
-            const enabled = document.body.classList.contains('fun-mode');
-            applySkillAnimations(funImmersive, enabled);
-            applySystemConsole(funImmersive, enabled);
-            applyExperienceLogs(funImmersive, enabled);
-            syncFunLabInputs();
-        }
-    });
-    
     // Initialize Feather icons
     if (typeof feather !== 'undefined') feather.replace();
     
@@ -3316,7 +2227,7 @@ document.addEventListener('DOMContentLoaded', function() {
         backToTopButton.addEventListener('click', function() {
             window.scrollTo({
                 top: 0,
-                behavior: 'smooth'
+                behavior: scrollBehavior()
             });
         });
     }

@@ -1,25 +1,16 @@
-# Routing & VPN Basics Lab
+# Tracing a route between lab networks
 
 ## Project Summary
-Designed and operated a multi-site network simulation lab to practice routing fundamentals, VPN tunnel configuration, and connectivity troubleshooting using both static and dynamic routing protocols.
+I taught students to trace traffic in both directions across simulated networks and spot why a request could reach a site without a reply getting back.
 
 ## Work Context
-At Pures College (IT Systems Support and Computer Instructor, 2024–2025), these routing and VPN exercises guided learners through structured troubleshooting and network behavior analysis. Scenarios covered static routing, dynamic routing convergence, and VPN re-establishment after link failures.
+Pures College of Technology · IT Systems Support and Computer Instructor · Jan. 2024 - Aug. 2025. I used a simulated network to teach students how to separate a local connection fault from a routing problem between sites.
 
-## Current Implementation
-I continue extending these scenarios in a personal lab to test failover handling, connectivity recovery patterns, and encrypted tunnel behavior across isolated network segments.
+## Following the reply
+We checked the client address and local gateway first. Then we traced the route to the remote network and looked for a path back to the original subnet. A missing return route can make a reachable device appear offline.
 
-## Results and Impact
-- Site links simulated: 5
-- Routing modes covered: 2 (static, dynamic)
-- VPN scenarios tested: 4 (split-tunnel, full-tunnel, failover, fallback)
+## In the lab
+In the VPN exercise, students check the simulated tunnel’s status and which networks it includes. They repeat the connection test in both directions.
 
-## Deliverables
-- Multi-branch topology configurations for enterprise WAN simulation
-- VPN tunnel templates covering split-tunnel, full-tunnel, and failover setups
-- Troubleshooting logs and packet traces documenting common routing and VPN issues
-
-## Technical Notes
-- Scenarios include routing table convergence, asymmetric path detection, and VPN re-establishment after link failures.
-- Both Packet Tracer simulations and physical lab equipment are used for validation.
-- Documented reference library of common issues and validated resolution steps.
+## A closer look
+In the simulator, remove the return route at one site and trace the request from the other. The packet can arrive while the sender times out. Restore the route and repeat the test from each end before investigating a tunnel setting.

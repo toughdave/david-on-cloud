@@ -1,29 +1,16 @@
-# Systems Support & Troubleshooting
+# When a compliant Mac keeps asking for sign-in
 
 ## Project Summary
-Delivered frontline Windows and Linux systems support through structured triage, documented root-cause workflows, and SLA-aligned incident handling across 200+ tracked requests spanning hardware, OS, network, and application issues for 4,000+ users.
+At FUTA, Macs kept asking users to sign in even though Intune showed the devices as compliant. I helped restore access to Outlook and Teams.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), I handled incidents across examination, admissions, and departmental IT systems serving 4,000+ users, coordinating with operations leads to keep services stable during peak cycles. At Pures College (IT Systems Support and Computer Instructor, 2024–2025), I maintained lab workstations and resolved software/hardware issues across classroom environments for 250+ students.
+During my final two years at FUTA’s Centre for Continuing Education (2021–2023), I administered Microsoft Intune for Macs. After a policy change, some Macs appeared compliant in Intune while the sign-in check still treated them as unregistered.
 
-## Current Implementation
-I apply the same structured support pattern in consultant operations, including domain/DNS checks, Microsoft 365 access remediation, Docker-based validation utilities, and documented handover notes for recurring issues.
+## Restoring access
+I deployed the Microsoft Enterprise SSO plug-in through Intune and helped affected users re-register their Macs in Company Portal.
 
-## Results and Impact
-- Incidents resolved: 200+ (hardware, OS, network, application)
-- SLA compliance: 95% (response and resolution targets)
-- Users supported: 4,000+ (across FUTA, Pures, and consulting)
-- Target turnaround: 24 hrs (critical incident resolution)
+## What I verified
+I checked that Microsoft Entra ID recognised the devices and that the sign-in policy passed. Users could open Outlook and Teams without another prompt.
 
-## Deliverables
-- Incident tracking logs capturing symptoms, diagnostic steps, resolution actions, and time-to-resolution metrics
-- Known-issues knowledge base organized by category with tested fixes, escalation notes, and prevention actions
-- Escalation documentation with reproducible diagnostics, annotated screenshots, and clear handover notes
-- Rapid-response support during high-pressure exam and classroom periods
-
-## Technical Notes
-- Diagnostic tools: Event Viewer, PowerShell, journalctl, ping/traceroute, ipconfig/ifconfig.
-- Issue categories: boot failures, driver conflicts, peripheral malfunctions, projection systems, network drops.
-- Remote and onsite support adapted to access constraints and active workflow schedules.
-- SLA tracking covers response time and resolution time across multiple academic terms.
-- Prevention recommendations documented alongside incident resolutions to reduce recurrence.
+## A closer look
+A compliance check and a sign-in check answer different questions. Seeing a compliant device in Intune gave me one piece of the picture. I also needed to see whether the sign-in request carried a recognised device identity.

@@ -1,27 +1,21 @@
-# Operational Reporting Automation Pipeline
+# Checking a recurring report
 
 ## Project Summary
-Designed and deployed automated data processing pipelines using Python and SQL to transform recurring operational reporting from manual, error-prone spreadsheet work into scheduled, quality-checked workflows delivering consistent leadership updates across academic cycles. The pipeline pulled raw data from academic information systems and MySQL databases, applied automated cleansing routines, and loaded validated datasets into reporting-ready structures.
+I delivered 250+ reports per academic or programme cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), this pipeline pattern supported recurring admissions, examination, and results reporting with tighter turnaround times. Quality assurance checkpoints at each pipeline stage — extraction validation, transformation rule verification, and output integrity checks — ensured data anomalies were caught before reports reached leadership. Standardized report templates eliminated manual formatting and rework that previously consumed significant preparation time each cycle.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I prepared data checks and summaries for Centre leadership. The report count covers my work across the Centre.
 
-## Current Implementation
-I mirror the same production cadence in the scripting repository through config-driven ETL runs and scheduled workflow wrappers. Timestamped logs and summary artifacts maintain run tracking and output consistency.
+## Checking the data
+I followed up on missing or inconsistent entries with the staff who supplied them.
 
-## Results and Impact
-- Time saved: 8 hours per week replacing manual report preparation
-- Recurring reports generated: 40+ leadership updates across academic cycles
-- On-time delivery: 100% for scheduled pipeline runs
+## Example check
+The sample Python script keeps the first row per key. I check the output for blank fields and invalid dates even after a successful run.
 
-## Deliverables
-- ETL scripts: https://github.com/toughdave/scripting/tree/main/scripts/python/etl
-- ETL runner: `scripts/python/etl/etl_runner.py`
-- Workflow scheduler: `scripts/workflow/schedule_daily_run.sh`
-- ETL config sample: `data/sample/etl_config.json`
+## A closer look
+Use a fresh copy of the scripting repository and its sample data. From the repository root, run python scripts/python/etl/etl_runner.py --config data/sample/etl_config.json --apply
 
-## Technical Notes
-- Pipeline checkpoints: extract validation, transform rule verification, output integrity checks.
-- Config-driven design allows source paths, required columns, date formats, and deduplication keys to be adjusted per run.
-- Dry-run mode validates pipeline behavior without writing output, supporting safe pre-production testing.
-- Artifacts are timestamped to support run tracking, operational handoff, and audit requirements.
+Compare data/sample/student_records_source.csv with output/student_records_etl.csv and reports/etl_summary.json. Check conflicting student_id values before inspecting blank fields and dates. In my run, seven incomplete rows remained among 139 output rows.
+
+## Related material
+https://github.com/toughdave/scripting/blob/main/scripts/python/etl/etl_runner.py

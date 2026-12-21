@@ -22,8 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # The content audit re-reads the published resume PDF; without pypdf that
-      # gate degrades to a warning instead of checking the facts.
+      # The full audit and PDF structure tests require pypdf.
       - run: python -m pip install --quiet pypdf==5.1.0
       - run: npm ci
       # A CMS publish pushes JSON only; the CMS workflow commits the regenerated
@@ -33,11 +32,22 @@ jobs:
       - name: Regenerate CMS-derived files
         if: github.event_name == 'push'
         run: |
+          node scripts/generate_home_fallback.js
           node scripts/generate_llm_docs.js
           node scripts/generate_project_pages.js
+      - run: npm run lint:js
+      - run: npm run lint:css
       - run: npm run build
+      - name: Check release assets in the built site
+        run: node scripts/check-live.js --local
       - name: Check committed production CSS
         run: git diff --exit-code -- css/utilities.css
+      - name: Check project dialogs in Chromium and Firefox
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        timeout-minutes: 10
+        run: |
+          npx playwright install --with-deps chromium firefox
+          npm run test:browser
       - name: Upload reviewed static site
         uses: actions/upload-artifact@v4
         with:

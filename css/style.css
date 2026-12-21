@@ -71,7 +71,7 @@
 /* ===== DARK MODE THEME VARIABLES ===== */
 :root {
     /* Light mode (default) */
-    --bg-primary: #ffffff;
+    --bg-primary: #fff;
     --bg-secondary: #f9fafb;
     --bg-tertiary: #f3f4f6;
     --text-primary: #1f2937;
@@ -82,8 +82,8 @@
     --shadow-md: rgba(0, 0, 0, 0.1);
     --shadow-lg: rgba(0, 0, 0, 0.15);
     --nav-bg: rgba(255, 255, 255, 0.9);
-    --card-bg: #ffffff;
-    --input-bg: #ffffff;
+    --card-bg: #fff;
+    --input-bg: #fff;
     --gradient-start: #667eea;
     --gradient-end: #764ba2;
     --modal-scrollbar-width: 0px;
@@ -330,7 +330,7 @@ p {
 .hero-gradient::before {
     content: "";
     position: absolute;
-    inset: -25% -15% -25% -15%;
+    inset: -25% -15%;
     background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 65%);
     opacity: 0.75;
     pointer-events: none;
@@ -450,7 +450,7 @@ p {
 }
 
 /* Full legal name, so the page matches the resume and LinkedIn a recruiter
-   arrives from. Sits inside the h1 with the greeting. */
+   arrives from. Sits alongside the greeting. */
 .hero-fullname {
     display: block;
     margin-top: 0.35rem;
@@ -731,7 +731,7 @@ html:not([data-theme="dark"]) body.fun-mode .hero-portrait-img {
     justify-content: center;
     margin-left: 0.25rem;
     color: #e0e7ff;
-    background: currentColor;
+    background: currentcolor;
     width: 0.95rem;
     height: 0.22rem;
     border-radius: 999px;
@@ -922,10 +922,6 @@ body.fun-mode .fun-lab-toggle-knob {
 
 .fun-lab-button-wrap:hover .fun-lab-button,
 .fun-lab-button:focus-visible {
-    width: 136px;
-    justify-content: flex-start;
-    gap: 0.35rem;
-    padding-right: 0.72rem;
     opacity: 1;
 }
 
@@ -1290,7 +1286,7 @@ html:not([data-theme="dark"]) body.fun-mode .fun-star-overlay {
     width: 220px;
     height: 2px;
     border-radius: 999px;
-    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.5), #ffffff);
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.5), #fff);
     box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
     opacity: 0;
     pointer-events: none;
@@ -1344,7 +1340,7 @@ body.fun-mode .fun-star-overlay {
     width: 2px;
     height: 2px;
     border-radius: 50%;
-    background: #ffffff;
+    background: #fff;
     box-shadow: 0 0 3px 1px rgba(255, 255, 255, 0.6), 0 0 8px 2px rgba(129, 140, 248, 0.3);
     pointer-events: none;
     opacity: 0.3;
@@ -1437,7 +1433,7 @@ html:not([data-theme="dark"]) body.fun-mode .fun-galaxy-section .text-gray-400 {
 }
 
 html:not([data-theme="dark"]) body.fun-mode .contact-input {
-    background: #ffffff;
+    background: #fff;
     border-color: #cbd5e1;
     color: #0f172a;
 }
@@ -1792,7 +1788,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-constellation .flow-path {
 }
 
 html:not([data-theme="dark"]) body.fun-mode .skill-constellation .flow-node {
-    fill: #ffffff;
+    fill: #fff;
     stroke: #6366f1;
 }
 
@@ -1825,8 +1821,10 @@ html:not([data-theme="dark"]) body.fun-mode .skill-constellation .flow-node {
 
 #projectsList > div {
     position: relative;
+
     --flip-x: 0px;
     --flip-y: 0px;
+
     transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
                 filter 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
                 transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
@@ -2494,7 +2492,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-constellation polyline {
 }
 
 html:not([data-theme="dark"]) body.fun-mode .skill-constellation circle {
-    fill: #ffffff;
+    fill: #fff;
     stroke: rgba(99, 102, 241, 0.6);
 }
 
@@ -2548,6 +2546,7 @@ body.fun-mode .analyst-spark span {
     pointer-events: none;
     overflow: visible;
     filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.35));
+
     --wheel-speed: 1.6s;
     --rover-glow: rgba(129, 140, 248, 0.45);
 }
@@ -3059,7 +3058,7 @@ body.fun-mode .contact-submit {
 .contact-email-text:hover {
     background: rgba(99, 102, 241, 0.1);
     color: #4f46e5;
-    text-decoration-color: currentColor;
+    text-decoration-color: currentcolor;
 }
 
 .contact-email-dropdown {
@@ -3069,7 +3068,7 @@ body.fun-mode .contact-submit {
     display: flex;
     gap: 0.15rem;
     padding: 0.45rem;
-    background: #ffffff;
+    background: #fff;
     border: 1px solid rgba(148, 163, 184, 0.3);
     border-radius: 0.65rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
@@ -3168,7 +3167,7 @@ body.fun-mode .contact-submit {
 .contact-location-text:hover {
     background: rgba(99, 102, 241, 0.1);
     color: #4f46e5;
-    text-decoration-color: currentColor;
+    text-decoration-color: currentcolor;
 }
 
 .contact-location-wrapper:hover .contact-location-dropdown,
@@ -3284,7 +3283,7 @@ body.fun-mode .contact-submit {
 
 .footer-inline-btn:hover {
     color: #c7d2fe !important;
-    text-decoration-color: currentColor !important;
+    text-decoration-color: currentcolor !important;
     background: rgba(129, 140, 248, 0.12);
 }
 
@@ -3715,7 +3714,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid currentColor;
+    border: 1px solid currentcolor;
     border-radius: 999px;
     position: relative;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -3725,8 +3724,8 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
     content: "";
     width: 0.3rem;
     height: 0.3rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
+    border-right: 1.5px solid currentcolor;
+    border-bottom: 1.5px solid currentcolor;
     position: absolute;
     top: 50%;
     left: 50%;
@@ -3802,8 +3801,10 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+
     --flip-x: 0px;
     --flip-y: 0px;
+
     transition: all 0.3s ease;
 }
 
@@ -3947,7 +3948,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
 /* ===== ANALYST INSIGHTS ===== */
 .analyst-insight-card {
     position: relative;
-    background: #ffffff;
+    background: #fff;
     border-radius: 1rem;
     padding: 1.5rem 1.75rem;
     border: 1px solid #e2e8f0;
@@ -4063,7 +4064,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
 
 .scripts-library-filter-btn.is-active {
     background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    color: #ffffff;
+    color: #fff;
     border-color: transparent;
     box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
 }
@@ -4088,7 +4089,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
 }
 
 .script-library-card {
-    background: #ffffff;
+    background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 1rem;
     padding: 1.2rem;
@@ -4392,7 +4393,7 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
     flex-shrink: 0;
     border-radius: 50%;
     background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-    color: #ffffff;
+    color: #fff;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -4781,7 +4782,6 @@ body:not(.fun-mode) .contact-btn.active-contact {
 }
 
 .sticky-section-title {
-    position: -webkit-sticky;
     position: sticky;
     top: 64px;
     z-index: 40;
@@ -5075,7 +5075,7 @@ body.fun-mode .contact-btn {
 
 /* Light Mode Contact Button */
 html:not([data-theme="dark"]) body.fun-mode .contact-btn {
-    background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(135deg, #4f46e5, #d946ef);
+    background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #4f46e5, #d946ef);
     color: #4f46e5;
     box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
 }
@@ -5156,7 +5156,7 @@ html:not([data-theme="dark"]) body.fun-mode .hero-secondary-btn {
 }
 
 html:not([data-theme="dark"]) body.fun-mode .hero-secondary-btn:hover {
-    background: #ffffff;
+    background: #fff;
     border-color: #94a3b8;
     color: #0f172a;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -5427,17 +5427,17 @@ html:not([data-theme="dark"]) body.fun-mode .nav-brand a {
 
 [data-theme="dark"] #nav-projects-dropdown a:hover {
     background-color: rgba(99, 102, 241, 0.25) !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 [data-theme="dark"] #nav-secondary-dropdown .secondary-dropdown-link:hover {
     background-color: rgba(99, 102, 241, 0.25) !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 [data-theme="dark"] #nav-secondary-dropdown .secondary-dropdown-link.active-page {
     background-color: rgba(99, 102, 241, 0.3) !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 .nav-item-secondary:hover #nav-secondary-dropdown {
@@ -5512,7 +5512,7 @@ html:not([data-theme="dark"]) body.fun-mode .nav-brand a {
 }
 
 [data-theme="dark"] .nav-item-projects.mode-featured .nav-link {
-    color: #ffffff !important; /* Force white for dark mode */
+    color: #fff !important; /* Force white for dark mode */
 }
 
 /* Ensure persistent underline for Featured Projects */
@@ -5532,7 +5532,7 @@ html:not([data-theme="dark"]) body.fun-mode .nav-brand a {
 }
 
 [data-theme="dark"] .nav-item-projects.mode-featured .nav-link::after {
-    background: #ffffff; /* White underline in dark mode */
+    background: #fff; /* White underline in dark mode */
 }
 
 /* Alternate Background Stars for variety */
@@ -6021,11 +6021,12 @@ body.fun-mode .btn-explore-universe:hover {
 .project-card,
 .project-list-card {
     position: relative;
-    perspective: 1200px;
-    transform-style: preserve-3d;
+    /* Keep child links on one hit-test plane while the card itself tilts. */
+    transform-style: flat;
     border-radius: 1rem;
     overflow: hidden;
     box-sizing: border-box;
+
     --flip-x: 0px;
     --flip-y: 0px;
 }
@@ -6120,11 +6121,12 @@ body.project-modal-open .fun-lab-panel {
     --modal-scale-y: 0.96;
     --modal-radius: 1.5rem;
     --modal-card-opacity: 0;
+
     width: min(960px, 100%);
     height: fit-content;
     max-height: calc(100vh - 7.5rem);
     max-height: calc(100dvh - 7.5rem);
-    background: #ffffff;
+    background: #fff;
     border-radius: var(--modal-radius);
     box-shadow: 0 30px 60px rgba(15, 23, 42, 0.45);
     border: 1px solid rgba(148, 163, 184, 0.25);
@@ -6390,7 +6392,7 @@ body.project-modal-open .fun-lab-panel {
 
 .project-modal-link--pdf {
     background: rgba(16, 185, 129, 0.1);
-    color: #047857;
+    color: #065f46;
 }
 
 .project-modal-link--pdf:hover {
@@ -6424,7 +6426,7 @@ body.project-modal-open .fun-lab-panel {
     position: sticky;
     top: -0.15rem;
     z-index: 2;
-    background: #ffffff;
+    background: #fff;
     margin: 0 0 0.75rem;
     padding: 0.45rem 0 0.5rem;
     line-height: 1.25;
@@ -6652,25 +6654,21 @@ body.project-modal-open .fun-lab-panel {
     .project-modal-image {
         aspect-ratio: 1 / 1;
         border-radius: 0.6rem;
-        opacity: 0;
-        transform: translateX(-12px) scale(0.92);
-        animation: modal-img-enter 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        animation: modal-img-enter 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
     }
 
     @keyframes modal-img-enter {
-        to { opacity: 1; transform: translateX(0) scale(1); }
+        from { opacity: 0; transform: translateX(-12px) scale(0.92); }
     }
 
     .project-modal-intro {
-        opacity: 0;
-        transform: translateX(12px);
-        animation: modal-intro-enter 0.5s 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        animation: modal-intro-enter 0.5s 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
         align-self: center;
         justify-content: center;
     }
 
     @keyframes modal-intro-enter {
-        to { opacity: 1; transform: translateX(0); }
+        from { opacity: 0; transform: translateX(12px); }
     }
 
     .project-modal-intro h3 {
@@ -6719,7 +6717,6 @@ body.project-modal-open .fun-lab-panel {
     .project-modal-links {
         margin-top: 0.02rem;
         gap: 0.35rem;
-        max-height: 4rem;
         opacity: 1;
         transition: font-size 0.35s ease, padding 0.35s ease, gap 0.35s ease, margin 0.35s ease;
     }
@@ -6747,13 +6744,11 @@ body.project-modal-open .fun-lab-panel {
         padding: 0 1.2rem 1.6rem;
         gap: 1.2rem;
         min-width: 0;
-        opacity: 0;
-        transform: translateY(16px);
-        animation: modal-body-enter 0.5s 0.4s ease forwards;
+        animation: modal-body-enter 0.5s 0.4s ease backwards;
     }
 
     @keyframes modal-body-enter {
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: translateY(16px); }
     }
 
     .project-modal-section h4 {
@@ -6772,7 +6767,7 @@ body.project-modal-open .fun-lab-panel {
     }
 
     .project-modal-section:first-child h4 {
-        background: #ffffff;
+        background: #fff;
     }
 
     [data-theme="dark"] .project-modal-section:first-child h4 {
@@ -7630,7 +7625,7 @@ body.fun-mode #projectsList > div:hover {
     /* ===== MOBILE CONTACT TEXT ===== */
     .contact-email-text,
     .contact-location-text {
-        font-size: 1rem !important;
+        font-size: 1rem;
         line-height: 1.5;
     }
 
@@ -8493,7 +8488,7 @@ html:not([data-theme="dark"]) body.fun-mode footer a:hover {
 
 [data-theme="dark"] .contact-social-btn:hover i,
 [data-theme="dark"] .contact-social-btn:hover svg {
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 [data-theme="dark"] .bg-indigo-100 {
@@ -8659,8 +8654,10 @@ body.fun-mode .analyst-insight-card:hover {
 /* Keep the portfolio introduction stable and keyboard focus visible. */
 #intro .typing-cursor { display: none; }
 #menu-toggle:focus-visible, .project-modal-card a:focus-visible { outline: 3px solid #6366f1; outline-offset: 4px; }
-#formStatus.text-red-600 { color: #dc2626; }
-#formStatus.text-green-600 { color: #15803d; }
+#formStatus.text-red-600 { color: #b91c1c; }
+#formStatus.text-green-600 { color: #126538; }
+[data-theme="dark"] #formStatus.text-red-600 { color: #ffa4ac; }
+[data-theme="dark"] #formStatus.text-green-600 { color: #80edbc; }
 
 /* In-page case study reader.
    The .md files are served as application/octet-stream, so a plain link

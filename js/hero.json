@@ -1,25 +1,22 @@
 {
-  "availabilityText": "Open to work · Toronto, ON · Willing to relocate",
+  "availabilityText": "Open to work",
   "primaryCTA": {
-    "text": "Get In Touch",
-    "href": "#contact"
+    "text": "Explore projects",
+    "href": "projects.html"
   },
   "profileImage": "img/profile/protrait-mtd-flip-web.webp",
-  "resumePath": "docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf",
+  "resumePath": "docs/T-David-Matthew-Resume.pdf",
   "heroTags": [
-    "Application & Production Support",
-    "Systems Analysis",
-    "Data Accuracy",
-    "Identity & Access",
-    "Reporting Automation",
-    "Technical Documentation"
+    "Production support",
+    "SQL & data checks",
+    "Microsoft 365 & Active Directory"
   ],
-  "subtitle": "Systems & Data Analyst | IT Administrator",
-  "title": "Hi, I'm David!",
+  "subtitle": "Application and systems support",
+  "title": "Hi, I’m David.",
   "fullName": "Tope David Matthew",
-  "introText": "I keep business systems running, data accurate, and reporting on schedule. My work spans application and production support, academic IT operations, and data quality.",
+  "introText": "I help people get back to work when a system fails. I trace the fault, test the fix and document what worked.",
   "secondaryCTA": {
-    "text": "Explore My Projects",
-    "href": "projects.html"
+    "text": "Get in touch",
+    "href": "#contact"
   }
 }

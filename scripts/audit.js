@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Content audit gate. Checks the site against scripts/fact-lock.json: the settled
-// employment facts, the banned-claim list, structural floors that guard against
+// employment facts, optional local review rules, structural floors that guard against
 // silently dropping content, and the recruiter-facing SEO floors.
 //
 //   node scripts/audit.js              check the working tree
 //   node scripts/audit.js --snapshot   write a baseline fingerprint, then check
 //   node scripts/audit.js --compare    check, then diff against the last baseline
 //
-// Exit code 0 means safe to ship. Anything else means stop.
+//   node scripts/audit.js --web        dependency-free host check (CI also parses PDFs and YAML)
+// A nonzero exit must stop the build.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,7 +16,19 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'fact-lock.json'), 'utf8'));
+// This optional overlay stays outside both the source tree and the public build.
+// CI and hosting always enforce the positive content, role and document checks.
+const reviewFile = path.join(require('node:os').homedir(), '.config', 'davidoncloud', 'review-rules.json');
+const review = fs.existsSync(reviewFile) ? JSON.parse(fs.readFileSync(reviewFile, 'utf8')) : null;
+if (review) {
+    for (const key of ['phrases', 'experiencePatterns', 'resumePhrases']) {
+        if (!Array.isArray(review[key]) || !review[key].every(item => typeof item === 'string' && item.trim())) {
+            throw Error('Invalid local review rules for ' + key);
+        }
+    }
+}
 const baselinePath = path.join(root, '.audit-baseline.json');
+const webOnly = process.argv.includes('--web');
 
 const failures = [];
 const warnings = [];
@@ -48,6 +61,11 @@ function gateRequiredFiles() {
 
 // ------------------------------------------------------- gate 2: required facts
 function gateRequiredPhrases() {
+    // Keep source-only metadata out of this public rule file as well.
+    if (lock.bannedPhrases || lock.bannedInExperience || lock.resume.mustNotContain ||
+        /(?:\b[A-Za-z]:[\\/]|\/(?:Users|home|mnt)\/)/.test(JSON.stringify(lock))) {
+        fail('privacy', 'Keep machine paths and local review lists outside the shared rules');
+    } else pass('public rules contain no local review lists or machine paths');
     for (const [file, phrases] of Object.entries(lock.requiredPhrases)) {
         if (!exists(file)) { fail('facts', `${file} is missing`); continue; }
         const text = read(file);
@@ -66,14 +84,14 @@ function caseStudyFiles() {
 
 function gateBannedPhrases() {
     const pages = exists('projects') ? fs.readdirSync(path.join(root, 'projects')).filter(n => n.endsWith('.html')).map(n => `projects/${n}`) : [];
-    const targets = [...cmsFiles(), ...caseStudyFiles(), ...pages, 'index.html', 'projects.html'];
-    const banned = lock.bannedPhrases.global;
+    const targets = [...cmsFiles(), ...caseStudyFiles(), ...pages, 'index.html', 'projects.html', '404.html', 'index.html.md', 'projects.html.md', 'llms.txt'];
+    const banned = review.phrases;
     let hits = 0;
     for (const file of targets) {
         if (!exists(file)) continue;
-        const text = read(file);
+        const text = read(file).replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').toLowerCase();
         for (const phrase of banned) {
-            if (text.includes(phrase)) { fail('banned', `${file} contains banned claim ${JSON.stringify(phrase)}`); hits++; }
+            if (text.includes(phrase.toLowerCase())) { fail('banned', `${file} failed a local wording check`); hits++; }
         }
     }
     if (!hits) pass(`no banned claims in ${targets.length} content files`);
@@ -83,10 +101,10 @@ function gateBannedExperiencePatterns() {
     if (!exists('js/experience.json')) return;
     const text = read('js/experience.json');
     let hits = 0;
-    for (const source of lock.bannedInExperience.patterns) {
+    for (const source of review.experiencePatterns) {
         const re = new RegExp(source, 'i');
         const match = text.match(re);
-        if (match) { fail('banned', `js/experience.json matches banned pattern /${source}/ at ${JSON.stringify(match[0].slice(0, 60))}`); hits++; }
+        if (match) { fail('banned', 'js/experience.json failed a local role check'); hits++; }
     }
     if (!hits) pass('experience entries carry no banned framing');
 }
@@ -117,8 +135,20 @@ function gateProjectIntegrity() {
     const ids = projects.map(p => p.id);
     const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
     if (dupes.length) fail('projects', `duplicate project ids: ${[...new Set(dupes)].join(', ')}`);
-    const featured = projects.filter(p => p.featured);
-    if (featured.length !== 4) warn('projects', `${featured.length} featured projects; the homepage grid expects 4`);
+    const jobs = JSON.parse(read('js/experience.json')).entries;
+    for (const [company, title, period, location] of lock.roles) {
+        if (!jobs.some(job => job.company === company && job.title === title && job.period === period && job.location === location)) {
+            fail('roles', 'Review the title, dates and location together for ' + company);
+        }
+    }
+    for (const p of projects) {
+        const details = p.details || [];
+        const result = /^(What I verified|How it works|Example check|In the lab|Published work|Current Implementation): \S/;
+        if (!p.workType || !p.workPeriod || details.length < 3 || !/^Work Context: \S/.test(details[0]) ||
+            !result.test(details.at(-1))) fail('cases', 'Missing context, contribution or outcome on ' + p.id);
+    }
+    const featured = projects.filter(p => p.featured && !p.hidden);
+    if (featured.length !== 4) fail('projects', 'select four featured stories');
     if (!noLink.length && !noId && !dupes.length) pass(`${projects.length} projects, all with ids and case-study links`);
 }
 
@@ -153,13 +183,20 @@ function pdfText(relative) {
         'except ImportError:',
         '    sys.exit(3)',
         'r = pypdf.PdfReader(sys.argv[1])',
-        'print(len(r.pages))',
+        'import json',
+        'links = set()',
+        'for page in r.pages:',
+        '    for ref in page.get("/Annots", []):',
+        '        a = ref.get_object()',
+        '        url = a.get("/A", {}).get("/URI", "")',
+        '        if a.get("/Subtype") == "/Link" and url.startswith(("https://", "mailto:")): links.add(url)',
+        'print(json.dumps({"pages": len(r.pages), "links": sorted(links)}))',
         'print("\\n".join(p.extract_text() or "" for p in r.pages))'
     ].join('\n');
     try {
         const out = execFileSync('python3', ['-c', script, path.join(root, relative)], { encoding: 'utf8' });
         const newline = out.indexOf('\n');
-        return { pages: Number(out.slice(0, newline)), text: out.slice(newline + 1) };
+        return { ...JSON.parse(out.slice(0, newline)), text: out.slice(newline + 1) };
     } catch (error) {
         if (error.status === 3) return { unavailable: true };
         return { error: error.message };
@@ -170,8 +207,26 @@ function gateResume() {
     const rule = lock.resume;
     if (!exists(rule.path)) { fail('resume', `${rule.path} is missing`); return; }
 
+    const selected = JSON.parse(read('js/hero.json')).resumePath.replace(/^\//, '');
+    if (selected !== rule.path || !exists(rule.legacyPath) ||
+        !fs.readFileSync(path.join(root, rule.path)).equals(fs.readFileSync(path.join(root, rule.legacyPath)))) {
+        fail('resume', 'The CMS, public résumé and legacy download must point to the same document');
+    } else pass('current and legacy résumé paths serve identical files');
+
+    if (webOnly) {
+        // The static build installs no packages. Verify the files can be served
+        // here and leave full text, tags and annotation checks to CI and local builds.
+        const files = [rule.path, rule.legacyPath, ...JSON.parse(read('js/projects.json')).projects.map(p => p.pdf).filter(Boolean)];
+        for (const file of files) {
+            const data = fs.readFileSync(path.join(root, file));
+            if (!data.subarray(0, 5).equals(Buffer.from('%PDF-')) || !data.subarray(-1024).includes('%%EOF')) {
+                fail('pdf', file + ' is missing a PDF header or end marker');
+            }
+        }
+        return;
+    }
     const result = pdfText(rule.path);
-    if (result.unavailable) { warn('resume', 'pypdf not installed; resume text checks skipped'); return; }
+    if (result.unavailable) { fail('resume', 'install pypdf to validate public PDFs'); return; }
     if (result.error) { fail('resume', `could not read ${rule.path}: ${result.error}`); return; }
 
     const { text, pages } = result;
@@ -180,13 +235,36 @@ function gateResume() {
     if (pages > rule.maxPages) fail('resume', `resume is ${pages} pages, maximum is ${rule.maxPages}`);
     else pass(`resume is ${pages} page(s)`);
 
+    const contact = JSON.parse(read('js/contact.json'));
+    const expected = ['https://davidoncloud.com/', 'mailto:' + contact.emails[0].address, ...contact.socialLinks.map(s => s.url)];
+    if (result.links.length < rule.minLinks || expected.some(url => !result.links.includes(url))) {
+        fail('resume', 'missing or incorrect public contact links');
+    } else pass('public résumé has matching link annotations for every contact route');
+    const printable = fs.readdirSync(path.join(root, 'docs/case-studies')).filter(name => name.endsWith('.pdf'));
+    const printCases = JSON.parse(read('js/projects.json')).projects;
+    for (const file of [rule.path, ...printable.map(name => 'docs/case-studies/' + name)]) {
+        const doc = file === rule.path ? result : pdfText(file);
+        if (!doc.text || doc.pages !== 1) { fail('pdf', file + ' must have one readable page'); continue; }
+        const normalized = doc.text.replace(/\s+/g, ' ').toLowerCase();
+        if (file !== rule.path) {
+            const item = printCases.find(p => p.pdf === file);
+            if (!item || !normalized.includes(item.title.toLowerCase()) ||
+                !normalized.includes(item.summary.toLowerCase()) ||
+                !doc.links.includes('https://davidoncloud.com/projects/' + item.id + '.html') ||
+                !doc.links.includes(item.sourceUrl)) fail('pdf', 'case notes or links do not match ' + file);
+        }
+        for (const phrase of review?.phrases || []) {
+            if (normalized.includes(phrase.toLowerCase())) fail('pdf', file + ' failed a local wording check');
+        }
+    }
     const absent = rule.mustContain.filter(p => !flat.includes(p));
     if (absent.length) fail('resume', `resume missing: ${absent.map(p => JSON.stringify(p)).join(', ')}`);
     else pass(`resume states all ${rule.mustContain.length} locked facts`);
 
-    const present = rule.mustNotContain.filter(p => flat.includes(p));
-    if (present.length) fail('resume', `resume contains banned text: ${present.map(p => JSON.stringify(p)).join(', ')}`);
-    else pass(`resume carries none of the ${rule.mustNotContain.length} banned strings`);
+    if (review) {
+        if (review.resumePhrases.some(phrase => flat.includes(phrase))) fail('resume', 'Check résumé wording against local rules');
+        else pass('resume meets local wording rules');
+    }
 
     for (const ch of rule.mustNotContainChars) {
         if (text.includes(ch)) fail('resume', `resume contains banned character U+${ch.codePointAt(0).toString(16).toUpperCase()} (em dash as prose interrupter)`);
@@ -201,7 +279,7 @@ function gateResume() {
 
 // ------------------------------------------------------ gate 8: generated docs
 function generatedSnapshot() {
-    const files = ['llms.txt', 'index.html.md', 'projects.html.md', 'sitemap.xml'];
+    const files = ['index.html', 'projects.html', 'llms.txt', 'index.html.md', 'projects.html.md', 'sitemap.xml'];
     if (exists('projects')) {
         for (const name of fs.readdirSync(path.join(root, 'projects'))) if (name.endsWith('.html')) files.push(`projects/${name}`);
     }
@@ -209,6 +287,11 @@ function generatedSnapshot() {
 }
 
 function gateGeneratedDocs() {
+    const home = require('./generate_home_fallback.js');
+    const initial = read('index.html');
+    if (home.render(initial, home.readContent()) !== initial) {
+        fail('generated', 'Home fallback is stale. Run node scripts/generate_home_fallback.js');
+    } else pass('home page fallback agrees with the CMS');
     const before = generatedSnapshot();
     try {
         execFileSync(process.execPath, [path.join(root, 'scripts', 'generate_llm_docs.js')], { stdio: 'pipe' });
@@ -333,7 +416,7 @@ function gateHosting() {
 
     const tooBig = files.filter(f => !rule.localOnlyFiles.includes(f) && fs.statSync(path.join(root, f)).size > rule.maxServedFileBytes);
     if (tooBig.length) fail('hosting', `files over the ${(rule.maxServedFileBytes / 1e6).toFixed(1)}MB per-file cap: ${tooBig.join(', ')}`);
-    else pass(`all ${files.length} public files are under the ${(rule.maxServedFileBytes / 1e6).toFixed(1)}MB per-file cap`);
+    else pass(`all ${files.length} source files checked are under the ${(rule.maxServedFileBytes / 1e6).toFixed(1)}MB per-file cap`);
 
     const blocked = files.filter(f => rule.blockedNames.includes(path.basename(f)));
     if (blocked.length) fail('hosting', `the host refuses these file names: ${blocked.join(', ')}`);
@@ -366,7 +449,8 @@ function gateCms() {
     // 3. The config must parse and declare every field the content files use,
     //    or a CMS save can silently drop fields it does not know about.
     let yaml;
-    try { yaml = require('js-yaml'); } catch { warn('cms', 'js-yaml not installed; CMS config not parsed'); return; }
+    if (webOnly) return;
+    try { yaml = require('js-yaml'); } catch { fail('cms', 'install the locked npm dependencies to validate the CMS schema'); return; }
     let config;
     try { config = yaml.load(read(configFile)); }
     catch (error) { fail('cms', `${configFile} is not valid YAML: ${error.message}`); return; }
@@ -469,11 +553,16 @@ if (args.includes('--snapshot')) {
 }
 
 console.log('\nContent audit against scripts/fact-lock.json\n');
+if (webOnly) console.log('Web build checks. Full PDF parsing and YAML validation run in CI and npm run build.');
 
 gateRequiredFiles();
 gateRequiredPhrases();
-gateBannedPhrases();
-gateBannedExperiencePatterns();
+if (review) {
+    gateBannedPhrases();
+    gateBannedExperiencePatterns();
+} else {
+    console.log('Using public audit rules only.');
+}
 gateStructuralFloors();
 gateProjectIntegrity();
 gateSeo();

@@ -1,287 +1,330 @@
-#!/usr/bin/env python3
-"""Build the generalized resume PDF published on davidoncloud.com.
+"""Build the public résumé and five printable case notes from the site's CMS data.
 
-This is the site's general-purpose resume, not a job-tailored one. The facts it
-states are locked in scripts/fact-lock.json, which mirrors the job-search source
-of truth (the tailor-tech-resume skill on the H drive). Rules enforced here:
-
-  * No em dash anywhere. Date ranges use a plain hyphen.
-  * Education carries degree and institution only, never a year or range.
-  * One target-title line, no pipe-separated keyword banner beneath it.
-  * Employer line is "Employer - Remote, City, ON", with no client website
-    and no "(Contract)" suffix.
-  * Never the word "Present" for the Anchor engagement.
-  * Canadian spelling.
-
-Run:  python3 scripts/build_resume.py
-Then: npm run audit        (the resume gate re-reads the PDF and checks it)
+Run python3 scripts/build_resume.py with ReportLab and licensed Arial fonts.
+Set ARIAL_DIR to the directory holding arial.ttf and arialbd.ttf outside WSL.
+The application résumé and private contact information are never inputs.
 """
-
+import json
 import os
-import sys
+from calendar import month_name
+from contextlib import contextmanager
+from io import BytesIO
+from pathlib import Path
 
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import LETTER
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import (
-    BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle,
-)
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.pdfdoc import PDFArray, PDFDictionary, PDFName, PDFString, PDFtrue
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen.canvas import Canvas
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "T-David-Matthew-Resume-Information-Systems-Analyst.pdf")
+ROOT = Path(__file__).resolve().parents[1]
+FONT_DIR = Path(os.environ.get('ARIAL_DIR', '/mnt/c/Windows/Fonts'))
+for font, file in [('Arial', 'arial.ttf'), ('ArialBold', 'arialbd.ttf')]:
+    pdfmetrics.registerFont(TTFont(font, str(FONT_DIR / file)))
 
-NAME = "TOPE DAVID MATTHEW"
-TARGET_TITLE = "INFORMATION SYSTEMS ANALYST"
-CONTACT_1 = ("North York, ON | matthewtopedavid@gmail.com | 437-660-1843 | "
-             "GitHub: www.github.com/toughdave")
-CONTACT_2 = ("Portfolio: https://davidoncloud.com | "
-             "LinkedIn: www.linkedin.com/in/tope-david-m-48076969")
-
-SUMMARY = (
-    "Information Systems and Data Analyst with a Master's degree in Computer Science and 9+ years "
-    "across academic ERP environments, enterprise reporting workflows, and IT infrastructure "
-    "administration. Experienced in application and production support, identity and access "
-    "management, data validation and reporting, and systems implementation support, with recent "
-    "contract delivery supporting a live multi-tenant platform and reviewing AI training-data "
-    "quality. Combines structured systems analysis with hands-on automation, documentation, and "
-    "reliability-focused operations."
-)
-
-SKILLS = [
-    ("Systems &amp; Infrastructure",
-     "Windows Server, Linux, Active Directory, Entra ID, Microsoft 365 Administration, Microsoft "
-     "Intune, Exchange and SharePoint user support, TCP/IP, DNS, DHCP, VLANs, VMware, VirtualBox, Docker"),
-    ("Support &amp; Service Operations",
-     "Application and production support, incident and request workflow, ticketing and escalation, "
-     "root-cause and recurring-issue analysis, ITIL-based service operations, endpoint and user-device support"),
-    ("Data &amp; Reporting",
-     "SQL/MySQL, PostgreSQL, Excel (advanced formulas and validation), Google Sheets, Power BI, "
-     "Microsoft Fabric, ETL automation, reconciliation, data quality controls"),
-    ("Automation &amp; Delivery",
-     "Python, PowerShell, Bash, Git/GitHub, GitHub Actions CI/CD, automated testing, "
-     "release and change coordination"),
-    ("Analysis &amp; Governance",
-     "Systems and business analysis, UAT and implementation support, technical documentation "
-     "standards, knowledge management, process improvement"),
-]
-
-EXPERIENCE = [
-    {
-        "title": "IT Application/Production Support Analyst",
-        "dates": "Sept 2025 - Sept 2026",
-        "employer": "Anchor Coaching - Remote, North York, ON",
-        "bullets": [
-            "Provided production and application support for a live multi-tenant coaching platform "
-            "serving administrators, staff coaches, independent coaches, and clients.",
-            "Ran support ticketing and incident workflow end to end, diagnosing recurring faults and "
-            "converting them into preventive fixes rather than repeat tickets.",
-            "Resolved a production scheduling fault that could let two clients book the same session, "
-            "moving the safeguard into the database so it applies to every booking route.",
-            "Built the payments and payouts process, including coach payouts and a reconciliation "
-            "check confirming the fees charged match the fees actually deducted.",
-            "Implemented application-level MFA enrolment and enforcement, Entra ID app registration, "
-            "and delegated Microsoft Graph access for calendar and mail integration.",
-            "Supported endpoints and user devices across computers, phones, tablets, printers and "
-            "peripherals as part of the wider application and access operation.",
-            "Authored 127+ chapters of role-based user documentation with automated link checking in CI.",
-            "Administered custom domain setup and verification, business email delivery and transport "
-            "security, and scheduled backups; shipped 300+ reviewed changes with nightly automated testing.",
-        ],
-    },
-    {
-        "title": "AI Training Data Scientist / Data Analyst",
-        "dates": "Dec 2025 - July 2026",
-        "employer": "Outlier - Remote, North York, ON",
-        "bullets": [
-            "Reviewed the rubrics and automated tests used to grade AI training data, checking each "
-            "criterion had exactly one defensible interpretation.",
-            "Flagged tests that passed for only one specific solution, tests that validated their own "
-            "output, and criteria carrying incorrect scoring weights.",
-            "Separated checks a machine can verify from those needing human judgment, and cross-checked "
-            "findings against independent analysis.",
-        ],
-    },
-    {
-        "title": "IT Systems Support and Computer Instructor",
-        "dates": "Jan 2024 - Aug 2025",
-        "employer": "Pures College of Technology - Scarborough, ON",
-        "bullets": [
-            "Supported 250+ students with hands-on lab guidance across laptops, desktops, tests, and "
-            "project sessions.",
-            "Built and maintained Windows Server and Windows client virtual labs in VirtualBox/VMware, "
-            "including Active Directory and identity-access practicals.",
-            "Installed, imaged and troubleshot course tooling (VS Code, Eclipse, MySQL, "
-            "Python/HTML/CSS/JS) plus collaboration and access workflows.",
-            "Ran networking practicals covering VLAN basics, cabling, and connectivity troubleshooting, "
-            "documenting repeatable lab setups.",
-        ],
-    },
-    {
-        "title": "Systems &amp; Data Analyst / System Programmer (Head, System Programmer's Office)",
-        "dates": "Mar 2017 - Aug 2023",
-        "employer": "Federal University of Technology, Akure - Centre for Continuing Education",
-        "bullets": [
-            "Led the System Programmer's Office, owning admissions, examinations, academic records, and "
-            "identity management for 4,000+ users.",
-            "Migrated result processing from the legacy CLI-based Smarty workflow to the GUI-based "
-            "Gradent platform, reducing turnaround from 3-5 days per programme to same-day and "
-            "reclaiming 200+ hours annually.",
-            "Processed and validated 800+ student records per cycle using SQL/MySQL querying, "
-            "reconciliation, and pre-publication integrity checks.",
-            "Provisioned and managed Active Directory users, staff and student portals, and departmental "
-            "email, overseeing onboarding and offboarding across all Centre departments.",
-            "Supported Microsoft Exchange and SharePoint for staff and students, and maintained IT asset "
-            "inventory across laptops, tablets, biometric units and CCTV equipment.",
-            "Built executive reporting in Excel, Google Sheets, and Power BI supporting enrolment "
-            "planning and programme performance review.",
-            "Provided Tier 1 to Tier 3 technical support, remote and on-premise, across all departments.",
-        ],
-    },
-    {
-        "title": "Computer Science (ICT) Teacher",
-        "dates": "Dec 2014 - Aug 2015",
-        "employer": "Community Secondary School, Agulu-Awka, Nigeria",
-        "bullets": [
-            "Delivered foundational computer science instruction emphasizing logical reasoning and "
-            "structured problem solving.",
-        ],
-    },
-]
-
-EDUCATION = [
-    "Master of Technology (M.Tech.), Computer Science, Federal University of Technology, Akure",
-    "Bachelor of Technology (B.Tech.), Computer Science, Federal University of Technology, Akure",
-    "Cloud Computing (coursework), Loyalist College",
-]
-
-ADDITIONAL = (
-    "Enterprise-style home lab using Cisco Catalyst switching, VMware/VirtualBox virtualization, and "
-    "Docker-based support utilities, covering routing, VLAN configuration, IP addressing, DNS, and DHCP "
-    "in isolated test environments. Maintains domain and DNS operations and a CI-validated publishing "
-    "pipeline for davidoncloud.com. Ongoing study toward CCNA and foundational cloud topics; these are "
-    "study tracks, not completed certifications."
-)
-
-LEFT = RIGHT = 0.62 * inch
-TOP = 0.5 * inch
-BOTTOM = 0.45 * inch
-USABLE = LETTER[0] - LEFT - RIGHT
-
-S = {
-    "name": ParagraphStyle("name", fontName="Helvetica-Bold", fontSize=16.5, leading=19,
-                           alignment=1, spaceAfter=2),
-    "contact": ParagraphStyle("contact", fontName="Helvetica", fontSize=8.1, leading=10.2,
-                              alignment=1),
-    "target": ParagraphStyle("target", fontName="Helvetica-Bold", fontSize=9.8, leading=12,
-                             alignment=1, spaceBefore=4, spaceAfter=1),
-    "h": ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=9.6, leading=11.5,
-                        spaceBefore=7, spaceAfter=3),
-    "body": ParagraphStyle("body", fontName="Helvetica", fontSize=8.6, leading=10.6,
-                           alignment=TA_LEFT),
-    "role": ParagraphStyle("role", fontName="Helvetica-Bold", fontSize=9.1, leading=11,
-                           spaceBefore=5),
-    "dates": ParagraphStyle("dates", fontName="Helvetica-Bold", fontSize=9.1, leading=11,
-                            alignment=2),
-    "employer": ParagraphStyle("employer", fontName="Helvetica-Oblique", fontSize=8.5, leading=10.2,
-                               spaceAfter=2),
-    "bullet": ParagraphStyle("bullet", fontName="Helvetica", fontSize=8.5, leading=10.3,
-                             leftIndent=10, bulletIndent=1, spaceAfter=1.2, alignment=TA_LEFT),
-}
+W, H = LETTER
+M = 38
+RESUME_LEADING = 13.5
+INK, BLUE = '#18283A', '#134D69'
+SITE = 'https://davidoncloud.com'
+# Pin the public edition date so rebuilds have stable metadata.
+EDITION = '20261220'
 
 
-def rule():
-    t = Table([[""]], colWidths=[USABLE], rowHeights=[0.8])
-    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.6, "#333333"),
-                           ("TOPPADDING", (0, 0), (-1, -1), 0),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-    return t
+def data(name):
+    return json.loads((ROOT / 'js' / (name + '.json')).read_text(encoding='utf-8'))
 
 
-def role_line(title, dates):
-    """Title left, date range right-aligned to the margin, in one row."""
-    t = Table([[Paragraph(title, S["role"]), Paragraph(dates, S["dates"])]],
-              colWidths=[USABLE * 0.70, USABLE * 0.30])
-    t.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-    ]))
-    return t
+class ReadingOrder:
+    """Single-page PDF structure for screen readers, built as the text is drawn.
+
+    ReportLab has no high-level tagging API. Keep its page and annotation
+    internals here. ParentTree key 0 maps content IDs back to structure
+    elements, and each later key maps one clickable annotation to its link.
+    """
+
+    def __init__(self, pdf):
+        self.pdf = pdf
+        self.doc = pdf._doc
+        self.page = self.doc.thisPageRef()
+        self.content = []
+        self.annotations = []
+        self.root = PDFDictionary(dict(Type=PDFName('StructTreeRoot'), K=PDFArray([])))
+        self.document = self.element('Document', self.root)
+        self.doc.Catalog.StructTreeRoot = self.root
+        self.doc.Catalog.MarkInfo = PDFDictionary(dict(Marked=PDFtrue))
+        self.pdf.setViewerPreference('DisplayDocTitle', 'true')
+
+    def element(self, role, parent=None):
+        if parent is None:
+            parent = self.document
+        node = PDFDictionary(dict(Type=PDFName('StructElem'), S=PDFName(role),
+                                  P=self.doc.Reference(parent), Pg=self.page, K=PDFArray([])))
+        parent['K'].sequence.append(self.doc.Reference(node))
+        return node
+
+    @contextmanager
+    def marked(self, role, parent=None):
+        node = None
+        if role == 'Artifact':
+            self.pdf.addLiteral('/Artifact BMC')
+        else:
+            node = self.element(role, parent)
+            mcid = len(self.content)
+            self.content.append(self.doc.Reference(node))
+            node['K'].sequence.append(mcid)
+            self.pdf.addLiteral(f'/{role} <</MCID {mcid}>> BDC')
+        try:
+            yield node
+        finally:
+            self.pdf.addLiteral('EMC')
+
+    def link(self, node, url, rect, label):
+        description = PDFString(label)
+        self.annotations.append(self.doc.Reference(node))
+        self.pdf.linkURL(url, rect, Contents=description, StructParent=len(self.annotations),
+                         P=self.page, F=4)
+        node['Alt'] = description
+        node['K'].sequence.append(PDFDictionary(dict(Type=PDFName('OBJR'),
+                                                      Obj=self.pdf._annotationrefs[-1], Pg=self.page)))
+
+    def finish(self):
+        parents = [0, PDFArray(self.content)]
+        for key, ref in enumerate(self.annotations, 1):
+            parents.extend([key, ref])
+        self.root['ParentTree'] = PDFDictionary(dict(Nums=PDFArray(parents)))
+        self.root['ParentTreeNextKey'] = len(self.annotations) + 1
+        self.pdf.showPage()
+        page = self.doc.Pages[0]
+        # These page keys are optional and outside ReportLab's default list.
+        page.__NoDefault__ = [*page.__NoDefault__, 'StructParents', 'Tabs']
+        page.StructParents = 0
+        page.Tabs = PDFName('S')
 
 
-def build():
-    story = [
-        Paragraph(NAME, S["name"]),
-        Paragraph(CONTACT_1, S["contact"]),
-        Paragraph(CONTACT_2, S["contact"]),
-        Paragraph(TARGET_TITLE, S["target"]),
-        rule(),
-        Paragraph("PROFESSIONAL SUMMARY", S["h"]),
-        Paragraph(SUMMARY, S["body"]),
-        Paragraph("CORE TECHNICAL SKILLS", S["h"]),
+class Sheet:
+    def __init__(self, title):
+        self.stream = BytesIO()
+        self.pdf = Canvas(self.stream, pagesize=LETTER, invariant=True, lang='en-CA',
+                          pdfVersion=(1, 7), initialFontName='Arial')
+        self.pdf.setCreator('David on Cloud')
+        self.pdf.setDateFormatter(lambda *_: 'D:' + EDITION)
+        self.pdf.setTitle(title)
+        self.pdf.setAuthor('Tope David Matthew')
+        self.tags = ReadingOrder(self.pdf)
+        self.y = H - 46
+
+    def draw_text(self, text, size=11, font='Arial', x=M, color=INK):
+        width = pdfmetrics.stringWidth(text.rstrip(), font, size)
+        if x + width > W - M + 0.1:
+            raise ValueError('Line exceeds right margin: ' + text)
+        self.pdf.setFont(font, size)
+        self.pdf.setFillColor(HexColor(color))
+        self.pdf.drawString(x, self.y, text)
+        return x + width
+
+    def line(self, text, size=11, font='Arial', x=M, color=INK, url=None,
+             role='P', parent=None, description=None):
+        with self.tags.marked('Link' if url else role, parent) as node:
+            right = self.draw_text(text, size, font, x, color)
+            if url:
+                rect = (x, self.y - 3, right, self.y + size)
+                self.tags.link(node, url, rect, description or text)
+        if url:
+            with self.tags.marked('Artifact'):
+                self.pdf.setStrokeColor(HexColor(color))
+                self.pdf.setLineWidth(0.45)
+                self.pdf.line(x, self.y - 1.6, right, self.y - 1.6)
+        return right
+
+    def centered(self, text, size=11, font='Arial', **kwargs):
+        x = (W - pdfmetrics.stringWidth(text, font, size)) / 2
+        self.line(text, size, font, x=x, **kwargs)
+
+    def paragraph(self, text, leading=RESUME_LEADING, x=M, parent=None, size=11):
+        with self.tags.marked('P', parent):
+            width = W - M - x
+            lines = simpleSplit(text, 'Arial', size, width)
+            # Keep a compound role together when its slash lands on a new line.
+            # Reflow the rest of the paragraph rather than exceeding the margin.
+            for i in range(1, len(lines)):
+                if lines[i].startswith('/ '):
+                    prefix, separator, role = lines[i-1].rpartition(' · ')
+                    if separator:
+                        lines[i-1] = prefix + separator.rstrip()
+                        lines[i:] = simpleSplit(' '.join([role, *lines[i:]]), 'Arial', size, width)
+                        break
+            if len(lines) > 1 and len(lines[-1].split()) == 1:
+                parts = lines[-2].rsplit(' ', 2)
+                candidate = ' '.join(parts[1:] + [lines[-1]])
+                if len(parts) == 3 and pdfmetrics.stringWidth(candidate, 'Arial', size) <= width:
+                    lines[-2], lines[-1] = parts[0], candidate
+            for i, row in enumerate(lines):
+                # Structure readers concatenate runs, even across line breaks.
+                if i < len(lines) - 1:
+                    row += ' '
+                self.draw_text(row, size, x=x)
+                self.y -= leading
+
+    def bullets(self, points):
+        group = self.tags.element('L')
+        for text in points:
+            item = self.tags.element('LI', group)
+            self.line('•', role='Lbl', parent=item)
+            self.paragraph(text, x=M + 13, parent=self.tags.element('LBody', item))
+
+    def section(self, title, spacing=18):
+        self.y -= 10
+        self.pdf.bookmarkPage(title, fit='XYZ', top=self.y + 16)
+        self.pdf.addOutlineEntry(title, title)
+        self.line(title.upper(), 11, 'ArialBold', color=BLUE, role='H2')
+        with self.tags.marked('Artifact'):
+            self.pdf.setStrokeColor(HexColor('#93ACBB'))
+            self.pdf.setLineWidth(0.6)
+            self.pdf.line(M, self.y - 4, W - M, self.y - 4)
+        self.y -= spacing
+
+    def save(self, path):
+        if self.y < 22:
+            raise ValueError(f'{path} exceeds one page ({self.y} pt remaining)')
+        self.tags.finish()
+        self.pdf.save()
+        (ROOT / path).write_bytes(self.stream.getvalue())
+        print(f'{path} · final cursor {self.y:g} pt')
+
+
+def resume_period(period):
+    # The site abbreviates months on small screens. The public résumé spells
+    # them out and keeps the same month/year values as the CMS.
+    months = {name[:3]: name for name in month_name[1:]}
+
+    def full_date(date):
+        month, year = date.split()
+        return f'{months[month[:3]]} {year}'
+
+    return ' - '.join(full_date(date) for date in period.split(' - '))
+
+
+def resume():
+    hero, contact = data('hero'), data('contact')
+    headline = 'Application Support Analyst'
+    sheet = Sheet(hero['fullName'] + ' | ' + headline)
+    sheet.pdf.setSubject('Résumé | ' + headline)
+    sheet.centered(hero['fullName'].upper(), 14, 'ArialBold', role='H1')
+    sheet.y -= 16
+    sheet.centered(headline, 10, 'ArialBold', color=BLUE)
+    sheet.y -= 16
+    sheet.centered('Toronto, ON  |  Willing to relocate')
+    sheet.y -= 15
+    email = contact['emails'][0]['address']
+    links = [(email, 'mailto:' + email), ('davidoncloud.com', SITE + '/')]
+    links.extend((s['label'], s['url']) for s in contact['socialLinks'])
+    gap = 19
+    width = sum(pdfmetrics.stringWidth(label, 'Arial', 11) for label, _ in links)
+    x = (W - width - gap * (len(links) - 1)) / 2
+    contacts = sheet.tags.element('P')
+    for label, url in links:
+        description = (f'Email {hero["fullName"]} at {email}' if url.startswith('mailto:')
+                       else f'{label} | {hero["fullName"]}')
+        x = sheet.line(label, x=x, color=BLUE, url=url, parent=contacts,
+                       description=description) + gap
+    sheet.y -= 16
+    sheet.section('Profile')
+    sheet.paragraph('I resolve production issues, test fixes and document the steps. I led a team of three supporting academic systems at a university continuing education centre with 4,000+ cumulative users.')
+    sheet.section('Technical skills')
+    skills = [
+        ('Support', 'Ticket queues, incident triage, troubleshooting, escalation, SLA tracking, user training'),
+        ('Microsoft', 'Microsoft 365, Entra ID, Active Directory, SharePoint, Power Automate, Dynamics 365 CE'),
+        ('Data', 'SQL (PostgreSQL, MySQL), Excel, Power BI, Python'),
+        ('Tools', 'Windows, Linux, PowerShell, Git, GitHub, Sentry, PostHog'),
     ]
-    for label, items in SKILLS:
-        story.append(Paragraph(f"<b>{label}:</b> {items}", S["bullet"], bulletText="•"))
-
-    story.append(Paragraph("PROFESSIONAL EXPERIENCE", S["h"]))
-    for role in EXPERIENCE:
-        story.append(role_line(role["title"], role["dates"]))
-        story.append(Paragraph(role["employer"], S["employer"]))
-        for b in role["bullets"]:
-            story.append(Paragraph(b, S["bullet"], bulletText="•"))
-
-    story.append(Paragraph("EDUCATION", S["h"]))
-    for line in EDUCATION:
-        story.append(Paragraph(line, S["bullet"], bulletText="•"))
-
-    story.append(Paragraph("ADDITIONAL PRACTICAL EXPERIENCE", S["h"]))
-    story.append(Paragraph(ADDITIONAL, S["body"]))
-    story.append(Spacer(1, 2))
-
-    doc = BaseDocTemplate(
-        OUT, pagesize=LETTER,
-        leftMargin=LEFT, rightMargin=RIGHT, topMargin=TOP, bottomMargin=BOTTOM,
-        title="Tope David Matthew - Resume", author="Tope David Matthew",
-        subject="Information Systems / IT Support / Data Analyst",
-    )
-    frame = Frame(LEFT, BOTTOM, USABLE, LETTER[1] - TOP - BOTTOM, id="body",
-                  leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-    doc.addPageTemplates([PageTemplate(id="page", frames=[frame])])
-    doc.build(story)
-    return doc.page
-
-
-def self_check():
-    """Fail loudly rather than publish a resume that breaks the hard rules."""
-    blob = " ".join(
-        [NAME, TARGET_TITLE, CONTACT_1, CONTACT_2, SUMMARY, ADDITIONAL]
-        + [f"{a} {b}" for a, b in SKILLS]
-        + EDUCATION
-        + [f"{r['title']} {r['dates']} {r['employer']} {' '.join(r['bullets'])}" for r in EXPERIENCE]
-    )
-    problems = []
-    if "—" in blob:
-        problems.append("em dash present")
-    for banned in ("99.9%", "40%", "Present", "(Contract)", "theanchorcoach.com", "Full-Stack Developer"):
-        if banned in blob:
-            problems.append(f"banned text: {banned}")
-    for line in EDUCATION:
-        if any(ch.isdigit() for ch in line):
-            problems.append(f"education line carries a date: {line}")
-    if problems:
-        print("Resume source failed its own checks:", file=sys.stderr)
-        for p in problems:
-            print(f"  - {p}", file=sys.stderr)
-        sys.exit(1)
+    column = M + 12 + max(pdfmetrics.stringWidth(label, 'ArialBold', 11) for label, _ in skills)
+    for label, tools in skills:
+        with sheet.tags.marked('P'):
+            sheet.draw_text(label + ' ', font='ArialBold')
+            sheet.draw_text(tools, x=column)
+        sheet.y -= RESUME_LEADING
+    sheet.section('Experience')
+    bullets = {
+        'Anchor Coaching': [
+            'Built a ticketing system that turned support emails into tickets for agents to prioritise and assign.',
+            'Traced double bookings to simultaneous requests and blocked overlapping sessions in PostgreSQL.',
+            'Registered the app in Entra ID and configured delegated Microsoft Graph access for calendars and mail.',
+            'Resolved sign-in and multi-factor authentication (MFA) issues and helped users restore calendar access.',
+            'Reconciled payment fees against processor deductions and investigated differences before payout.',
+            'Shipped 300+ pull requests across features, infrastructure, documentation and research.',
+            'Wrote 127+ chapters of role-based documentation and automated checks for broken links.'],
+        'Outlier': [
+            'Reviewed scoring rules and flagged tests that rejected valid alternative solutions.',
+            'Documented which checks could be automated and which decisions needed human review.'],
+        'Pures College of Technology': [
+            'Helped 250+ students resolve software, sign-in and connectivity issues in one-to-one sessions.',
+            'Built Windows Server and client labs for Active Directory and networking exercises.'],
+        'Federal University of Technology, Akure - Centre for Continuing Education': [
+            'Designed and shipped Gradent, graphical grading software that replaced the SMARTY command-line program. Processing fell from three to five days to the same day, saving about 200 hours a year.',
+            'Built a Power Automate flow to check exam score uploads in SharePoint and notify staff in Teams.',
+            'Built and operated software for biometric student registration and exam verification.',
+            'Validated 800+ student records per cycle with SQL and Excel and resolved errors with department staff.',
+            'Automated data preparation in Python and delivered 250+ reports per academic or programme cycle.',
+            'Supported Exchange and SharePoint users and worked with Dynamics 365 CRM for 3+ years.'],
+        'Community Secondary School, Agulu-Awka': [
+            'Taught computer science and guided students through practical exercises.']}
+    for job in data('experience')['entries']:
+        sheet.y -= 5.5
+        right = sheet.line(job['title'], 11, 'ArialBold', role='H3')
+        dates = resume_period(job['period'])
+        x = W - M - pdfmetrics.stringWidth(dates, 'Arial', 11)
+        if right > x - 6:
+            raise ValueError('Date collision for ' + job['title'])
+        sheet.line(dates, x=x)
+        sheet.y -= RESUME_LEADING
+        sheet.paragraph(job['company'] + ' - ' + job['location'])
+        sheet.bullets(bullets[job['company']])
+    # Award years stay on the website. Coursework is not a credential.
+    sheet.section('Education')
+    sheet.paragraph('Master of Technology in Computer Science | Federal University of Technology, Akure')
+    sheet.paragraph('Bachelor of Technology in Computer Science | Federal University of Technology, Akure')
+    sheet.paragraph('Cloud Computing (coursework) | Loyalist College')
+    primary = hero['resumePath'].lstrip('/')
+    sheet.save(primary)
+    legacy = json.loads((ROOT / 'scripts/fact-lock.json').read_text())['resume']['legacyPath']
+    (ROOT / legacy).write_bytes((ROOT / primary).read_bytes())
 
 
-if __name__ == "__main__":
-    self_check()
-    pages = build()
-    print(f"Wrote {os.path.relpath(OUT, ROOT)} ({pages} page(s)).")
-    if pages > 2:
-        print("WARNING: resume exceeds the two-page maximum.", file=sys.stderr)
-        sys.exit(1)
+def case_notes(project):
+    sheet = Sheet(project['title'] + ' | Tope David Matthew')
+    sheet.pdf.setSubject('Academic systems case study')
+    sheet.line('TOPE DAVID MATTHEW    /    ACADEMIC SYSTEMS', 10, 'ArialBold', color=BLUE, role='Artifact')
+    sheet.y -= 36
+    sheet.line(project['title'], 17, 'ArialBold', role='H1')
+    sheet.y -= 25
+    content = (ROOT / project['link']).read_text(encoding='utf-8')
+    for block in content.split('\n## ')[1:]:
+        label, text = block.strip().split('\n', 1)
+        if label == 'Related material':
+            continue
+        sheet.section(label, spacing=23)
+        for i, paragraph in enumerate(text.strip().split('\n\n')):
+            if i:
+                sheet.y -= 6
+            # Keep a command at the end of a paragraph intact for copy/paste.
+            prose, command, arguments = paragraph.partition(' python scripts/')
+            sheet.paragraph(prose, leading=19, size=12)
+            if command:
+                sheet.line(command.lstrip() + arguments, font='ArialBold', color=BLUE, role='Code')
+                sheet.y -= 19
+        sheet.y -= 14
+    sheet.line('Open this case online', color=BLUE, url=f"{SITE}/projects/{project['id']}.html",
+               description='Open this case online | ' + project['title'])
+    sheet.y -= 22
+    sheet.line(project['sourceText'], color=BLUE, url=project['sourceUrl'])
+    sheet.save(project['pdf'])
+
+
+if __name__ == '__main__':
+    resume()
+    for item in data('projects')['projects']:
+        if item.get('pdf', '').startswith('docs/case-studies/'):
+            case_notes(item)

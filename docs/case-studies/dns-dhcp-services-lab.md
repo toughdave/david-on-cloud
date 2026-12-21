@@ -1,25 +1,16 @@
-# DNS & DHCP Services Lab
+# Separating DNS and DHCP faults
 
 ## Project Summary
-Configured and validated DNS and DHCP infrastructure services in a mixed Windows and Linux lab environment, building foundational skills for reliable name resolution, automated IP address management, and cross-platform client connectivity.
+I set up a lab where students used a failed page load to work out whether a computer had lost its network settings or could not look up a name.
 
 ## Work Context
-At Pures College (IT Systems Support and Computer Instructor, 2024–2025), this DNS/DHCP workflow supported practical networking lessons on name resolution, lease behavior, and service troubleshooting. Students configured forward and reverse zones, DHCP scopes, and validated cross-platform connectivity.
+Pures College of Technology · IT Systems Support and Computer Instructor · Jan. 2024 - Aug. 2025. I used a browser error to show students how two different network faults can produce the same symptom.
 
-## Current Implementation
-I continue validating the same service patterns in a personal lab across segmented environments, testing lease lifecycle behavior, relay agent configuration, and DNS failover scenarios.
+## Checking the address
+We looked at the client’s DHCP lease and compared its IP address, gateway and DNS server with a working computer on the same network.
 
-## Results and Impact
-- DHCP leases managed: 50+
-- DNS zones configured: 2 (forward, reverse)
-- Client OS platforms validated: 3 (Windows, Linux, VM lab)
+## In the lab
+Students test a known host by IP address, then ask the configured DNS server to resolve its name. If the address works but the lookup fails, they check the resolver settings and repeat the original request in the browser.
 
-## Deliverables
-- DNS zone configurations with A, AAAA, PTR, CNAME, and MX records
-- DHCP scope templates with address ranges, lease durations, and reservation policies
-- Cross-platform validation procedures for Windows and Linux client connectivity
-
-## Technical Notes
-- DHCP lifecycle testing covers initial allocation, renewal timing, and failover scenarios.
-- Common troubleshooting: IP conflicts, scope exhaustion, relay agent misconfiguration.
-- Platform-specific configuration requirements documented for Windows and Linux clients.
+## A closer look
+A lease can still be valid after the DNS server becomes unavailable. In the lab, keep the address and gateway fixed, change just the resolver and repeat the lookup. That isolates the name service from the address assignment.

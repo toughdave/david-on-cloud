@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <title>Tope David Matthew | Systems & Data Analyst and IT Administrator</title>
+    <link rel="stylesheet" href="css/utilities.css?v=5.30.2">
+    <link rel="stylesheet" href="css/style.css?v=5.30.2">
+    <title>Tope David Matthew | Application and systems support</title>
     <!-- Static sharing metadata: readable without JavaScript. -->
-    <meta property="og:title" content="Tope David Matthew - Systems & Data Analyst and IT Administrator">
-    <meta property="og:description" content="Systems & Data Analyst and IT Administrator in Toronto. Application and production support, data accuracy, reporting automation, identity and access administration, and technical documentation.">
+    <meta property="og:title" content="Tope David Matthew - Application and systems support">
+    <meta property="og:description" content="Tope David Matthew, application support analyst in Toronto. I trace production faults, support Microsoft 365 users and check academic records with SQL.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://davidoncloud.com/">
-    <meta property="og:image" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
-    <meta property="og:image:secure_url" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
+    <meta property="og:image" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
+    <meta property="og:image:secure_url" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="David On Cloud portfolio preview">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tope David Matthew - Systems & Data Analyst and IT Administrator">
-    <meta name="twitter:description" content="Systems & Data Analyst and IT Administrator in Toronto. Application and production support, data accuracy, reporting automation, identity and access administration, and technical documentation.">
-    <meta name="twitter:image" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="800">
+    <meta property="og:image:alt" content="Tope David Matthew">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Tope David Matthew - Application and systems support">
+    <meta name="twitter:description" content="Tope David Matthew, application support analyst in Toronto. I trace production faults, support Microsoft 365 users and check academic records with SQL.">
+    <meta name="twitter:image" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
     <meta property="og:site_name" content="David on Cloud">
     <meta property="og:locale" content="en_CA">
-    <meta name="twitter:image:alt" content="David on Cloud portfolio: systems and data analysis, with David's portrait">
+    <meta name="twitter:image:alt" content="Tope David Matthew">
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -33,18 +35,17 @@
             // Lets CSS defer below-the-fold photos only when JavaScript is
             // available to load them; without it, images load normally.
             document.documentElement.classList.add('js');
-            const savedTheme = localStorage.getItem('theme') || 'light';
+            let savedTheme = 'dark';
+            try { savedTheme = localStorage.getItem('theme') || savedTheme; } catch { /* Optional preference. */ }
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
-    <link rel="stylesheet" href="css/utilities.css?v=5.19.1">
-    <link rel="stylesheet" href="css/style.css?v=5.19.1">
     <link href="/static/vendor/aos/aos.css" rel="stylesheet">
     <script src="/static/vendor/aos/aos.js" defer></script>
     
     <!-- Structured data and meta tags -->
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="description" content="Tope David Matthew, Systems & Data Analyst and IT Administrator in Toronto. Application and production support, data accuracy, reporting automation, identity and access administration, and technical documentation.">
+    <meta name="description" content="Tope David Matthew, application support analyst in Toronto. I trace production faults, support Microsoft 365 users and check academic records with SQL.">
     <link rel="canonical" href="https://davidoncloud.com/">
     <link rel="alternate" type="text/markdown" href="https://davidoncloud.com/index.html.md">
     <script type="application/ld+json">
@@ -53,8 +54,8 @@
       "@type": "Person",
       "name": "Tope David Matthew",
       "alternateName": ["David", "David Tope Matthew"],
-      "jobTitle": "Systems & Data Analyst and IT Administrator",
-      "description": "Systems and Data Analyst with a Master's degree in Computer Science and 9+ years across academic and enterprise IT operations, application and production support, data quality, and identity and access administration.",
+      "jobTitle": "Application and systems support",
+      "description": "Tope David Matthew, application support analyst in Toronto. I trace production faults, support Microsoft 365 users and check academic records with SQL.",
       "url": "https://davidoncloud.com/",
       "image": "https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg",
       "email": "mailto:matthewtopedavid@gmail.com",
@@ -99,30 +100,43 @@
 
     <!-- Umami analytics: no cookies; data-domains keeps previews and local runs out of the stats. -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="0a722f93-cb18-4e94-88c4-518df33ae35b" data-domains="davidoncloud.com"></script>
+    <link rel="preload" as="font" href="/static/fonts/Manrope-Variable.woff2" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/studio.css?v=5.30.2">
+    <link rel="stylesheet" href="css/gallery.css?v=5.30.2">
+    <link rel="stylesheet" href="css/showcase.css?v=5.30.2">
+    <link rel="stylesheet" href="css/photo-fit.css?v=5.30.2">
+    <link rel="stylesheet" href="css/night.css?v=5.30.2">
 </head>
-<body class="font-sans antialiased text-gray-800 snap-container pt-16">
+<body class="font-sans antialiased text-gray-800 snap-container">
     <script>
-        document.body.classList.toggle('fun-mode', localStorage.getItem('fun-mode') === 'on');
+        try {
+            document.body.classList.toggle('lab-on', localStorage.getItem('fun-mode') === 'on');
+        } catch { /* Leave Fun Lab off if storage is blocked. */ }
     </script>
     <a href="#main-content" class="skip-link">Skip to content</a>
     <!-- Animated Background -->
-    <div id="vanta-bg" class="fixed top-0 left-0 w-full h-full -z-10"></div>
 
     <!-- Navigation -->
-    <nav aria-label="Main navigation" class="bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg shadow-sm fixed top-0 left-0 right-0 z-50">
+    <nav id="studio-nav" aria-label="Main navigation" class="bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg shadow-sm fixed top-0 left-0 right-0 z-50">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <span class="text-xl font-bold text-indigo-600 nav-brand">
-                        <a href="index.html#intro" class="transition">P<span class="brand-o">o</span>rtf<span class="brand-o">o</span>li<span class="brand-o">o</span></a>
+                        <a href="#intro" class="cloud-brand" aria-label="DavidonCloud">
+                            <svg viewBox="0 0 52 44" fill="none" aria-hidden="true">
+                                <defs><linearGradient id="brand-hue" x1="0" y1="0" x2="48" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#50eaff"/><stop offset=".48" stop-color="#8983ff"/><stop offset="1" stop-color="#f161fa"/></linearGradient></defs>
+                                <path d="M16 34h-3A10 10 0 0 1 12 14.1a14 14 0 0 1 26 2.4 9 9 0 1 1 1 17.6H26" stroke="url(#brand-hue)" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M5 39C17 37 39 23 46 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                                <circle cx="46" cy="8" r="3.1" fill="currentColor"/>
+                            </svg><span>David<span>onCloud</span></span></a>
                     </span>
                 </div>
                 <!-- Desktop Menu -->
                 <div id="desktop-nav-links" class="hidden md:flex items-center nav-links">
                     <div id="desktop-primary-nav" class="flex items-center nav-primary-track">
-                        <a href="index.html" data-nav-key="hero" class="nav-link text-gray-700 font-bold transition relative">Home</a>
-                        <a href="index.html#about" data-nav-key="about" class="nav-link text-gray-700 transition relative">About</a>
-                        <a href="index.html#experience" data-nav-key="experience" class="nav-link text-gray-700 transition relative">Experience</a>
+                        <a href="#intro" data-nav-key="hero" class="nav-link text-gray-700 font-bold transition relative">Home</a>
+                        <a href="#about" data-nav-key="about" class="nav-link text-gray-700 transition relative">About</a>
+                        <a href="#experience" data-nav-key="experience" class="nav-link text-gray-700 transition relative">Experience</a>
 
                         <!-- Projects Nav with Dropdown -->
                         <div data-nav-key="projects" class="relative nav-item-projects group h-full flex items-center">
@@ -137,7 +151,7 @@
                     </div>
 
                     <div id="desktop-secondary-nav" data-nav-key="secondaryMenu" class="relative nav-item-secondary group h-full flex items-center">
-                        <a href="index.html#skills" id="nav-secondary-primary-link" data-nav-key="skills" data-secondary-current-key="skills" class="nav-link text-gray-700 transition relative secondary-nav-primary">
+                        <a href="#skills" id="nav-secondary-primary-link" data-nav-key="skills" data-secondary-current-key="skills" class="nav-link text-gray-700 transition relative secondary-nav-primary">
                             <span class="nav-link-text nav-secondary-link-text" id="nav-secondary-primary-text">Skills</span>
                             <i data-feather="chevron-down" class="w-4 h-4 nav-secondary-caret" aria-hidden="true"></i>
                         </a>
@@ -146,7 +160,7 @@
                         </div>
                     </div>
 
-                    <a href="index.html#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact</a>
+                    <a href="#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact</a>
                 </div>
                 <!-- Theme Toggle -->
                 <div class="flex items-center ml-4 gap-3">
@@ -163,6 +177,7 @@
                 </div>
                 <!-- Hamburger Menu for Mobile -->
                 <div class="md:hidden flex items-center ml-4">
+                    <noscript><a class="plain-contact" href="#contact">Contact ↗</a></noscript>
                     <button type="button" id="menu-toggle" aria-label="Open navigation" class="cursor-pointer flex items-center h-16 px-2" aria-controls="mobile-menu" aria-expanded="false">
                         <span class="hamburger-icon flex flex-col justify-center items-center h-8 w-8">
                             <span class="block w-6 h-0.5 bg-gray-700 mb-1 rounded transition-all"></span>
@@ -176,14 +191,14 @@
                         <div id="mobile-nav-list" class="flex flex-col py-4 px-4 space-y-2">
                             <div id="mobile-primary-nav" class="flex flex-col space-y-2">
                                 <!-- Primary links are managed by JavaScript -->
-                                <a href="index.html" data-nav-key="hero" class="nav-link text-gray-700 transition relative">Home</a>
-                                <a href="index.html#about" data-nav-key="about" class="nav-link text-gray-700 transition relative">About</a>
-                                <a href="index.html#experience" data-nav-key="experience" class="nav-link text-gray-700 transition relative">Experience</a>
+                                <a href="#intro" data-nav-key="hero" class="nav-link text-gray-700 transition relative">Home</a>
+                                <a href="#about" data-nav-key="about" class="nav-link text-gray-700 transition relative">About</a>
+                                <a href="#experience" data-nav-key="experience" class="nav-link text-gray-700 transition relative">Experience</a>
                                 <a href="projects.html" data-nav-key="projects" class="nav-link text-gray-700 transition relative">Projects</a>
                             </div>
 
                             <div id="mobile-secondary-nav" class="mobile-secondary-nav flex flex-col space-y-2">
-                                <a href="index.html#skills" id="mobile-secondary-primary-link" data-nav-key="skills" data-secondary-current-key="skills" class="nav-link text-gray-700 transition relative">
+                                <a href="#skills" id="mobile-secondary-primary-link" data-nav-key="skills" data-secondary-current-key="skills" class="nav-link text-gray-700 transition relative">
                                     <span id="mobile-secondary-primary-text" class="nav-secondary-link-text">Skills</span>
                                 </a>
                                 <details id="mobile-secondary-details" class="mobile-secondary-details">
@@ -195,7 +210,7 @@
                                 </details>
                             </div>
 
-                            <a href="index.html#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact</a>
+                            <a href="#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact</a>
                         </div>
                     </div>
                 </div>
@@ -205,47 +220,44 @@
 
     <main id="main-content" tabindex="-1">
     <!-- Hero Section -->
-    <section id = "intro" class="snap-section hero-gradient fun-star-scatter text-white min-h-screen flex items-center">
-        <div class="fun-star-overlay" aria-hidden="true"></div>
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 hero-content">
-            <div class="grid md:grid-cols-2 gap-12 items-center">
+    <section id = "intro" class="snap-section hero-gradient fun-star-scatter" aria-label="Introduction">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div class="hero-content">
+            <div class="studio-grid">
                 <div class="hero-enter-left">
-                    <h1 class="text-4xl md:text-5xl font-bold mb-4">
-                        <span id="typing-text" class="typing-text" data-text="Hi, I'm David!" >Hi, I'm David!</span>
-                        <span class="typing-cursor typing-cursor-underscore" aria-hidden="true"></span>
-                        <span class="hero-fullname">Tope David Matthew</span>
-                    </h1>
-                    <h2 class="text-2xl md:text-2xl lg:text-3xl font-semibold mb-6">Systems &amp; Data Analyst | IT Administrator</h2>
-                    <div class="hero-status">
-                        <span class="availability-badge">
-                            <span class="availability-dot" aria-hidden="true"></span>
-                            <span class="availability-text">Open to work · Toronto, ON · Willing to relocate</span>
-                        </span>
-                        <a href="docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf" class="resume-link resume-link--primary" data-umami-event="resume-download" data-umami-event-from="hero" target="_blank" rel="noopener" download>
-                            <i data-feather="download" aria-hidden="true"></i>
-                            <span class="resume-link-text">Download Resume</span>
-                        </a>
+                    <div class="intro-meta">
+                        <span class="availability-badge"><span class="availability-dot" aria-hidden="true"></span><span class="availability-text">Open to work</span></span>
+                        <span class="intro-location"><i data-feather="map-pin"></i>Toronto, ON · Willing to relocate</span>
                     </div>
-                    <p class="text-lg opacity-90 mb-8">I keep business systems running, data accurate, and reporting on schedule. My work spans application and production support, academic IT operations, and data quality.</p>
-
-                    <div class="hero-tags flex flex-wrap gap-3 text-xs sm:text-sm uppercase tracking-wider text-indigo-100 mb-6">
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Application &amp; Production Support</span>
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Systems Analysis</span>
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Data Accuracy</span>
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Identity &amp; Access</span>
+                    <h1><span id="typing-text" class="typing-text" data-text="Hi, I’m David.">Hi, I’m David.</span></h1>
+                    <span class="hero-fullname">Tope David Matthew</span>
+                    <h2>Application and systems support</h2>
+                    <p class="text-lg">I help people get back to work when a system fails. I trace the fault, test the fix and document what worked.</p>
+                    <div class="hero-tags"><span>Production support</span><span>SQL &amp; data checks</span><span>Microsoft 365 &amp; Active Directory</span></div>
+                    <div class="hero-actions">
+                        <a class="hero-primary-btn" href="projects.html">Explore projects</a>
+                        <a class="hero-secondary-btn" href="#contact">Get in touch</a>
+                        <a aria-label="Résumé (PDF), Tope David Matthew" class="resume-link resume-link--primary hero-resume-btn" href="docs/T-David-Matthew-Resume.pdf" download="T-David-Matthew-Resume.pdf" data-umami-event="resume-download" data-umami-event-from="hero"><i data-feather="download"></i>Résumé <span>(PDF)</span></a>
                     </div>
-                    <div class="hero-actions flex flex-col sm:flex-row gap-3 sm:gap-4">
-                        <a href="#contact" class="hero-primary-btn flex-1 px-4 py-2.5 bg-white text-indigo-600 rounded-md font-medium hover:bg-opacity-90 transition text-center text-sm sm:text-base">Get In Touch</a>
-                        <a href="projects.html" class="hero-secondary-btn flex-1 px-4 py-2.5 border border-white text-white rounded-md font-medium hover:bg-white hover:bg-opacity-10 transition text-center text-sm sm:text-base">Explore My Projects</a>
+                    <div class="intro-social">
+                        <a href="https://github.com/toughdave" aria-label="GitHub profile"><i data-feather="github"></i></a>
+                        <a href="https://www.linkedin.com/in/tope-david-m-48076969" aria-label="LinkedIn profile"><i data-feather="linkedin"></i></a>
                     </div>
                 </div>
-                <div class="flex justify-center hero-portrait-wrap hero-enter-right">
-                    <div class="relative">
-                        <div class="hero-portrait-glow absolute -inset-6 rounded-full" aria-hidden="true"></div>
-                        <img src="img/profile/protrait-mtd-flip-web.webp" alt="David" class="hero-portrait-img relative rounded-full object-cover border-4 border-white shadow-xl" width="320" height="320" loading="eager" fetchpriority="high" decoding="async">
+                <div class="hero-portrait-wrap hero-enter-right">
+                    <div class="orbit-stage">
+                        <div class="orbit-halo" aria-hidden="true"></div>
+                        <div class="orbit-line line-one" aria-hidden="true"></div>
+                        <div class="orbit-line line-two" aria-hidden="true"></div>
+                        <div class="portrait-shell"><img src="img/profile/protrait-mtd-flip-web.webp" alt="Tope David Matthew" class="hero-portrait-img" width="360" height="360" fetchpriority="high" decoding="async"></div>
+                        <a class="satellite sat-a" href="#skills" aria-label="Microsoft 365 &amp; Active Directory skills"><i data-feather="users"></i><span>Microsoft 365 &amp; Active Directory</span></a>
+                        <a class="satellite sat-b" href="projects/student-records-reconciliation-hub.html" aria-label="SQL &amp; data checks for student records"><i data-feather="database"></i><span>SQL &amp; data checks</span></a>
+                        <a class="satellite sat-c" href="projects/booking-conflict-prevention-postgresql.html" aria-label="Production support for booking conflicts"><i data-feather="cloud"></i><span>Production support</span></a>
                     </div>
+                    <span class="orbit-hint">Choose an orbit icon to explore my work</span>
                 </div>
             </div>
+            <a class="intro-scroll" href="#about"><span aria-hidden="true"></span>Scroll to explore</a>
         </div>
     </section>
 
@@ -259,15 +271,14 @@
             <div class="grid md:grid-cols-2 gap-12 items-center">
                 <div data-aos="fade-right">
                     <h3 class="text-2xl font-semibold mb-4">Professional Summary</h3>
-                    <p class="text-gray-600 mb-4">I am an Information Systems Analyst, Data Analyst, and IT Administrator with a Master’s degree in Computer Science and 9+ years leading academic and enterprise IT operations, including ERP-backed workflows, implementation support, and data governance.</p>
-
-                    <p class="text-gray-600 mb-4">I analyze systems, improve data processes, and maintain reliability across Windows and Linux using Active Directory, Entra ID, Microsoft 365, domain and DNS operations, and structured automation, with a focus on documentation and data accuracy.</p>
-                    <p class="text-gray-600 mb-6">Most recently I ran production and application support for a live coaching platform at Anchor Coaching: triaging incidents, protecting booking and payment data integrity, administering access and mail infrastructure, and writing the 127+ documentation chapters its four user types depend on. Alongside that I reviewed rubric and test quality for AI training data at Outlier. Both run on the same foundation as my systems work: verify the data, document the system, make it repeatable.</p>
+                    <p class="text-gray-600 mb-4">I’ve supported a coaching platform, college computer labs and a university’s student records systems. My work starts with the person who can’t finish a task.</p>
+                    <p class="text-gray-600 mb-4">At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.</p>
+                    <p class="text-gray-600 mb-6">At Anchor Coaching, two clients could book the same slot before either request finished saving. I moved the overlap check into PostgreSQL and tested what happened when both requests arrived together.</p>
                     <div class="flex flex-wrap gap-4">
                         <div class="flex items-center">
                             <i data-feather="map-pin" class="mr-2 text-indigo-600"></i>
                             <span>Location: </span>
-                            <a href="https://www.google.com/maps/search/Toronto,+ON,+Canada" class="contact-location-text ml-1" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
+                            <a href="https://www.google.com/maps/search/Toronto%2C%20ON%2C%20Canada" class="contact-location-text ml-1" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
                         </div>
                         <div class="flex items-center">
                             <i data-feather="mail" class="mr-2 text-indigo-600"></i>
@@ -282,16 +293,20 @@
                         <div class="space-y-6">
                             <div>
                                 <h4 class="font-medium">M.Tech. in Computer Science</h4>
-                                <p class="text-gray-600">Federal University of Technology, Akure (FUTA) • 2019</p>
+                                <p class="text-gray-600">Federal University of Technology, Akure • 2019</p>
                             </div>
                             <div>
                                 <h4 class="font-medium">B.Tech. in Computer Science</h4>
-                                <p class="text-gray-600">Federal University of Technology, Akure (FUTA) • 2014</p>
+                                <p class="text-gray-600">Federal University of Technology, Akure • 2014</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium">Cloud Computing (coursework)</h4>
+                                <p class="text-gray-600">Loyalist College • Sept 2023 - Dec 2023</p>
                             </div>
                         </div>
                         <div class="mt-8 border-t border-gray-200 pt-6">
                             <h4 class="font-medium text-gray-800 mb-3">Additional Practical Experience</h4>
-                            <p class="text-gray-600">In my home lab I run systems and networking scenarios with enterprise switching, routing, VLANs, IP addressing, DNS &amp; DHCP. On the development side, a Git-based workflow with GitHub Actions CI and automated tests.</p>
+                            <p class="text-gray-600">In my home lab I practise network troubleshooting and access recovery with Cisco switches, Windows Server and virtual machines.</p>
                         </div>
                     </div>
                 </div>
@@ -303,168 +318,15 @@
     <section id="skills" class="snap-section fun-galaxy-section py-20 bg-gray-50">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">My Skills</h2>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Skills &amp; tools</h2>
                 <div class="section-title-underline"></div>
             </div>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Systems Implementation & Support -->
-                <div data-aos="fade-up" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="settings" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Systems Implementation & Support</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Systems Analysis</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Implementation &amp; Testing</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Troubleshooting</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">QA Support</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Documentation</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Process Improvement</span>
-                    </div>
-                </div>
-
-                <!-- Data Analysis & Reporting -->
-                <div data-aos="fade-up" data-aos-delay="100" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="pie-chart" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Data Analysis & Reporting</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Excel</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Power BI</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Google Sheets</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">SQL / MySQL</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Data Validation</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Reporting Dashboards</span>
-                    </div>
-                </div>
-                
-                <!-- Automation & Collaboration -->
-                <div data-aos="fade-up" data-aos-delay="200" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="code" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Automation & Collaboration</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Python</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">PHP</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">ETL Automation</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Workflow Automation</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Git / GitHub</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">End-User Training</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Stakeholder Communication</span>
-                    </div>
-                </div>
-                
-                <!-- Operating Systems -->
-                <div data-aos="fade-up" data-aos-delay="300" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="monitor" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Operating Systems</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Windows</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Linux</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Security Baselines</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Updates &amp; Patching</span>
-                    </div>
-                </div>
-
-                <!-- Infrastructure & Virtualization -->
-                <div data-aos="fade-up" data-aos-delay="400" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="server" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Infrastructure &amp; Virtualization</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Windows Server</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Active Directory</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">VirtualBox</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">VMware</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Lab Deployment</span>
-                    </div>
-                </div>
-
-                <!-- Networking Fundamentals -->
-                <div data-aos="fade-up" data-aos-delay="500" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="share-2" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Networking Fundamentals</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">TCP/IP</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">DNS/DHCP</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">VLAN Basics</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">VPN Basics</span>
-                    </div>
-                </div>
-
-                <!-- Web & Deployment -->
-                <div data-aos="fade-up" data-aos-delay="600" class="skill-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <div class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="globe" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Web &amp; Deployment</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">HTML / CSS / JS</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Netlify</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Vercel</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">Decap CMS</span>
-                        <span class="px-3 py-1 bg-gray-100 rounded-full text-sm">CI/CD Pipelines</span>
-                    </div>
-                </div>
-            </div>
-            <div class="fun-console" data-fun-element aria-hidden="true">
-                <div class="fun-console-header">
-                    <span class="console-title">System Console</span>
-                    <span class="console-chip">fun-mode</span>
-                </div>
-                <div class="fun-console-body">
-                    <p class="console-line">boot sequence: skills module online</p>
-                    <p class="console-line">latency check: 4ms • throughput 99.2%</p>
-                    <p class="console-line console-status fun-message" id="fun-console-status" data-messages="[OK] Data integrity checks passed|[SYNC] Reports cache warmed|[READY] Pipelines standing by|[WARN] Minor drift corrected">[OK] Data integrity checks passed</p>
-                </div>
-            </div>
+            <div id="tools-platforms"><div id="skillBrowser">
+                <p>Windows Server, Microsoft 365, SQL, Excel, Python, Power BI, PostgreSQL, Photoshop and Cinema 4D.</p>
+            </div></div>
         </div>
     </section>
 
-    <!-- Tools & Platforms Section -->
-    <section id="tools-platforms" class="snap-section fun-galaxy-section py-20 bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Tools &amp; Platforms</h2>
-                <div class="section-title-underline"></div>
-            </div>
-            <p class="tools-platforms-subtitle text-gray-600 text-center max-w-3xl mx-auto" data-aos="fade-up">Loading tools I use in delivery workflows...</p>
-            <div class="tools-platforms-grid mt-12 grid md:grid-cols-2 gap-8" data-aos="fade-up" data-aos-delay="80">
-                <article class="tools-platform-card bg-white p-6 rounded-xl shadow-md transition duration-300">
-                    <header class="flex items-center mb-4">
-                        <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                            <i data-feather="tool" class="text-indigo-600"></i>
-                        </div>
-                        <h3 class="text-lg font-bold">Loading category...</h3>
-                    </header>
-                    <p class="text-sm text-gray-600">Preparing tools and usage details.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    
     <!-- Experience Section -->
     <section id="experience" class="snap-section fun-galaxy-section py-20 bg-white">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -474,130 +336,108 @@
             </div>
             <div class="max-w-6xl mx-auto">
                 <div class="space-y-8">
-                    <!-- Experience 1 -->
-                    <div data-aos="fade-up" class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/projects/web/DevOps-Pipeline-web.webp'); --experience-inset-image: url('/img/projects/web/website-hero-intro-blurred--web.webp');">
+                    <div class="experience-item relative">
+                        <div class="experience-card" style="--experience-image: url('/img/projects/covers/booking-slot-web.webp'); --experience-inset-image: url('/img/projects/covers/booking-slot-web.webp');">
                             <div class="experience-card-content">
                                 <div>
                                     <h3 class="experience-title">IT Application/Production Support Analyst</h3>
                                     <p class="experience-meta">Anchor Coaching - Remote, North York, ON • Sept. 2025 - Sept. 2026</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> Production and application support for a live coaching platform, covering incident resolution, data integrity, payments reconciliation, user access, and documentation.</p>
+                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I traced a double-booking fault to two requests that could both pass the availability check.</p>
                                     <p class="experience-bullet-title">Key outcomes</p>
                                     <ul class="experience-list">
-                                        <li>Provided production and application support for a live multi-tenant platform serving administrators, staff coaches, independent coaches, and clients.</li>
-                                        <li>Ran support ticketing and incident workflow end to end, converting recurring faults into preventive fixes.</li>
-                                        <li>Resolved a production scheduling fault that could let two clients book the same session, moving the safeguard into the database.</li>
-                                        <li>Built the payments and payouts process, including a reconciliation check confirming charged fees match fees actually deducted.</li>
-                                        <li>Wrote 127+ chapters of role-based user documentation with automated link checking before release.</li>
+                                        <li>I managed support tickets from the first report through testing and follow-up.</li>
+                                        <li>I moved the overlap check into PostgreSQL and tested simultaneous requests for the same coach.</li>
+                                        <li>I shipped 300+ pull requests covering features, infrastructure, documentation and research.</li>
+                                        <li>I reconciled payment fees against processor deductions and investigated discrepancies.</li>
+                                        <li>I helped users resolve sign-in, multi-factor authentication and calendar access issues.</li>
+                                        <li>I wrote 127+ chapters of role-based documentation and added automated checks for broken links.</li>
+                                        <li>I helped users troubleshoot computers, mobile devices, printers and peripherals.</li>
+                                        <li>I registered the application in Microsoft Entra ID and set up delegated calendar and mail access through Microsoft Graph.</li>
+                                        <li>I managed domain verification, email delivery and scheduled backups.</li>
+                                        <li>I monitored service health with Sentry and PostHog and reviewed nightly test results.</li>
                                     </ul>
-                                    <div class="experience-log" data-fun-element aria-hidden="true">
-                                        <span class="log-label">System log</span>
-                                        <span class="log-line">ops sync: incidents triaged • 300+ changes shipped • docs verified</span>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('img/projects/web/website-hero-intro-blurred--web.webp');"></div>
+                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/projects/covers/booking-slot-web.webp');"></div>
                         </div>
                     </div>
-
-                    <!-- Experience 2 -->
-                    <div data-aos="fade-up" data-aos-delay="100" class="experience-item relative">
+                    <div class="experience-item relative">
                         <div class="experience-card" style="--experience-image: url('/img/projects/ai/ai-evaluation-bg-web.webp'); --experience-inset-image: url('/img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp');">
                             <div class="experience-card-content">
                                 <div>
                                     <h3 class="experience-title">AI Training Data Scientist / Data Analyst</h3>
                                     <p class="experience-meta">Outlier - Remote, North York, ON • Dec. 2025 - July 2026</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> Checking whether the rubrics and tests used to train AI models actually measure what they claim to measure.</p>
+                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I reviewed the tests and scoring rules used to evaluate AI responses.</p>
                                     <p class="experience-bullet-title">Key outcomes</p>
                                     <ul class="experience-list">
-                                        <li>Reviewed the rubrics and automated tests used to grade AI training data, checking each criterion had exactly one defensible interpretation.</li>
-                                        <li>Flagged tests that passed for only one specific solution, tests that validated their own output, and criteria with incorrect scoring weights.</li>
-                                        <li>Separated checks a machine can verify from those needing human judgment, cross-checked against independent analysis.</li>
+                                        <li>I flagged tests that rejected valid alternative solutions or checked their own output.</li>
+                                        <li>I checked whether scoring criteria were clear and whether their weights matched the task requirements.</li>
+                                        <li>I documented which checks could be automated and which decisions needed human review.</li>
                                     </ul>
-                                    <div class="experience-log" data-fun-element aria-hidden="true">
-                                        <span class="log-label">System log</span>
-                                        <span class="log-line">eval pass: rubric integrity checked • ground truth verified</span>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp');"></div>
+                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp');"></div>
                         </div>
                     </div>
-
-                    <!-- Experience 3 -->
-                    <div data-aos="fade-up" data-aos-delay="150" class="experience-item relative">
+                    <div class="experience-item relative">
                         <div class="experience-card" style="--experience-image: url('/img/experience/Pures-classroom-3-web.webp'); --experience-inset-image: url('/img/experience/Pures-College-classroom-web.webp');">
                             <div class="experience-card-content">
                                 <div>
                                     <h3 class="experience-title">IT Systems Support and Computer Instructor</h3>
                                     <p class="experience-meta">Pures College of Technology - Scarborough, ON • Jan. 2024 - Aug. 2025</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> Delivered hands-on instruction while managing lab environments, software installations, and networking practicals for 250+ students.</p>
+                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I provided one-to-one technical support for 250+ students across semesters.</p>
                                     <p class="experience-bullet-title">Key outcomes</p>
                                     <ul class="experience-list">
-                                        <li>Supported 250+ students with hands-on lab guidance across laptops, desktops, tests, and project sessions.</li>
-                                        <li>Built and maintained Windows Server/Windows client virtual labs in VirtualBox/VMware, including Active Directory setups.</li>
-                                        <li>Installed and troubleshot course tooling (VS Code, Eclipse, MySQL, Python/HTML/CSS/JS environments).</li>
-                                        <li>Ran networking practicals covering VLAN basics, cabling, and connectivity troubleshooting, documenting repeatable lab setups.</li>
-                                        <li>Processed results and verified student records through Google Classroom workflows.</li>
+                                        <li>I helped students resolve sign-in, software and connectivity problems during classes and assessments.</li>
+                                        <li>I set up Windows Server and client labs in VirtualBox and VMware for Active Directory exercises.</li>
+                                        <li>I imaged workstations and installed and troubleshot VS Code, Eclipse, MySQL and Python.</li>
+                                        <li>I taught VLAN configuration, cabling and network troubleshooting and documented how to reset the labs.</li>
+                                        <li>I administered Moodle courses and enrolments. I also used Google Classroom.</li>
                                     </ul>
-                                    <div class="experience-log" data-fun-element aria-hidden="true">
-                                        <span class="log-label">System log</span>
-                                        <span class="log-line">lab sync: 250 endpoints • auth OK • deployment stable</span>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('img/experience/Pures-College-classroom-web.webp');"></div>
+                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/Pures-College-classroom-web.webp');"></div>
                         </div>
                     </div>
-                    
-                    <!-- Experience 4 -->
-                    <div data-aos="fade-up" data-aos-delay="200" class="experience-item relative">
+                    <div class="experience-item relative">
                         <div class="experience-card" style="--experience-image: url('/img/experience/futa-laptop-bg-web.webp'); --experience-inset-image: url('/img/experience/data-analysis-mtd-web.webp');">
-
                             <div class="experience-card-content">
                                 <div>
-                                    <h3 class="experience-title">Systems &amp; Data Analyst / System Programmer</h3>
-                                    <p class="experience-meta">Federal University of Technology, Akure (FUTA) - Centre for Continuing Education (CCE), Nigeria • Mar. 2017 - Aug. 2023</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> Supported academic information systems, data processing, and reporting workflows across admissions, examinations, and results processing.</p>
+                                    <h3 class="experience-title">System Programmer / Head of the System Programmer’s Office</h3>
+                                    <p class="experience-meta">Federal University of Technology, Akure - Centre for Continuing Education - Nigeria • Mar. 2017 - Aug. 2023</p>
+                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I led a team of three supporting the Centre’s academic systems for 4,000+ cumulative users.</p>
                                     <p class="experience-bullet-title">Key outcomes</p>
                                     <ul class="experience-list">
-                                        <li>Processed and validated admissions, examinations, and results datasets using Excel, Google Sheets, SQL, and Gradent for 4,000+ users.</li>
-                                        <li>Built data-cleaning and validation workflows to improve accuracy, audit readiness, and lifecycle record integrity.</li>
-                                        <li>Produced executive performance reports and analytical insights to guide planning decisions.</li>
-                                        <li>Managed exam operations tools (biometric verification, CCTV workflows) and secure incident record handling procedures.</li>
-                                        <li>Automated recurring data preparation with Python and performed readiness checks on exam systems.</li>
+                                        <li>I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We processed results the same day instead of taking three to five days, saving about 200 hours a year.</li>
+                                        <li>I validated 800+ student records per cycle with SQL and Excel and reconciled mismatches with departmental coordinators.</li>
+                                        <li>I designed and shipped biometric registration software. I used it to capture fingerprints and photos at enrolment and verify students’ identities at exam check-in.</li>
+                                        <li>I automated recurring data preparation in Python and delivered 250+ reports per academic or programme cycle.</li>
+                                        <li>I built a SharePoint Online library for exam scores and a Power Automate flow that flagged missing details and notified staff in Teams when files were complete.</li>
+                                        <li>I brought ID card production in-house. I took registration photos, designed cards in Photoshop and CorelDRAW, then printed and laminated them.</li>
+                                        <li>I supported admissions, registration and examinations and worked with Microsoft Dynamics 365 Customer Engagement (CRM).</li>
+                                        <li>I managed staff access and supported Microsoft Exchange, SharePoint and the staff and student portals.</li>
+                                        <li>I tracked laptops, tablets, biometric readers and CCTV equipment from distribution through recovery.</li>
                                     </ul>
-                                    <div class="experience-log" data-fun-element aria-hidden="true">
-                                        <span class="log-label">System log</span>
-                                        <span class="log-line">record queue: 4,000+ processed • anomaly rate 0.6%</span>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('img/experience/data-analysis-mtd-web.webp');"></div>
-
+                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/data-analysis-mtd-web.webp');"></div>
                         </div>
                     </div>
-                    
-                    <!-- Experience 5 -->
-                    <div data-aos="fade-up" data-aos-delay="200" class="experience-item relative">
-                        <div class="experience-card experience-card-teaching" style="--experience-image: url('/img/experience/ict-teacher-lab-bg-web.webp'); --experience-inset-image: url('/img/experience/Teaching-Students-Anambra-web.webp');">
+                    <div class="experience-item relative">
+                        <div class="experience-card" style="--experience-image: url('/img/experience/ict-teacher-lab-bg-web.webp'); --experience-inset-image: url('/img/experience/ict-teacher-lab-bg-web.webp');">
                             <div class="experience-card-content">
                                 <div>
                                     <h3 class="experience-title">Computer Science (ICT) Teacher</h3>
-                                    <p class="experience-meta">Community Secondary School, Agulu-Awka, Nigeria • Dec. 2014 - Aug. 2015</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> Delivered foundational computer science instruction with emphasis on logical reasoning and structured problem solving.</p>
+                                    <p class="experience-meta">Community Secondary School, Agulu-Awka - Nigeria • Dec. 2014 - Aug. 2015</p>
+                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I taught computer science and helped students break problems into smaller steps.</p>
                                     <p class="experience-bullet-title">Key outcomes</p>
                                     <ul class="experience-list">
-                                        <li>Delivered foundational computer science instruction focused on logical reasoning and problem-solving.</li>
-                                        <li>Reviewed and assessed student work to ensure understanding and accuracy.</li>
+                                        <li>I introduced programming concepts through practical exercises in logical reasoning.</li>
+                                        <li>I reviewed student work and used common mistakes to plan follow-up practice.</li>
                                     </ul>
-                                    <div class="experience-log" data-fun-element aria-hidden="true">
-                                        <span class="log-label">System log</span>
-                                        <span class="log-line">curriculum boot: logic module deployed • comprehension 93%</span>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('img/experience/Teaching-Students-Anambra-web.webp');"></div>
+                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/ict-teacher-lab-bg-web.webp');"></div>
                         </div>
                     </div>
                 </div>
@@ -608,17 +448,19 @@
     <!-- Projects Section -->
     <section id="projects" class="snap-section fun-galaxy-section featured-projects py-20 bg-gray-50" style="overflow: visible;">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" style="overflow: visible;">
+            <div class="featured-collection">
             <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">Featured Projects</h2>
                 <div class="section-title-underline"></div>
             </div>
-            <div class="fun-project-filters" data-aos="fade-up" data-aos-delay="150" data-filter-mode="soft" data-filter-scope="#projectsCarousel">
+            <div class="fun-project-filters" data-aos="fade-up" data-aos-delay="150" data-filter-mode="hide" data-filter-scope="#projectsCarousel">
                 <button type="button" class="fun-filter-btn is-active" data-filter="all">All</button>
+                <button type="button" class="fun-filter-btn" data-filter="support">Production support</button>
                 <button type="button" class="fun-filter-btn" data-filter="data" data-keywords="data,sql,power bi,excel,google sheets,reporting,validation,records,analytics">Data</button>
                 <button type="button" class="fun-filter-btn" data-filter="automation" data-keywords="automation,python,php,workflow">Automation</button>
                 <button type="button" class="fun-filter-btn" data-filter="systems" data-keywords="systems,implementation,qa,documentation,windows,server,support">Systems</button>
                 <button type="button" class="fun-filter-btn" data-filter="networking" data-keywords="network,networking,vlan,routing,vpn,dns,dhcp,lan,wan">Networking</button>
-                <button type="button" class="fun-filter-btn" data-filter="webdev" data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
+                <button type="button" class="fun-filter-btn" data-filter="webdev" hidden data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
                 <button type="button" class="fun-filter-btn" data-filter="ai" data-keywords="rubric,llm evaluation,pytest,ground-truth,training data,ai training">AI &amp; Evaluation</button>
             </div>
             
@@ -639,96 +481,26 @@
                 
                 <!-- Carousel content -->
                 <div id="projectsCarousel" class="carousel-track" tabindex="0" role="region" aria-label="Featured projects carousel" aria-roledescription="carousel">
-                    <!-- Projects will be loaded dynamically from js/projects.json -->
-                    <div class="text-center py-12 text-gray-500 w-full">Loading featured projects...</div>
+                    <ul class="case-directory">
+                        <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned email into assigned tickets and kept replies and handovers together at Anchor Coaching.</p></li>
+                        <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>I built software that cut results processing from three to five days to the same day.</p></li>
+                        <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to stop two clients booking the same coach at the same time.</p></li>
+                        <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used SharePoint and Power Automate to track score sheets and flag missing submission details.</p></li>
+                    </ul>
                 </div>
             </div>
             
-            <p class="text-gray-600 text-center max-w-3xl mx-auto mt-14 mb-10" data-aos="fade-up">A quick snapshot of work I've delivered across reporting, systems support, academic data operations, and recent contract development.</p>
-            <div class="analyst-insights grid md:grid-cols-3 gap-6" data-aos="fade-up">
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">4,000+</span>
-                        <span class="analyst-metric-label">Student Records Processed</span>
-                    </div>
-                    <p class="analyst-metric-note">Semester results, admissions, and graduation audits.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 82%"></span>
-                        <span style="--bar: 64%"></span>
-                        <span style="--bar: 78%"></span>
-                        <span style="--bar: 92%"></span>
-                        <span style="--bar: 70%"></span>
-                    </div>
-                </div>
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">250+</span>
-                        <span class="analyst-metric-label">Reports Delivered Per Cycle</span>
-                    </div>
-                    <p class="analyst-metric-note">Executive-ready summaries and data integrity checks.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 58%"></span>
-                        <span style="--bar: 72%"></span>
-                        <span style="--bar: 66%"></span>
-                        <span style="--bar: 84%"></span>
-                        <span style="--bar: 76%"></span>
-                    </div>
-                </div>
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">6+</span>
-                        <span class="analyst-metric-label">Academic Cycles Supported</span>
-                    </div>
-                    <p class="analyst-metric-note">Operational continuity across exams and admissions.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 48%"></span>
-                        <span style="--bar: 60%"></span>
-                        <span style="--bar: 74%"></span>
-                        <span style="--bar: 86%"></span>
-                        <span style="--bar: 90%"></span>
-                    </div>
-                </div>
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">300+</span>
-                        <span class="analyst-metric-label">Pull Requests Merged</span>
-                    </div>
-                    <p class="analyst-metric-note">Production support fixes, features and infrastructure, each reviewed before release.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 54%"></span>
-                        <span style="--bar: 68%"></span>
-                        <span style="--bar: 80%"></span>
-                        <span style="--bar: 88%"></span>
-                        <span style="--bar: 94%"></span>
-                    </div>
-                </div>
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">127+</span>
-                        <span class="analyst-metric-label">Documentation Chapters</span>
-                    </div>
-                    <p class="analyst-metric-note">Role-based platform docs, CI-verified on every change.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 62%"></span>
-                        <span style="--bar: 70%"></span>
-                        <span style="--bar: 84%"></span>
-                        <span style="--bar: 78%"></span>
-                        <span style="--bar: 92%"></span>
-                    </div>
-                </div>
-                <div class="analyst-insight-card">
-                    <div class="analyst-metric">
-                        <span class="analyst-metric-value">0</span>
-                        <span class="analyst-metric-label">Overlapping Bookings</span>
-                    </div>
-                    <p class="analyst-metric-note">Booking integrity enforced at the database layer.</p>
-                    <div class="analyst-spark">
-                        <span style="--bar: 90%"></span>
-                        <span style="--bar: 76%"></span>
-                        <span style="--bar: 88%"></span>
-                        <span style="--bar: 72%"></span>
-                        <span style="--bar: 96%"></span>
-                    </div>
+            </div>
+            <div class="impact-showcase" aria-labelledby="impact-heading">
+                <h3 id="impact-heading">My work in numbers</h3>
+                <div id="impactExplorer">
+                    <ul class="impact-fallback">
+                        <li><strong>800+</strong> Student records checked · FUTA · Per cycle</li>
+                        <li><strong>250+</strong> Reports delivered · FUTA · Per academic or programme cycle</li>
+                        <li><strong>4,000+</strong> Cumulative users · FUTA · Continuing education</li>
+                        <li><strong>127+</strong> Documentation chapters · Anchor Coaching · User guides</li>
+                        <li><strong>Same day</strong> Results processing · FUTA · Previously 3–5 days</li>
+                    </ul>
                 </div>
             </div>
             <div class="text-center mt-12" data-aos="fade-up">
@@ -743,124 +515,23 @@
     <section id="script-library" class="snap-section fun-galaxy-section py-20 bg-white">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Scripts Library</h2>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Scripts and sample data</h2>
                 <div class="section-title-underline"></div>
             </div>
-            <p class="scripts-library-subtitle text-gray-600 text-center max-w-3xl mx-auto" data-aos="fade-up">Loading script library highlights...</p>
-            <div class="scripts-library-controls mt-8" data-aos="fade-up" data-aos-delay="80">
-                <div id="scriptLibraryFilters" class="scripts-library-filters" role="tablist" aria-label="Filter script families"></div>
-                <p id="scriptLibraryCount" class="scripts-library-count" aria-live="polite"></p>
-            </div>
-            <div id="scriptLibraryGrid" class="scripts-library-grid mt-12" data-aos="fade-up" data-aos-delay="120">
-                <div class="scripts-library-loading">Loading script families...</div>
+            <p class="scripts-library-subtitle text-gray-600 text-center max-w-3xl mx-auto" data-aos="fade-up">Explore five examples from my reporting work. All use sample data.</p>
+            <div id="scriptLibraryGrid" class="sample-browser">
+                <ul class="script-directory">
+                    <li><a href="https://github.com/toughdave/scripting/blob/main/scripts/sql/mysql/mysql_validate_results_integrity.sql">Check student results</a><p>Find missing or out-of-range scores before results are published. The full script also checks for repeated IDs and missing fields.</p></li>
+                    <li><a href="https://github.com/toughdave/scripting/blob/main/scripts/python/etl/etl_runner.py">Check a CSV file</a><p>The runner keeps the first row for each duplicate key. It counts incomplete rows and can keep invalid dates, so I review exceptions before using the output.</p></li>
+                    <li><a href="https://github.com/toughdave/scripting/blob/main/google-sheets/apps-script/apps_script_validation_rules.gs">Validate entries in Sheets</a><p>Reject scores outside the allowed range directly in the sheet. The script also checks email addresses and limits status values.</p></li>
+                    <li><a href="https://github.com/toughdave/scripting/blob/main/powerbi/powerquery/powerquery_data_quality_template.pq">Flag reporting exceptions</a><p>Mark each record as a pass or fail in Power Query. Records with issues stay in the table for review.</p></li>
+                    <li><a href="https://github.com/toughdave/scripting/blob/main/scripts/workflow/schedule_daily_run.sh">Schedule a reporting run</a><p>Set the retry limit, log folder and number of past runs to keep. The shell script records each step for the next person on duty.</p></li>
+                </ul>
             </div>
             <div class="scripts-library-footer text-center mt-12" data-aos="fade-up" data-aos-delay="180">
                 <a href="https://github.com/toughdave/scripting" class="btn-explore-universe scripts-library-cta" target="_blank" rel="noopener noreferrer">
                     Explore Full Script Repository <i data-feather="arrow-up-right" class="w-4 h-4"></i>
                 </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Process & Services Section -->
-    <section id="process" class="snap-section fun-galaxy-section py-20 bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Process &amp; Services</h2>
-                <div class="section-title-underline"></div>
-            </div>
-            <p class="text-gray-600 text-center max-w-3xl mx-auto" data-aos="fade-up">This is how I stabilize data, streamline reporting, and keep systems reliable from discovery through handoff.</p>
-            <div class="process-grid mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div data-aos="fade-up" class="process-card">
-                    <div class="process-icon" aria-hidden="true">
-                        <i data-feather="map"></i>
-                    </div>
-                    <h3>Assess &amp; Map</h3>
-                    <p>Clarify goals, map workflows, and document system constraints early.</p>
-                    <ul class="process-list">
-                        <li>Stakeholder interviews</li>
-                        <li>Process documentation</li>
-                    </ul>
-                </div>
-                <div data-aos="fade-up" data-aos-delay="100" class="process-card">
-                    <div class="process-icon" aria-hidden="true">
-                        <i data-feather="shield"></i>
-                    </div>
-                    <h3>Stabilize Data</h3>
-                    <p>Clean, validate, and reconcile records for audit-ready accuracy.</p>
-                    <ul class="process-list">
-                        <li>Validation checks</li>
-                        <li>Exception resolution</li>
-                    </ul>
-                </div>
-                <div data-aos="fade-up" data-aos-delay="200" class="process-card">
-                    <div class="process-icon" aria-hidden="true">
-                        <i data-feather="bar-chart-2"></i>
-                    </div>
-                    <h3>Automate &amp; Report</h3>
-                    <p>Build dashboards and repeatable reports that surface decisions faster.</p>
-                    <ul class="process-list">
-                        <li>Power BI / Excel outputs</li>
-                        <li>Scheduled reporting</li>
-                    </ul>
-                </div>
-                <div data-aos="fade-up" data-aos-delay="300" class="process-card">
-                    <div class="process-icon" aria-hidden="true">
-                        <i data-feather="check-circle"></i>
-                    </div>
-                    <h3>Enable Operations</h3>
-                    <p>Deliver playbooks, training, and handoff support for reliable operations.</p>
-                    <ul class="process-list">
-                        <li>Documentation &amp; SOPs</li>
-                        <li>Team enablement</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="process-tags mt-10 flex flex-wrap justify-center gap-3" data-aos="fade-up">
-                <span class="process-tag">Systems analysis</span>
-                <span class="process-tag">Data quality audits</span>
-                <span class="process-tag">Reporting automation</span>
-                <span class="process-tag">Implementation support</span>
-                <span class="process-tag">Documentation &amp; training</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section id="testimonials" class="snap-section fun-galaxy-section py-20 bg-gray-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Testimonials</h2>
-                <div class="section-title-underline"></div>
-            </div>
-            <p class="text-gray-600 text-center max-w-3xl mx-auto" data-aos="fade-up">Feedback from team leads I supported to keep systems stable, data accurate, and reporting on schedule.</p>
-            <div class="testimonial-grid mt-12 grid md:grid-cols-2 gap-8">
-                <figure data-aos="fade-up" class="testimonial-card">
-                    <div class="testimonial-quote">
-                        <span class="testimonial-mark" aria-hidden="true">"</span>
-                        <p class="testimonial-text">Across multiple terms, our student lab environments stayed dependable because David kept classroom systems stable and ready. When workstations had issues before practical sessions, he resolved them quickly so classes stayed on schedule. His setup guides also helped us bring new equipment online without repeated troubleshooting.</p>
-                    </div>
-                    <figcaption class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">K</div>
-                        <div>
-                            <div class="testimonial-name">Kingsley</div>
-                            <div class="testimonial-role">Senior Academic Personnel, Pures College of Technology</div>
-                        </div>
-                    </figcaption>
-                </figure>
-                <figure data-aos="fade-up" data-aos-delay="150" class="testimonial-card">
-                    <div class="testimonial-quote">
-                        <span class="testimonial-mark" aria-hidden="true">"</span>
-                        <p class="testimonial-text">During peak admissions and examination windows, we relied on David to keep critical systems stable. He introduced validation checks that flagged data mismatches before reports reached leadership, maintained device readiness across exam halls, and documented each fix so the team could repeat the process consistently every cycle.</p>
-                    </div>
-                    <figcaption class="testimonial-author">
-                        <div class="testimonial-avatar" aria-hidden="true">M</div>
-                        <div>
-                            <div class="testimonial-name">Mobolaji</div>
-                            <div class="testimonial-role">ICT Operations Manager, Computer Resource Centre, FUTA</div>
-                        </div>
-                    </figcaption>
-                </figure>
             </div>
         </div>
     </section>
@@ -874,8 +545,8 @@
             </div>
             <div class="grid md:grid-cols-2 gap-12">
                 <div data-aos="fade-right">
-                    <h3 class="text-2xl font-semibold mb-6">Let's Talk About Your Systems, Data, and IT Operations Goals</h3>
-                    <p class="text-gray-600 mb-8">I'm available for full-time, contract, or consulting roles in systems management analysis, reporting, data operations, and IT administration. If you need help improving workflows, systems optimization, support operations, dashboards, or data integrity, let's connect.</p>
+                    <h3 class="text-2xl font-semibold mb-6">Let’s talk about a support role</h3>
+                    <p class="text-gray-600 mb-8">Email me directly or send a message through this form. Formspree delivers it to my inbox.</p>
                     <div class="space-y-4">
                         <div class="flex items-center">
                             <div class="p-3 bg-indigo-100 rounded-full mr-4">
@@ -908,41 +579,25 @@
                             <div class="p-3 bg-indigo-100 rounded-full mr-4">
                                 <i data-feather="map-pin" class="text-indigo-600"></i>
                             </div>
-                            <div>
+                            <div class="contact-location-block">
                                 <div class="contact-email-line">
                                     <span class="contact-email-label">Location</span>
-                                    <a href="https://www.google.com/maps/search/Toronto,+ON,+Canada" class="contact-location-text" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
+                                    <a href="https://www.google.com/maps/search/Toronto%2C%20ON%2C%20Canada" class="contact-location-text" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocation)</a>
                                 </div>
                             </div>
                         </div>
-                        <div class="contact-map-block">
-                            <div class="contact-map-header">
-                                <span class="contact-email-label">Map</span>
-                                <a href="https://www.google.com/maps/search/North+York,+Toronto,+ON,+Canada" class="contact-map-open" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-                            </div>
-                            <iframe class="contact-map-embed" title="Google Map showing North York, Toronto vicinity" data-src="https://www.google.com/maps?q=North+York,+Toronto,+ON,+Canada&z=12&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                        </div>
                     </div>
                     <div class="contact-socials">
-                        <a href="https://github.com/toughdave" class="contact-social-btn" data-umami-event="outbound-github" data-umami-event-from="contact" aria-label="GitHub">
+                        <a href="https://github.com/toughdave" class="contact-social-btn" data-umami-event="outbound-github" data-umami-event-from="contact" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
                             <i data-feather="github" class="text-gray-700"></i>
                         </a>
-                        <a href="https://www.linkedin.com/in/tope-david-m-48076969" class="contact-social-btn" data-umami-event="outbound-linkedin" data-umami-event-from="contact" aria-label="LinkedIn">
+                        <a href="https://www.linkedin.com/in/tope-david-m-48076969" class="contact-social-btn" data-umami-event="outbound-linkedin" data-umami-event-from="contact" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
                             <i data-feather="linkedin" class="text-gray-700"></i>
                         </a>
-                        <!--
-                        <a href="https://x.com/toughdave" class="contact-social-btn" aria-label="Twitter">
-                            <i data-feather="twitter" class="text-gray-700"></i>
-                        </a>
-                        -->
                     </div>
                 </div>
                 <div data-aos="fade-left">
                     <form class="bg-gray-50 p-8 rounded-xl contact-form" id="contactForm" action="https://formspree.io/f/mjkedzyv" method="POST">
-                        <div class="terminal-header" data-fun-element aria-hidden="true">
-                            <span class="terminal-title">/usr/bin/send-message</span>
-                            <span class="terminal-status">awaiting input</span>
-                        </div>
                         <div class="contact-field mb-6">
                             <label for="name" class="block text-gray-700 font-medium mb-2 contact-label">Name</label>
                             <input type="text" id="name" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
@@ -952,8 +607,8 @@
                             <input type="email" id="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
                         </div>
                         <div class="contact-field mb-6">
-                            <label for="subject" class="block text-gray-700 font-medium mb-2 contact-label">Subject</label>
-                            <input type="text" id="subject" name="subject" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
+                            <label for="subject" class="block text-gray-700 font-medium mb-2 contact-label">Subject (optional)</label>
+                            <input type="text" id="subject" name="subject" class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
                         </div>
                         <div class="contact-field mb-6">
                             <label for="message" class="block text-gray-700 font-medium mb-2 contact-label">Message</label>
@@ -962,7 +617,7 @@
                         <button type="submit" class="animated-btn w-full px-6 py-3 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition contact-submit">
                             Send Message
                         </button>
-                        <div id="formStatus" class="mt-4 text-center text-green-600 font-semibold hidden" role="status" aria-live="polite" aria-atomic="true">Message sent!</div>
+                        <div id="formStatus" class="mt-4 text-center text-green-600 font-semibold hidden" role="status" aria-live="polite" aria-atomic="true"></div>
                     </form>
                 </div>
             </div>
@@ -973,17 +628,12 @@
 
     <!-- Footer -->
     <footer class="bg-gray-900 text-white py-12 relative overflow-hidden">
+        <div class="night-sky" aria-hidden="true"><span></span></div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center footer-content">
-                <h2 class="text-2xl font-bold mb-4">David's Portfolio</h2>
-                <p class="text-gray-400 mb-2">Information Systems &amp; Data Analyst and IT Administrator focused on application and production support, data accuracy, reporting automation, identity and access, and reliable operations.</p>
-                <p class="text-gray-500 mb-8">
-                    <a href="https://www.google.com/maps/search/Toronto,+ON,+Canada" class="text-gray-400 hover:text-white transition" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
-                    <span class="footer-dot">•</span>
-                    <a href="mailto:matthewtopedavid@gmail.com" class="text-gray-400 hover:text-white transition">matthewtopedavid@gmail.com</a>
-                    <span class="footer-dot">•</span>
-                    <a href="mailto:info@davidoncloud.com" class="text-gray-400 hover:text-white transition">info@davidoncloud.com</a>
-                </p>
+                <h2 class="text-2xl font-bold mb-4">Tope David Matthew</h2>
+                <p class="text-gray-400 mb-2">Application and systems support · Toronto, open to relocation</p>
+                <p class="night-contact"><a href="mailto:matthewtopedavid@gmail.com">matthewtopedavid@gmail.com</a></p>
                 <div class="flex justify-center space-x-6 mb-8">
                     <a href="https://github.com/toughdave" class="text-gray-400 hover:text-white transition" data-umami-event="outbound-github" data-umami-event-from="footer" target="_blank" rel="noopener" aria-label="GitHub">
                         <i data-feather="github"></i>
@@ -991,33 +641,24 @@
                     <a href="https://www.linkedin.com/in/tope-david-m-48076969" class="text-gray-400 hover:text-white transition" data-umami-event="outbound-linkedin" data-umami-event-from="footer" target="_blank" rel="noopener" aria-label="LinkedIn">
                         <i data-feather="linkedin"></i>
                     </a>
-                    <!--
-                    <a href="https://x.com/toughdave" class="text-gray-400 hover:text-white transition" target="_blank" rel="noopener" aria-label="Twitter">
-                        <i data-feather="twitter"></i>
-                    </a>
-                    -->
                 </div>
                 <div class="text-gray-500 text-sm">
-                    &copy; <span id="year-display">2025</span> David on Cloud. All rights reserved.
+                    &copy; <span id="year-display">2026</span> David on Cloud. All rights reserved.
                 </div>
                 <hr class="w-16 mx-auto my-3 border-gray-600">
                 <div class="text-gray-500 text-sm">
-                    <small>Designed by David | Version v<span id="version-display">5.19.1</span></small>
+                    <small>Designed by David | Version v<span id="version-display">5.30.2</span></small>
                 </div>
-                <div class="footer-ticker" data-fun-element aria-hidden="true">
-                    <span class="footer-ticker-label">Fun Lab demo</span>
-                    <span class="footer-ticker-text fun-message" data-messages="exploring ideas | building useful things | learning something new" aria-live="off">exploring ideas</span>
-                </div>
+                <p class="privacy-line">I use Umami for site analytics. Formspree delivers contact messages.</p>
             </div>
-            <div class="fun-footer-planet" aria-hidden="true"></div>
+            <button class="night-shift" type="button" hidden aria-label="Replay the rover ticket animation: Open → Resolved"></button>
         </div>
-        
     </footer>
 
     <div class="fun-lab-button-wrap">
-        <button type="button" class="fun-lab-button" data-fun-toggle aria-pressed="false" aria-label="Toggle fun mode">
+        <button type="button" class="fun-lab-button" data-fun-toggle aria-pressed="false" aria-label="Fun Lab">
             <span class="fun-lab-toggle-track" aria-hidden="true"><span class="fun-lab-toggle-knob"></span></span>
-            <span class="fun-lab-icon" aria-hidden="true">⚙</span>
+            <span class="fun-lab-icon" aria-hidden="true"><i data-feather="zap"></i></span>
             <span class="fun-lab-label">Fun Lab</span>
         </button>
         <button type="button" class="fun-lab-settings-btn" data-fun-lab-toggle aria-expanded="false" aria-controls="funLabPanel" aria-label="Open Fun Lab settings">
@@ -1025,65 +666,32 @@
         </button>
     </div>
 
-    <div id="funLabPanel" class="fun-lab-panel" aria-hidden="true" role="dialog" aria-label="Fun Lab settings">
+    <div id="funLabPanel" class="fun-lab-panel" inert aria-hidden="true" role="dialog" aria-label="Fun Lab settings">
         <div class="fun-lab-header">
-            <span>Fun Lab</span>
-            <button type="button" class="fun-lab-close close-control" data-fun-lab-close aria-label="Close Fun Lab">✕</button>
+            <span><i data-feather="zap" aria-hidden="true"></i>Fun Lab</span>
+            <button type="button" class="fun-lab-close close-control" data-fun-lab-close aria-label="Close Fun Lab"><i data-feather="x" aria-hidden="true"></i></button>
         </div>
         <div class="fun-lab-content">
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Fun Mode</p>
-                    <p class="fun-lab-subtitle">Toggle the cosmic extras</p>
-                </div>
-                <label class="fun-switch">
-                    <input type="checkbox" data-fun-toggle aria-pressed="false">
+            <label class="fun-lab-row">
+                <span>
+                    <span class="fun-lab-title">Pause animations</span>
+                    <span class="fun-lab-subtitle" id="pause-hint">Pause the waves, orbits and night scene.</span>
+                </span>
+                <span class="fun-switch">
+                    <input type="checkbox" id="pause-hero" aria-label="Pause animations" aria-describedby="pause-hint">
                     <span class="fun-switch-track"></span>
-                </label>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Rover Style</p>
-                    <p class="fun-lab-subtitle">Pick your floor buddy</p>
-                </div>
-                <div class="fun-select">
-                    <select data-fun-rover>
-                        <option value="none">No Rovers</option>
-                        <option value="rover">Mini Rover</option>
-                        <option value="hopper">Hopper Bot</option>
-                        <option value="skimmer">Skimmer</option>
-                        <option value="orb">Astronaut Orb</option>
-                        <option value="drone">Floating Drone</option>
-                        <option value="squad">Rover Squad</option>
-                    </select>
-                </div>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Immersive Effects</p>
-                    <p class="fun-lab-subtitle">Skills, console & logs</p>
-                </div>
-                <label class="fun-switch">
-                    <input type="checkbox" data-fun-immersive aria-pressed="false">
+                </span>
+            </label>
+            <label class="fun-lab-row">
+                <span>
+                    <span class="fun-lab-title">Fun mode</span>
+                    <span class="fun-lab-subtitle" id="lab-hint">Add colour, a glowing globe and a rover.</span>
+                </span>
+                <span class="fun-switch">
+                    <input type="checkbox" aria-label="Fun mode" aria-describedby="lab-hint" data-fun-toggle>
                     <span class="fun-switch-track"></span>
-                </label>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Vanta Background</p>
-                    <p class="fun-lab-subtitle">Dim or disable the globe</p>
-                </div>
-                <div class="fun-radio-group">
-                    <label class="fun-radio">
-                        <input type="radio" name="fun-vanta-mode" value="dim" data-fun-vanta>
-                        <span>Dim</span>
-                    </label>
-                    <label class="fun-radio">
-                        <input type="radio" name="fun-vanta-mode" value="off" data-fun-vanta>
-                        <span>Off</span>
-                    </label>
-                </div>
-            </div>
+                </span>
+            </label>
         </div>
     </div>
 
@@ -1093,9 +701,13 @@
     </button>
 
     <script src="/static/vendor/feather/feather.min.js" defer></script>
-    <script src="js/site-loader.js?v=5.19.1" defer></script>
-    <script src="js/project-times.js?v=5.19.1" defer></script>
-    <script src="js/contact-form.js?v=5.19.1" defer></script>
-    <script src="js/scripts.js?v=5.19.1" defer></script>
+    <script src="js/showcase.js?v=5.30.2" defer></script>
+    <script src="js/site-loader.js?v=5.30.2" defer></script>
+    <script src="js/expandable-text.js?v=5.30.2" defer></script>
+    <script src="js/contact-form.js?v=5.30.2" defer></script>
+    <script src="js/scripts.js?v=5.30.2" defer></script>
+    <script src="js/night.js?v=5.30.2" defer></script>
+    <script src="js/studio.js?v=5.30.2" defer></script>
+    <script src="js/gallery.js?v=5.30.2" defer></script>
 </body>
 </html>

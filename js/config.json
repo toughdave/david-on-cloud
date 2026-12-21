@@ -1,32 +1,13 @@
 {
   "settings": {
-    "shootingStarInterval": 25000,
     "defaultFunMode": false,
-    "defaultTheme": "light",
-    "vanta": {
-      "opacity": 1,
-      "mode": "on",
-      "dark": {
-        "color": "#7c3aed",
-        "color2": "#6366f1",
-        "backgroundColor": "#0f172a"
-      },
-      "light": {
-        "color": "#667eea",
-        "color2": "#f8fafc",
-        "backgroundColor": "#f8fafc"
-      }
-    },
-    "roverStyle": "rover",
-    "immersiveEffects": false,
-    "defaultFunVantaMode": "dim",
+    "defaultTheme": "dark",
     "sectionOrder": [
       "hero",
       "about",
       "experience",
       "projects",
       "skills",
-      "toolsPlatforms",
       "scriptLibrary",
       "process",
       "testimonials",
@@ -38,7 +19,6 @@
       "experience",
       "projects",
       "skills",
-      "toolsPlatforms",
       "scriptLibrary",
       "process",
       "testimonials",
@@ -52,7 +32,6 @@
     ],
     "secondaryNavOrder": [
       "skills",
-      "toolsPlatforms",
       "scriptLibrary",
       "process",
       "testimonials"
@@ -62,12 +41,11 @@
       "hero": true,
       "about": true,
       "skills": true,
-      "toolsPlatforms": true,
       "scriptLibrary": true,
       "experience": true,
       "projects": true,
-      "process": true,
-      "testimonials": true,
+      "process": false,
+      "testimonials": false,
       "contact": true
     }
   }

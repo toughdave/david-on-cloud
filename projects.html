@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <title>Projects | Tope David Matthew, Systems & Data Analyst</title>
+    <link rel="stylesheet" href="css/utilities.css?v=5.30.2">
+    <link rel="stylesheet" href="css/style.css?v=5.30.2">
+    <title>Projects | Tope David Matthew, Application and systems support</title>
     <!-- Static sharing metadata: readable without JavaScript. -->
-    <meta property="og:title" content="Projects - Tope David Matthew, Systems & Data Analyst">
+    <meta property="og:title" content="Projects - Tope David Matthew, Application and systems support">
     <meta property="og:description" content="Case studies in systems support, data quality, reporting automation, identity and access, networking labs, and AI training-data evaluation.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://davidoncloud.com/projects.html">
-    <meta property="og:image" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
-    <meta property="og:image:secure_url" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
+    <meta property="og:image" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
+    <meta property="og:image:secure_url" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="David On Cloud portfolio preview">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Projects - Tope David Matthew, Systems & Data Analyst">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="800">
+    <meta property="og:image:alt" content="Tope David Matthew">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Projects - Tope David Matthew, Application and systems support">
     <meta name="twitter:description" content="Case studies in systems support, data quality, reporting automation, identity and access, networking labs, and AI training-data evaluation.">
-    <meta name="twitter:image" content="https://davidoncloud.com/img/branding/portfolio-preview-2026-09.jpg">
+    <meta name="twitter:image" content="https://davidoncloud.com/img/profile/protrait-mtd-flip.jpg">
     <meta property="og:site_name" content="David on Cloud">
     <meta property="og:locale" content="en_CA">
-    <meta name="twitter:image:alt" content="David on Cloud portfolio: systems and data analysis, with David's portrait">
+    <meta name="twitter:image:alt" content="Tope David Matthew">
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -30,12 +32,11 @@
     <link rel="manifest" href="/site.webmanifest" />
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('theme') || 'light';
+            let savedTheme = 'dark';
+            try { savedTheme = localStorage.getItem('theme') || savedTheme; } catch { /* Optional preference. */ }
             document.documentElement.setAttribute('data-theme', savedTheme);
         })();
     </script>
-    <link rel="stylesheet" href="css/utilities.css?v=5.19.1">
-    <link rel="stylesheet" href="css/style.css?v=5.19.1">
     <link href="/static/vendor/aos/aos.css" rel="stylesheet">
     <script src="/static/vendor/aos/aos.js" defer></script>
 
@@ -59,7 +60,7 @@
         "@type": "Person",
         "name": "Tope David Matthew",
         "alternateName": "David",
-        "jobTitle": "Systems & Data Analyst and IT Administrator",
+        "jobTitle": "Application and systems support",
         "url": "https://davidoncloud.com/",
         "sameAs": [
           "https://www.linkedin.com/in/tope-david-m-48076969",
@@ -71,20 +72,33 @@
 
     <!-- Umami analytics: no cookies; data-domains keeps previews and local runs out of the stats. -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="0a722f93-cb18-4e94-88c4-518df33ae35b" data-domains="davidoncloud.com"></script>
+    <link rel="preload" as="font" href="/static/fonts/Manrope-Variable.woff2" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/studio.css?v=5.30.2">
+    <link rel="stylesheet" href="css/gallery.css?v=5.30.2">
+    <link rel="stylesheet" href="css/showcase.css?v=5.30.2">
+    <link rel="stylesheet" href="css/photo-fit.css?v=5.30.2">
+    <link rel="stylesheet" href="css/night.css?v=5.30.2">
 </head>
 <body class="font-sans antialiased text-gray-800 bg-gray-50 pt-16">
     <script>
-        document.body.classList.toggle('fun-mode', localStorage.getItem('fun-mode') === 'on');
+        try {
+            document.body.classList.toggle('lab-on', localStorage.getItem('fun-mode') === 'on');
+        } catch { /* Leave Fun Lab off if storage is blocked. */ }
     </script>
     <a href="#main-content" class="skip-link">Skip to content</a>
-    <div id="vanta-bg" class="fixed top-0 left-0 w-full h-full -z-10"></div>
     <!-- Navigation (replace in both index.html and projects.html) -->
-<nav class="bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg shadow-sm fixed top-0 left-0 right-0 z-50" aria-label="Main navigation">
+<nav id="studio-nav" class="bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg shadow-sm fixed top-0 left-0 right-0 z-50" aria-label="Main navigation">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
             <div class="flex items-center">
                 <span class="text-xl font-bold text-indigo-600 nav-brand">
-                    <a href="index.html#intro" class="transition">P<span class="brand-o">o</span>rtf<span class="brand-o">o</span>li<span class="brand-o">o</span></a>
+                    <a href="index.html#intro" class="cloud-brand" aria-label="DavidonCloud">
+                            <svg viewBox="0 0 52 44" fill="none" aria-hidden="true">
+                                <defs><linearGradient id="brand-hue" x1="0" y1="0" x2="48" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#50eaff"/><stop offset=".48" stop-color="#8983ff"/><stop offset="1" stop-color="#f161fa"/></linearGradient></defs>
+                                <path d="M16 34h-3A10 10 0 0 1 12 14.1a14 14 0 0 1 26 2.4 9 9 0 1 1 1 17.6H26" stroke="url(#brand-hue)" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M5 39C17 37 39 23 46 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                                <circle cx="46" cy="8" r="3.1" fill="currentColor"/>
+                            </svg><span>David<span>onCloud</span></span></a>
                 </span>
             </div>
             <!-- Desktop Menu -->
@@ -131,6 +145,7 @@
             </div>
             <!-- Hamburger Menu for Mobile -->
             <div class="md:hidden flex items-center ml-4">
+                <noscript><a class="plain-contact" href="index.html#contact">Contact ↗</a></noscript>
                 <button type="button" id="menu-toggle" aria-label="Open navigation" class="cursor-pointer flex items-center h-16 px-2" aria-controls="mobile-menu" aria-expanded="false">
                     <span class="hamburger-icon flex flex-col justify-center items-center h-8 w-8">
                         <span class="block w-6 h-0.5 bg-gray-700 mb-1 rounded transition-all"></span>
@@ -178,7 +193,6 @@
     <main id="main-content" tabindex="-1">
     <!-- Projects Section -->
     <section id="projects" class="pt-8 pb-20 bg-gray-50 fun-galaxy-section fun-star-scatter">
-        <div class="fun-star-overlay" aria-hidden="true"></div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="section-title-container sticky-section-title text-center mb-8" data-aos="fade-up">
                 <h1 class="text-3xl font-bold text-gray-800 mb-4">My Projects</h1>
@@ -189,23 +203,50 @@
                     <span class="availability-dot" aria-hidden="true"></span>
                     <span class="availability-text">Open to work · Toronto, ON · Willing to relocate</span>
                 </span>
-                <a href="docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf" class="resume-link resume-link--light" data-umami-event="resume-download" data-umami-event-from="projects" target="_blank" rel="noopener" download>
+                <a href="docs/T-David-Matthew-Resume.pdf" class="resume-link resume-link--light" data-umami-event="resume-download" data-umami-event-from="projects" download="T-David-Matthew-Resume.pdf">
                     <i data-feather="download" aria-hidden="true"></i>
-                    <span class="resume-link-text">Download Resume</span>
+                    <span class="resume-link-text">Résumé (PDF)</span>
                 </a>
             </div>
             <div class="fun-project-filters" data-aos="fade-up" data-aos-delay="150" data-filter-mode="soft" data-filter-scope="#projectsList" data-filter-items="children">
                 <button type="button" class="fun-filter-btn is-active" data-filter="all">All</button>
+                <button type="button" class="fun-filter-btn" data-filter="support">Production support</button>
                 <button type="button" class="fun-filter-btn" data-filter="data" data-keywords="data,sql,power bi,excel,google sheets,reporting,validation,records,analytics">Data</button>
                 <button type="button" class="fun-filter-btn" data-filter="automation" data-keywords="automation,python,php,workflow">Automation</button>
                 <button type="button" class="fun-filter-btn" data-filter="systems" data-keywords="systems,implementation,qa,documentation,windows,server,support">Systems</button>
                 <button type="button" class="fun-filter-btn" data-filter="networking" data-keywords="network,networking,vlan,routing,vpn,dns,dhcp,lan,wan">Networking</button>
-                <button type="button" class="fun-filter-btn" data-filter="webdev" data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
+                <button type="button" class="fun-filter-btn" data-filter="webdev" hidden data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
                 <button type="button" class="fun-filter-btn" data-filter="ai" data-keywords="rubric,llm evaluation,pytest,ground-truth,training data,ai training">AI &amp; Evaluation</button>
             </div>
+            <h2 class="sr-only">Project collection</h2>
             <div id="projectsList" data-filter-items="children">
-                <!-- Projects will be loaded dynamically from js/projects.json -->
-                <div class="text-center py-12 text-gray-500">Loading projects...</div>
+                <ul class="case-directory">
+                    <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned email into assigned tickets and kept replies and handovers together at Anchor Coaching.</p></li>
+                    <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>I built software that cut results processing from three to five days to the same day.</p></li>
+                    <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to stop two clients booking the same coach at the same time.</p></li>
+                    <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used SharePoint and Power Automate to track score sheets and flag missing submission details.</p></li>
+                    <li><a href="projects/coach-invitation-onboarding.html">Why a coach invitation failed in testing</a><p>I traced a failed test invitation to a missing time zone and verified the saved coach profile.</p></li>
+                    <li><a href="projects/staff-laptop-deployment.html">Deploying Windows laptops for staff</a><p>I deployed Windows laptops for FUTA staff using Autopilot and Intune.</p></li>
+                    <li><a href="projects/systems-support-troubleshooting.html">When a compliant Mac keeps asking for sign-in</a><p>I helped restore Outlook and Teams access when compliant Macs kept asking users to sign in.</p></li>
+                    <li><a href="projects/stripe-payment-reconciliation-coaching-platform.html">Checking coaching payments and payouts</a><p>I compared the checkout fee with Stripe’s deduction before a coach’s payout.</p></li>
+                    <li><a href="projects/role-based-documentation-system.html">A guide for each coaching role</a><p>I wrote 127+ chapters for four roles and automated checks for broken links.</p></li>
+                    <li><a href="projects/admissions-data-quality-audit.html">Checking admissions records</a><p>I checked applicant IDs and programme choices before registration.</p></li>
+                    <li><a href="projects/virtual-lab-deployment-active-directory.html">Resetting an Active Directory lab</a><p>I reset Windows Server labs so students could practise domain joins and sign-in checks.</p></li>
+                    <li><a href="projects/cisco-catalyst-3850-troubleshooting-lab.html">Restoring connectivity on a Cisco switch</a><p>I corrected the switch address and brought VLAN 30 back up in my Catalyst 3850 lab.</p></li>
+                    <li><a href="projects/examination-integrity-monitoring.html">Verifying students at exam check-in</a><p>I built biometric registration software and checked exam attendance against submitted scripts.</p></li>
+                    <li><a href="projects/operational-reporting-automation-pipeline.html">Checking a recurring report</a><p>I prepared and checked 250+ reports per academic or programme cycle at FUTA.</p></li>
+                    <li><a href="projects/rubric-unit-test-validity-analysis.html">When an automated test rejects a valid answer</a><p>I flagged tests that rejected valid AI responses or checked their own output.</p></li>
+                    <li><a href="projects/academic-results-analytics-dashboard.html">Reviewing results before publication</a><p>I checked missing and inconsistent marks with academic staff before publication.</p></li>
+                    <li><a href="projects/systems-implementation-qa-playbooks.html">Testing an academic systems change</a><p>I checked that imported results still matched the right registrations after a change.</p></li>
+                    <li><a href="projects/technical-documentation-end-user-training.html">Writing guides for staff and students</a><p>I wrote lab guides for instructors at Pures and operating procedures for staff at FUTA.</p></li>
+                    <li><a href="projects/operational-readiness-checks.html">Preparing and recovering exam equipment</a><p>I set up exam laptops, identity readers and CCTV tablets and accounted for them after each sitting.</p></li>
+                    <li><a href="projects/exam-operations-sla-tracker.html">Tracking exam readiness against deadlines</a><p>I coordinated exam checks and tracked what still needed attention before each sitting.</p></li>
+                    <li><a href="projects/vlan-ip-addressing-lab.html">Finding a VLAN mismatch</a><p>I helped students trace a failed connection to a switch port’s VLAN assignment.</p></li>
+                    <li><a href="projects/dns-dhcp-services-lab.html">Separating DNS and DHCP faults</a><p>I taught students to separate a missing DHCP lease from a failed DNS lookup.</p></li>
+                    <li><a href="projects/routing-vpn-basics-lab.html">Tracing a route between lab networks</a><p>I taught students to check the return route when a lab network stopped replying.</p></li>
+                    <li><a href="projects/portfolio-web-operations-domain-administration.html">Running this portfolio</a><p>I check project links, images and the résumé before publishing changes to this site.</p></li>
+                    <li><a href="projects/secured-system-internet-enabled-host-devices.html">A Secured System for Internet Enabled Host Devices</a><p>I co-authored a study on limiting which computers and commands a phone could access.</p></li>
+                </ul>
             </div>
         </div>
     </section>
@@ -214,17 +255,12 @@
 
     <!-- Footer (same as homepage) -->
     <footer class="bg-gray-900 text-white py-12 relative overflow-hidden">
+        <div class="night-sky" aria-hidden="true"><span></span></div>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center footer-content">
-                <h2 class="text-2xl font-bold mb-4">David's Portfolio</h2>
-                <p class="text-gray-400 mb-2">Information Systems &amp; Data Analyst and IT Administrator focused on application and production support, data accuracy, reporting automation, identity and access, and reliable operations.</p>
-                <p class="text-gray-500 mb-8">
-                    <a href="https://www.google.com/maps/search/Toronto,+ON,+Canada" class="text-gray-400 hover:text-white transition" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
-                    <span class="footer-dot">•</span>
-                    <a href="mailto:matthewtopedavid@gmail.com" class="text-gray-400 hover:text-white transition">matthewtopedavid@gmail.com</a>
-                    <span class="footer-dot">•</span>
-                    <a href="mailto:info@davidoncloud.com" class="text-gray-400 hover:text-white transition">info@davidoncloud.com</a>
-                </p>
+                <h2 class="text-2xl font-bold mb-4">Tope David Matthew</h2>
+                <p class="text-gray-400 mb-2">Application and systems support · Toronto, open to relocation</p>
+                <p class="night-contact"><a href="mailto:matthewtopedavid@gmail.com">matthewtopedavid@gmail.com</a></p>
                 <div class="flex justify-center space-x-6 mb-8">
                     <a href="https://github.com/toughdave" class="text-gray-400 hover:text-white transition" data-umami-event="outbound-github" data-umami-event-from="footer" target="_blank" rel="noopener" aria-label="GitHub">
                         <i data-feather="github"></i>
@@ -232,32 +268,24 @@
                     <a href="https://www.linkedin.com/in/tope-david-m-48076969" class="text-gray-400 hover:text-white transition" data-umami-event="outbound-linkedin" data-umami-event-from="footer" target="_blank" rel="noopener" aria-label="LinkedIn">
                         <i data-feather="linkedin"></i>
                     </a>
-                    <!--
-                    <a href="https://x.com/toughdave" class="text-gray-400 hover:text-white transition" target="_blank" rel="noopener" aria-label="Twitter">
-                        <i data-feather="twitter"></i>
-                    </a>
-                    -->
                 </div>
                 <div class="text-gray-500 text-sm">
-                    &copy; <span id="year-display">2025</span> David. All rights reserved.
+                    &copy; <span id="year-display">2026</span> David. All rights reserved.
                 </div>
                 <hr class="w-16 mx-auto my-3 border-gray-600">
                 <div class="text-gray-500 text-sm">
-                    <small>Designed by David | Version v<span id="version-display">5.19.1</span></small>
+                    <small>Designed by David | Version v<span id="version-display">5.30.2</span></small>
                 </div>
-                <div class="footer-ticker" data-fun-element aria-hidden="true">
-                    <span class="footer-ticker-label">Fun Lab demo</span>
-                    <span class="footer-ticker-text fun-message" data-messages="exploring ideas | building useful things | learning something new" aria-live="off">exploring ideas</span>
-                </div>
+                <p class="privacy-line">I use Umami for site analytics. Formspree delivers contact messages.</p>
             </div>
-            <div class="fun-footer-planet" aria-hidden="true"></div>
+            <button class="night-shift" type="button" hidden aria-label="Replay the rover ticket animation: Open → Resolved"></button>
         </div>
     </footer>
 
     <div class="fun-lab-button-wrap">
-        <button type="button" class="fun-lab-button" data-fun-toggle aria-pressed="false" aria-label="Toggle fun mode">
+        <button type="button" class="fun-lab-button" data-fun-toggle aria-pressed="false" aria-label="Fun Lab">
             <span class="fun-lab-toggle-track" aria-hidden="true"><span class="fun-lab-toggle-knob"></span></span>
-            <span class="fun-lab-icon" aria-hidden="true">⚙</span>
+            <span class="fun-lab-icon" aria-hidden="true"><i data-feather="zap"></i></span>
             <span class="fun-lab-label">Fun Lab</span>
         </button>
         <button type="button" class="fun-lab-settings-btn" data-fun-lab-toggle aria-expanded="false" aria-controls="funLabPanel" aria-label="Open Fun Lab settings">
@@ -265,65 +293,32 @@
         </button>
     </div>
 
-    <div id="funLabPanel" class="fun-lab-panel" aria-hidden="true" role="dialog" aria-label="Fun Lab settings">
+    <div id="funLabPanel" class="fun-lab-panel" inert aria-hidden="true" role="dialog" aria-label="Fun Lab settings">
         <div class="fun-lab-header">
-            <span>Fun Lab</span>
-            <button type="button" class="fun-lab-close close-control" data-fun-lab-close aria-label="Close Fun Lab">✕</button>
+            <span><i data-feather="zap" aria-hidden="true"></i>Fun Lab</span>
+            <button type="button" class="fun-lab-close close-control" data-fun-lab-close aria-label="Close Fun Lab"><i data-feather="x" aria-hidden="true"></i></button>
         </div>
         <div class="fun-lab-content">
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Fun Mode</p>
-                    <p class="fun-lab-subtitle">Toggle the cosmic extras</p>
-                </div>
-                <label class="fun-switch">
-                    <input type="checkbox" data-fun-toggle aria-pressed="false">
+            <label class="fun-lab-row">
+                <span>
+                    <span class="fun-lab-title">Pause animations</span>
+                    <span class="fun-lab-subtitle" id="pause-hint">Pause the waves, orbits and night scene.</span>
+                </span>
+                <span class="fun-switch">
+                    <input type="checkbox" id="pause-hero" aria-label="Pause animations" aria-describedby="pause-hint">
                     <span class="fun-switch-track"></span>
-                </label>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Rover Style</p>
-                    <p class="fun-lab-subtitle">Pick your floor buddy</p>
-                </div>
-                <div class="fun-select">
-                    <select data-fun-rover>
-                        <option value="rover">Mini Rover</option>
-                        <option value="hopper">Hopper Bot</option>
-                        <option value="skimmer">Skimmer</option>
-                        <option value="orb">Astronaut Orb</option>
-                        <option value="drone">Floating Drone</option>
-                        <option value="squad">Rover Squad</option>
-                        <option value="none">No Rovers</option>
-                    </select>
-                </div>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Immersive Effects</p>
-                    <p class="fun-lab-subtitle">Skills, console & logs</p>
-                </div>
-                <label class="fun-switch">
-                    <input type="checkbox" data-fun-immersive aria-pressed="false">
+                </span>
+            </label>
+            <label class="fun-lab-row">
+                <span>
+                    <span class="fun-lab-title">Fun mode</span>
+                    <span class="fun-lab-subtitle" id="lab-hint">Add colour, a glowing globe and a rover.</span>
+                </span>
+                <span class="fun-switch">
+                    <input type="checkbox" aria-label="Fun mode" aria-describedby="lab-hint" data-fun-toggle>
                     <span class="fun-switch-track"></span>
-                </label>
-            </div>
-            <div class="fun-lab-row">
-                <div>
-                    <p class="fun-lab-title">Vanta Background</p>
-                    <p class="fun-lab-subtitle">Dim or disable the globe</p>
-                </div>
-                <div class="fun-radio-group">
-                    <label class="fun-radio">
-                        <input type="radio" name="fun-vanta-mode" value="dim" data-fun-vanta>
-                        <span>Dim</span>
-                    </label>
-                    <label class="fun-radio">
-                        <input type="radio" name="fun-vanta-mode" value="off" data-fun-vanta>
-                        <span>Off</span>
-                    </label>
-                </div>
-            </div>
+                </span>
+            </label>
         </div>
     </div>
 
@@ -333,8 +328,11 @@
     </button>
 
     <script src="/static/vendor/feather/feather.min.js" defer></script>
-    <script src="js/site-loader.js?v=5.19.1" defer></script>
-    <script src="js/project-times.js?v=5.19.1" defer></script>
-    <script src="js/scripts.js?v=5.19.1" defer></script>
+    <script src="js/site-loader.js?v=5.30.2" defer></script>
+    <script src="js/expandable-text.js?v=5.30.2" defer></script>
+    <script src="js/scripts.js?v=5.30.2" defer></script>
+    <script src="js/night.js?v=5.30.2" defer></script>
+    <script src="js/studio.js?v=5.30.2" defer></script>
+    <script src="js/gallery.js?v=5.30.2" defer></script>
 </body>
 </html>

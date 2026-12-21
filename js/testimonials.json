@@ -1,18 +1,5 @@
 {
-    "sectionTitle": "Testimonials",
-    "subtitle": "Feedback from team leads I supported to keep systems stable, data accurate, and reporting on schedule.",
-    "entries": [
-        {
-            "quote": "Across multiple terms, our student lab environments stayed dependable because David kept classroom systems stable and ready. When workstations had issues before practical sessions, he resolved them quickly so classes stayed on schedule. His setup guides also helped us bring new equipment online without repeated troubleshooting.",
-            "name": "Kingsley",
-            "initial": "K",
-            "role": "Senior Academic Personnel, Pures College of Technology"
-        },
-        {
-            "quote": "During peak admissions and examination windows, we relied on David to keep critical systems stable. He introduced validation checks that flagged data mismatches before reports reached leadership, maintained device readiness across exam halls, and documented each fix so the team could repeat the process consistently every cycle.",
-            "name": "Mobolaji",
-            "initial": "M",
-            "role": "ICT Operations Manager, Computer Resource Centre, FUTA"
-        }
-    ]
+  "sectionTitle": "Testimonials",
+  "subtitle": "",
+  "entries": []
 }

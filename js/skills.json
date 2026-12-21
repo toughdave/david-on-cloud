@@ -1,50 +1,130 @@
 {
-    "sectionTitle": "My Skills",
-    "categories": [
-        {
-            "icon": "settings",
-            "title": "Systems Implementation & Support",
-            "items": ["Systems Analysis", "ERP Administration", "Business Application Workflow Support", "Implementation & Testing", "Go-Live & Cutover Support", "Troubleshooting", "QA Support", "Documentation", "Process Improvement"]
-        },
-        {
-            "icon": "pie-chart",
-            "title": "Data Analysis & Reporting",
-            "items": ["Excel", "Power BI", "Microsoft Fabric", "Google Sheets", "SQL / MySQL", "Data Validation", "Reporting Dashboards"]
-        },
-        {
-            "icon": "code",
-            "title": "Automation & Collaboration",
-            "items": ["Python", "PowerShell", "Bash", "PHP", "ETL Automation", "Workflow Automation", "Git / GitHub", "End-User Training", "Stakeholder Communication"]
-        },
-        {
-            "icon": "monitor",
-            "title": "Operating Systems",
-            "items": ["Windows", "Linux", "Security Baselines", "Updates & Patching"]
-        },
-        {
-            "icon": "server",
-            "title": "Infrastructure & Virtualization",
-            "items": ["Windows Server", "Active Directory", "Identity & Access Administration", "Microsoft 365 Admin Center", "Docker", "VirtualBox", "VMware", "Lab Deployment"]
-        },
-        {
-            "icon": "share-2",
-            "title": "Networking Fundamentals",
-            "items": ["TCP/IP", "DNS/DHCP", "VLAN Basics", "VPN Basics"]
-        },
-        {
-            "icon": "globe",
-            "title": "Web & Deployment",
-            "items": ["HTML / CSS / JS", "Domain & DNS Management", "Netlify", "Vercel", "Decap CMS", "CI/CD Pipelines (GitHub Actions)"]
-        },
-        {
-            "icon": "layers",
-            "title": "Application Platforms & Integrations",
-            "items": ["Next.js", "TypeScript", "PostgreSQL", "Stripe", "Supabase / InsForge", "TipTap", "Google OAuth", "REST API Integration", "Automated Testing (CI/E2E)"]
-        },
-        {
-            "icon": "check-square",
-            "title": "AI & Data Evaluation",
-            "items": ["Rubric & Test-Design Review", "LLM Evaluation Methodology", "pytest", "Ground-Truth Verification", "Coverage-Gap Analysis", "Dataset Integrity Assessment"]
-        }
-    ]
+  "sectionTitle": "Skills & tools",
+  "categories": [
+    {
+      "title": "Systems & access",
+      "icon": "server",
+      "items": [
+        "Windows Server",
+        "Active Directory",
+        "Identity & Access Administration",
+        "Microsoft 365 Admin Center",
+        "Microsoft Intune",
+        "Windows Autopilot",
+        "Docker",
+        "VirtualBox",
+        "VMware",
+        "Lab Deployment",
+        "Windows",
+        "Linux",
+        "Security Baselines",
+        "Updates & Patching"
+      ]
+    },
+    {
+      "title": "Data & reporting",
+      "icon": "bar-chart-2",
+      "items": [
+        "Excel",
+        "Power BI",
+        "Microsoft Fabric",
+        "Google Sheets",
+        "Data Validation",
+        "Reporting Dashboards"
+      ]
+    },
+    {
+      "title": "Databases & CRM",
+      "icon": "database",
+      "items": [
+        "SQL / MySQL",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "title": "Support & delivery",
+      "icon": "settings",
+      "items": [
+        "Systems Analysis",
+        "Academic systems support",
+        "Business Application Workflow Support",
+        "Implementation & Testing",
+        "Go-Live & Cutover Support",
+        "Troubleshooting",
+        "QA Support",
+        "Documentation",
+        "Process Improvement",
+        "End-User Training",
+        "Stakeholder Communication",
+        "Sentry & PostHog",
+        "SharePoint Online"
+      ]
+    },
+    {
+      "title": "Automation & scripting",
+      "icon": "terminal",
+      "items": [
+        "Python",
+        "PowerShell",
+        "Bash",
+        "PHP",
+        "ETL Automation",
+        "Workflow Automation",
+        "Git / GitHub",
+        "Power Automate"
+      ]
+    },
+    {
+      "title": "Networking & security",
+      "icon": "share-2",
+      "items": [
+        "TCP/IP",
+        "DNS/DHCP",
+        "VLAN Basics",
+        "VPN Basics"
+      ]
+    },
+    {
+      "title": "Web & applications",
+      "icon": "layers",
+      "items": [
+        "HTML / CSS / JS",
+        "Domain & DNS Management",
+        "Vercel",
+        "Decap CMS",
+        "CI/CD Pipelines (GitHub Actions)",
+        "Next.js",
+        "TypeScript",
+        "Stripe",
+        "Supabase / InsForge",
+        "TipTap",
+        "Google OAuth",
+        "REST API Integration",
+        "Automated Testing (CI/E2E)"
+      ]
+    },
+    {
+      "title": "AI & data evaluation",
+      "icon": "check-square",
+      "items": [
+        "Rubric & Test-Design Review",
+        "LLM Evaluation Methodology",
+        "pytest",
+        "Ground-Truth Verification",
+        "Coverage-Gap Analysis",
+        "Dataset Integrity Assessment"
+      ]
+    },
+    {
+      "title": "2D & 3D design",
+      "icon": "box",
+      "items": [
+        "ID card design",
+        "Portal graphics",
+        "Event flyers",
+        "Video editing",
+        "3D software"
+      ]
+    }
+  ]
 }

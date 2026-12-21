@@ -1,6 +1,6 @@
 {
   "name": "david-on-cloud-portfolio",
-  "version": "5.19.1",
+  "version": "5.30.2",
   "description": "David on Cloud: systems, data analysis, IT administration and development portfolio",
   "main": "index.html",
   "scripts": {
@@ -26,6 +26,7 @@
     "serve": "npx http-server . -p 8080 -o",
     "dev": "npm run serve",
     "build:css": "tailwindcss -i css/tailwind.css -o css/utilities.css --minify",
+    "test:browser": "node tests/browse-projects.cjs",
     "test:regression": "node --test tests/*.test.cjs"
   },
   "repository": {
@@ -51,6 +52,7 @@
     "eslint": "^8.0.0",
     "htmlhint": "^1.9.2",
     "http-server": "^14.1.1",
+    "playwright": "1.58.2",
     "stylelint": "^15.0.0",
     "stylelint-config-standard": "^34.0.0",
     "tailwindcss": "3.4.19"

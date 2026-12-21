@@ -145,7 +145,7 @@ function validateJavaScript() {
     
     const jsFiles = [
         'js/scripts.js',
-        'js/project-times.js'
+        'js/expandable-text.js'
     ];
     
     jsFiles.forEach(file => {

@@ -1,9 +1,9 @@
 {
   "sectionTitle": "About Me",
   "professionalSummary": [
-    "I am an Information Systems Analyst, Data Analyst, and IT Administrator with a Master’s degree in Computer Science and 9+ years leading academic and enterprise IT operations, including ERP-backed workflows, implementation support, and data governance.",
-    "I analyze systems, improve data processes, and maintain reliability across Windows and Linux using Active Directory, Entra ID, Microsoft 365, domain and DNS operations, and structured automation, with a focus on documentation and data accuracy.",
-    "Most recently I ran production and application support for a live coaching platform at Anchor Coaching: triaging incidents, protecting booking and payment data integrity, administering access and mail infrastructure, and writing the 127+ documentation chapters its four user types depend on. Alongside that I reviewed rubric and test quality for AI training data at Outlier. Both run on the same foundation as my systems work: verify the data, document the system, make it repeatable."
+    "I’ve supported a coaching platform, college computer labs and a university’s student records systems. My work starts with the person who can’t finish a task.",
+    "At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.",
+    "At Anchor Coaching, two clients could book the same slot before either request finished saving. I moved the overlap check into PostgreSQL and tested what happened when both requests arrived together."
   ],
   "location": "Toronto, ON (open to relocate)",
   "email": "matthewtopedavid@gmail.com",
@@ -24,5 +24,54 @@
       "year": "Sept 2023 - Dec 2023"
     }
   ],
-  "additionalExperience": "Outside client work I run enterprise-style systems and networking scenarios in a home lab: Cisco Catalyst switching, VMware/VirtualBox, Docker utilities, routing, VLANs, DNS and DHCP. I also handle standardized staff onboarding and offboarding patterns across Active Directory, Entra ID and Microsoft 365, maintain domain and DNS operations for davidoncloud.com, and produce technical runbooks for repeatable rebuilds. On the delivery side I work in a Git-based, AI-augmented workflow with GitHub Actions CI and automated tests. Ongoing study toward CCNA and foundational cloud topics; these are study tracks, not completed certifications."
+  "additionalExperience": "In my home lab I practise network troubleshooting and access recovery with Cisco switches, Windows Server and virtual machines.",
+  "impact": [
+    {
+      "value": "800+",
+      "label": "Student records checked",
+      "context": "FUTA · Per cycle",
+      "icon": "database",
+      "story": "Before results went out, I used SQL and Excel to compare student records and flag mismatches for review.",
+      "caseId": "student-records-reconciliation-hub",
+      "linkText": "See how I reconciled records",
+      "caseSection": "case-study"
+    },
+    {
+      "value": "250+",
+      "label": "Reports delivered",
+      "context": "FUTA · Per academic or programme cycle",
+      "icon": "bar-chart-2",
+      "story": "I used Python and SQL to prepare recurring reports. I checked exceptions before handing the reports over.",
+      "caseId": "operational-reporting-automation-pipeline",
+      "linkText": "Explore a reporting example"
+    },
+    {
+      "value": "4,000+",
+      "label": "Cumulative users",
+      "context": "FUTA · Continuing education",
+      "icon": "users",
+      "story": "Over the years, more than 4,000 people used the admissions, registration and exam systems my team supported across three academic divisions.",
+      "caseId": "systems-implementation-qa-playbooks",
+      "linkText": "See the system checks"
+    },
+    {
+      "value": "127+",
+      "label": "Documentation chapters",
+      "context": "Anchor Coaching · User guides",
+      "icon": "book-open",
+      "story": "I wrote step-by-step guides for booking and managing sessions. Automated checks caught broken links between chapters.",
+      "caseId": "role-based-documentation-system",
+      "linkText": "Explore the guides"
+    },
+    {
+      "value": "Same day",
+      "label": "Results processing",
+      "context": "FUTA · Previously 3–5 days",
+      "icon": "clock",
+      "story": "I built grading software that let staff import scores from spreadsheets instead of retyping them. We saved about 200 hours a year.",
+      "caseId": "student-records-reconciliation-hub",
+      "linkText": "How Gradent worked",
+      "caseSection": "details"
+    }
+  ]
 }

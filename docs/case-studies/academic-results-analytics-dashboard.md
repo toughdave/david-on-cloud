@@ -1,27 +1,19 @@
-# Academic Results Analytics Dashboard
+# Reviewing results before publication
 
 ## Project Summary
-Built a comprehensive Power BI and Excel analytics suite to centralize results processing tracking, anomaly detection, and cohort performance analysis across multiple admissions and examination cycles at a university serving 4,000+ students. The workflow unified fragmented data from admissions portals, examination records, and departmental grade submissions into a single reporting layer with automated validation checks.
+A blank mark and a recorded zero mean different things. I checked the source spreadsheets with academic staff before releasing results.
 
 ## Work Context
-At FUTA (Systems & Data Analyst / System Programmer, 2017–2023), this workflow supported admissions and results publication cycles where score mismatches, duplicate records, and eligibility gaps had to be resolved before official release. Each cycle involved consolidating data from multiple departmental submissions, running SQL-driven validation checks, and producing leadership-ready dashboards within tight publication windows. Interactive KPI panels in Power BI provided drill-down capabilities across student cohorts, academic sessions, and departments, enabling leadership to monitor processing timelines and flag anomaly rates in real-time.
+Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I asked academic staff what they needed from each results report, then checked their source spreadsheets for gaps and conflicting marks.
 
-## Current Implementation
-I continue this workflow in reusable assets under the scripting repository, running validation-first refresh routines before report packaging. Each dashboard refresh starts from repeatable quality checks maintained in version-controlled SQL and Power Query templates.
+## How I checked the figures
+I used SQL and Excel to trace exceptions back to individual records. I took questionable entries to the academic staff, who made the grading decisions. I corrected confirmed errors before preparing the report.
 
-## Results and Impact
-- Records audited: 4,000+ per cycle across admissions, exams, and results
-- Faster reconciliation: 35% reduction through automation of manual review steps
-- Leadership dashboards delivered: 3 (Power BI, Excel, Google Sheets)
+## Example check
+The sample review separates missing marks, out-of-range scores and registrations without a matching result. It shows why a missing score needs investigation before it enters a course average.
 
-## Deliverables
-- SQL validation scripts: https://github.com/toughdave/scripting/tree/main/scripts/sql
-- MySQL integrity check: `scripts/sql/mysql/mysql_validate_results_integrity.sql`
-- PostgreSQL integrity check: `scripts/sql/postgres/postgres_validate_results_integrity.sql`
-- Power Query quality template: `powerbi/powerquery/powerquery_data_quality_template.pq`
+## A closer look
+For example, a class list contains an ID with no matching mark. Keep it in the exception list, check registration status and obtain a correction or an explanation before publishing a course average.
 
-## Technical Notes
-- Validation sequence: null checks, duplicate detection, eligibility verification, result consistency checks.
-- Reporting views are structured for cohort, session, and department drill-down with export-ready formatting.
-- Data quality flags use conditional logic and formula-driven validation to identify outliers and formatting inconsistencies.
-- Audit-trail reports formatted for leadership reviews, accreditation audits, and departmental briefings.
+## Related material
+https://github.com/toughdave/scripting/tree/main/powerbi/powerquery

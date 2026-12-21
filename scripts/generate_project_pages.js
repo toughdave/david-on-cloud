@@ -4,7 +4,7 @@
  *
  * Why: projects open in a modal at projects.html?project=<id>. That URL
  * declares projects.html as its canonical page, so search engines fold all
- * 21 projects into one listing and none can be found on its own, and sharing
+ * projects into one listing and none can be found on its own, and sharing
  * one shows the generic site preview. These pages give every project its own
  * URL, title, description, share card and structured data, with the case
  * study rendered as HTML (the .md files are served as downloads).
@@ -29,7 +29,7 @@ const PERSON = {
     name: 'Tope David Matthew',
     alternateName: 'David',
     url: `${SITE}/`,
-    jobTitle: 'Systems & Data Analyst and IT Administrator',
+    jobTitle: 'Application and systems support',
     sameAs: ['https://www.linkedin.com/in/tope-david-m-48076969', 'https://github.com/toughdave']
 };
 
@@ -56,11 +56,6 @@ const isoDate = value => {
     return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 };
 
-const humanDate = value => {
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-};
-
 // Prefer the optimized copy written by scripts/optimize_images.py.
 const webImage = src => {
     const rel = String(src || '').replace(/^\//, '');
@@ -69,16 +64,18 @@ const webImage = src => {
     return '/' + (web !== rel && exists(web) ? web : rel);
 };
 
+const resumePath = safeUrl(JSON.parse(read('js/hero.json')).resumePath);
+if (!/^\/docs\/[\w.-]+\.pdf$/.test(resumePath)) throw Error('Expected the public résumé in docs/');
+const resumeAttrs = `href="${esc(resumePath)}" download="${esc(path.basename(resumePath))}"`;
+
 const trimDescription = text => {
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
-    if (clean.length <= 158) return clean;
-    return clean.slice(0, 155).replace(/\s+\S*$/, '') + '...';
+    return clean;
 };
 
 // Same transformation the project modal applies (js/scripts.js).
 const formatDetail = text => esc(text)
-    .replace(/\bWork Context:/g, '<strong>Work Context:</strong>')
-    .replace(/\bCurrent Implementation:/g, '<strong>Current Implementation:</strong>')
+    .replace(/^([A-Z][A-Za-z ,&’-]{2,48}): /, '<strong class="detail-heading">$1</strong> ')
     .replace(/(https?:\/\/[^\s<]+[^\s<.,;:)])/g, '<a href="$1" rel="noopener">$1</a>');
 
 const splitDetail = text => {
@@ -140,7 +137,12 @@ const renderMarkdown = source => {
 };
 
 // The case study repeats the project title as its first heading; drop it.
-const caseStudyBody = markdown => markdown.replace(/^\s*#\s+[^\n]*\n/, '');
+const caseStudyBody = markdown => {
+    // Structured context and related links are rendered separately from the CMS.
+    const start = markdown.search(/^## A closer look\s*$/m);
+    if (start < 0) return markdown.replace(/^\s*#\s+[^\n]*\n/, '');
+    return markdown.slice(start).split(/^## Related material\s*$/m)[0].trim();
+};
 
 const figure = (img, eager = false) => {
     const src = webImage(img.src);
@@ -166,7 +168,6 @@ header.site nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px
 main { padding-block: 32px 48px; overflow-wrap: anywhere; }
 .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
 h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; margin: 0 0 10px; }
-.dates { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
 .summary { font-size: 1.12rem; font-weight: 500; margin: 0 0 18px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 22px; list-style: none; }
 .tags li { background: var(--chip); color: var(--accent-ink); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
@@ -196,8 +197,14 @@ footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8p
 
 const buildPage = (project, caseStudyMarkdown) => {
     const url = `${SITE}/${OUT_DIR}/${project.id}.html`;
+    const pageTitle = project.pageTitle?.trim() || project.title;
     const description = trimDescription(project.summary);
     const lead = project.image ? webImage(project.image) : '';
+    const leadAlt = esc(project.imageAlt || project.title);
+    const small = safeUrl(project.thumbnailSmall);
+    const responsive = small && lead === project.thumbnail && !/[,\s]/.test(small + lead)
+        ? ` width="1200" height="800" srcset="${esc(small)} 720w, ${esc(lead)} 1200w" sizes="(max-width: 760px) calc(100vw - 40px), 720px"`
+        : '';
     // Share cards and structured data use the original JPG/PNG: LinkedIn and
     // some other link-preview crawlers do not reliably render WebP.
     const original = safeUrl(project.image);
@@ -214,7 +221,7 @@ const buildPage = (project, caseStudyMarkdown) => {
 
     const impact = (project.impact || []).length ? `
       <section aria-labelledby="impact">
-        <h2 id="impact">Impact</h2>
+        <h2 id="impact">${project.impact.some(m => /^\d[\d,]*\+$/.test(m.value)) ? 'Impact' : 'At a glance'}</h2>
         <div class="impact">
           ${project.impact.map(m => `<div><strong>${esc(impactValue(m.value))}</strong><span>${esc(m.label || '')}</span>${m.detail ? `<small>${esc(m.detail)}</small>` : ''}</div>`).join('\n          ')}
         </div>
@@ -228,7 +235,7 @@ const buildPage = (project, caseStudyMarkdown) => {
     if (external) links.push(`<a href="${esc(external)}" rel="noopener">${esc(project.linkText || 'View publication')}</a>`);
     const pdf = safeUrl(project.pdf);
     if (pdf) links.push(`<a href="${esc(pdf)}">Download PDF</a>`);
-    links.push('<a href="/docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf" data-umami-event="resume-download" data-umami-event-from="project-page">Resume (PDF)</a>');
+    links.push(`<a ${resumeAttrs} data-umami-event="resume-download" data-umami-event-from="project-page">Résumé (PDF)</a>`);
 
     const jsonLd = {
         '@context': 'https://schema.org',
@@ -237,7 +244,7 @@ const buildPage = (project, caseStudyMarkdown) => {
                 '@type': 'CreativeWork',
                 '@id': `${url}#work`,
                 name: project.title,
-                headline: project.title,
+                headline: pageTitle,
                 description,
                 url,
                 image: leadAbsolute,
@@ -264,20 +271,20 @@ const buildPage = (project, caseStudyMarkdown) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Generated by scripts/generate_project_pages.js from js/projects.json. Do not edit by hand. -->
-  <title>${esc(project.title)} | Tope David Matthew</title>
+  <title>${esc(pageTitle)} | Tope David Matthew</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${esc(url)}">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="David on Cloud">
   <meta property="og:locale" content="en_CA">
-  <meta property="og:title" content="${esc(project.title)}">
+  <meta property="og:title" content="${esc(pageTitle)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(leadAbsolute)}">
-  <meta property="og:image:alt" content="${esc(project.title)}">
+  <meta property="og:image:alt" content="${leadAlt}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(project.title)}">
+  <meta name="twitter:title" content="${esc(pageTitle)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(leadAbsolute)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -287,16 +294,22 @@ const buildPage = (project, caseStudyMarkdown) => {
 ${JSON.stringify(jsonLd, null, 2)}
   </script>
   <style>${STYLE}</style>
+  <link rel="stylesheet" href="/css/case.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+    } catch (error) { /* Storage can be disabled in private windows. */ }
+  </script>
   ${ANALYTICS_TAG}
 </head>
 <body>
   <header class="site">
     <div class="wrap">
-      <a class="name" href="/">Tope David Matthew<span>Systems &amp; Data Analyst | IT Administrator</span></a>
+      <a class="name" href="/">Tope David Matthew<span>Application and systems support</span></a>
       <nav aria-label="Site">
         <a href="/">Home</a>
         <a href="/projects.html">All projects</a>
-        <a href="/docs/T-David-Matthew-Resume-Information-Systems-Analyst.pdf" data-umami-event="resume-download" data-umami-event-from="project-nav">Resume</a>
+        <a ${resumeAttrs} data-umami-event="resume-download" data-umami-event-from="project-nav">Résumé (PDF)</a>
         <a href="/#contact">Contact</a>
       </nav>
     </div>
@@ -305,13 +318,13 @@ ${JSON.stringify(jsonLd, null, 2)}
     <p class="crumbs"><a href="/projects.html">Projects</a> / ${esc(project.title)}</p>
     <article>
       <h1>${esc(project.title)}</h1>
-      <p class="dates">${posted ? `Posted <time datetime="${posted}">${esc(humanDate(project.posted))}</time>` : ''}${modified && modified !== posted ? ` · Updated <time datetime="${modified}">${esc(humanDate(project.modified))}</time>` : ''}</p>
+      <p class="case-context">${esc(project.workType)} · ${esc(project.workPeriod)}</p>
       <p class="summary">${esc(project.summary || '')}</p>
       ${(project.tags || []).length ? `<ul class="tags" aria-label="Topics">${project.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <div class="actions">
         ${links.join('\n        ')}
       </div>
-      ${lead ? `<figure class="lead"><img src="${esc(lead)}" alt="${esc(project.title)}" fetchpriority="high" decoding="async"></figure>` : ''}
+      ${lead ? `<figure class="lead"><img src="${esc(lead)}" alt="${leadAlt}"${responsive} fetchpriority="high" decoding="async"></figure>` : ''}
       <section aria-labelledby="details">
         <h2 id="details">Project details</h2>
         ${details || '<p>Details are being written up.</p>'}

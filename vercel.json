@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo 'Static site: nothing to install'",
-  "buildCommand": "node scripts/build.js",
+  "buildCommand": "node scripts/generate_home_fallback.js && node scripts/generate_llm_docs.js && node scripts/generate_project_pages.js && node scripts/check-references.js && node scripts/audit.js --web && node --test tests/case-notes.test.cjs tests/collections.test.cjs tests/cms-fallback.test.cjs tests/contact-form.test.cjs tests/delivery.test.cjs tests/portfolio-motion.test.cjs tests/project-context.test.cjs && node scripts/build.js && node scripts/check-live.js --local",
   "outputDirectory": "dist",
   "cleanUrls": false,
   "headers": [
@@ -21,7 +21,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://gateway.umami.is https://cloud.umami.is https://formspree.io; frame-src https://www.google.com https://maps.google.com; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://gateway.umami.is https://cloud.umami.is https://formspree.io; frame-src 'none'; form-action 'self' https://formspree.io; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },
@@ -30,7 +30,27 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {
-      "source": "/css/(.*)",
+      "source": "/",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/VERSION",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/js/(.*)\\.json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/admin/cms-config.yml",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/css/case.css",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/css/((?!case\\.css$).*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {

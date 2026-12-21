@@ -10,7 +10,7 @@ public_folder: "/img"
 
 collections:
   # ──────────────────────────────────────────────
-  # 1. SITE SETTINGS — Theme, Vanta, Visibility
+  # 1. SITE SETTINGS — Theme and Visibility
   # ──────────────────────────────────────────────
   - name: "site_settings"
     label: "1 · Site Settings"
@@ -23,32 +23,8 @@ collections:
             name: "settings"
             widget: "object"
             fields:
-              - {label: "Default Theme", name: "defaultTheme", widget: "select", options: ["dark", "light"], default: "light"}
-              - {label: "Fun Mode", name: "defaultFunMode", widget: "boolean", default: true, hint: "Enable the 'fun mode' interactive effects"}
-              - {label: "Shooting Star Interval (ms)", name: "shootingStarInterval", widget: "number", default: 25000, hint: "Milliseconds between shooting star animations"}
-              - {label: "Rover Style", name: "roverStyle", widget: "select", options: ["rover", "hopper", "skimmer", "orb", "drone", "squad", "none"], default: "rover", hint: "Pick the floor buddy in Fun Mode"}
-              - {label: "Immersive Effects", name: "immersiveEffects", widget: "boolean", default: true, hint: "Skills animations, system console, and experience log lines in Fun Mode"}
-              - {label: "Fun Mode Vanta Default", name: "defaultFunVantaMode", widget: "select", options: ["dim", "off"], default: "dim", hint: "Default Vanta background mode when Fun Mode is active"}
-              - label: "Vanta Background"
-                name: "vanta"
-                widget: "object"
-                fields:
-                  - {label: "Opacity", name: "opacity", widget: "number", value_type: "float", min: 0, max: 1, step: 0.05, default: 1.0, hint: "0 = invisible, 1 = fully visible"}
-                  - {label: "Mode", name: "mode", widget: "select", options: ["on", "dim", "off"], default: "on", hint: "on = full, dim = reduced, off = disabled"}
-                  - label: "Dark Theme Colors"
-                    name: "dark"
-                    widget: "object"
-                    fields:
-                      - {label: "Primary Color", name: "color", widget: "color", default: "#7c3aed"}
-                      - {label: "Secondary Color", name: "color2", widget: "color", default: "#6366f1"}
-                      - {label: "Background", name: "backgroundColor", widget: "color", default: "#0f172a"}
-                  - label: "Light Theme Colors"
-                    name: "light"
-                    widget: "object"
-                    fields:
-                      - {label: "Primary Color", name: "color", widget: "color", default: "#667eea"}
-                      - {label: "Secondary Color", name: "color2", widget: "color", default: "#f8fafc"}
-                      - {label: "Background", name: "backgroundColor", widget: "color", default: "#f8fafc"}
+              - {label: "Default Theme", name: "defaultTheme", widget: "select", options: ["dark", "light"], default: "dark"}
+              - {label: "Fun Mode", name: "defaultFunMode", widget: "boolean", default: false, hint: "Enable the 'fun mode' interactive effects"}
               - label: "Section Visibility"
                 name: "sections"
                 widget: "object"
@@ -57,12 +33,11 @@ collections:
                   - {label: "Hero / Intro", name: "hero", widget: "boolean", default: true}
                   - {label: "About Me", name: "about", widget: "boolean", default: true}
                   - {label: "Skills", name: "skills", widget: "boolean", default: true}
-                  - {label: "Tools & Platforms", name: "toolsPlatforms", widget: "boolean", default: true}
                   - {label: "Scripts Library", name: "scriptLibrary", widget: "boolean", default: true}
                   - {label: "Experience", name: "experience", widget: "boolean", default: true}
                   - {label: "Featured Projects", name: "projects", widget: "boolean", default: true}
-                  - {label: "Process & Services", name: "process", widget: "boolean", default: true}
-                  - {label: "Testimonials", name: "testimonials", widget: "boolean", default: true}
+                  - {label: "Process & Services", name: "process", widget: "boolean", default: false}
+                  - {label: "Testimonials", name: "testimonials", widget: "boolean", default: false}
                   - {label: "Contact", name: "contact", widget: "boolean", default: true}
               - label: "Homepage Section Order"
                 name: "sectionOrder"
@@ -79,7 +54,6 @@ collections:
                     - {label: "Experience", value: "experience"}
                     - {label: "Featured Projects", value: "projects"}
                     - {label: "Skills", value: "skills"}
-                    - {label: "Tools & Platforms", value: "toolsPlatforms"}
                     - {label: "Scripts Library", value: "scriptLibrary"}
                     - {label: "Process & Services", value: "process"}
                     - {label: "Testimonials", value: "testimonials"}
@@ -99,7 +73,6 @@ collections:
                     - {label: "Experience", value: "experience"}
                     - {label: "Projects", value: "projects"}
                     - {label: "Skills", value: "skills"}
-                    - {label: "Tools & Platforms", value: "toolsPlatforms"}
                     - {label: "Scripts Library", value: "scriptLibrary"}
                     - {label: "Process & Services", value: "process"}
                     - {label: "Testimonials", value: "testimonials"}
@@ -117,7 +90,7 @@ collections:
                 name: "secondaryNavOrder"
                 widget: "list"
                 required: false
-                hint: "Secondary links used in the dropdown. Built-ins: skills, toolsPlatforms, scriptLibrary, process, testimonials. Custom keys are allowed."
+                hint: "Secondary links used in the dropdown. Built-ins: skills, scriptLibrary, process, testimonials. Custom keys are allowed."
                 field:
                   label: "Secondary Key"
                   name: "key"
@@ -147,28 +120,28 @@ collections:
         fields:
           - {label: "Title", name: "title", widget: "string", default: "Hi, I'm David"}
           - {label: "Full Legal Name", name: "fullName", widget: "string", required: false, default: "Tope David Matthew", hint: "Shown under the greeting so the page matches the resume and LinkedIn. Must match the name on submitted applications."}
-          - {label: "Subtitle / Role", name: "subtitle", widget: "string", default: "Information Systems, Data Analyst & IT Administrator"}
-          - {label: "Availability Badge Text", name: "availabilityText", widget: "string", default: "Open to Information Systems, Systems Analyst, Data Analyst, and IT Administrator roles"}
+          - {label: "Subtitle / Role", name: "subtitle", widget: "string", default: "Application and systems support"}
+          - {label: "Availability Badge Text", name: "availabilityText", widget: "string", default: "Open to work"}
           - {label: "Resume PDF", name: "resumePath", widget: "file", media_folder: "docs", public_folder: "/docs", hint: "Upload or select the resume PDF from docs/ folder"}
           - {label: "Profile Picture", name: "profileImage", widget: "image", hint: "Hero portrait photo. Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
           - {label: "Introduction Paragraph", name: "introText", widget: "text", hint: "The main introductory paragraph below the subtitle"}
           - label: "Hero Tags"
             name: "heroTags"
             widget: "list"
-            hint: "Small tag badges shown below the intro text"
+            hint: "Skill labels and portrait shortcuts, in cloud, database and users order"
             field: {label: "Tag", name: "tag", widget: "string"}
           - label: "Primary Button"
             name: "primaryCTA"
             widget: "object"
             fields:
-              - {label: "Button Text", name: "text", widget: "string", default: "Get In Touch"}
-              - {label: "Link", name: "href", widget: "string", default: "#contact"}
+              - {label: "Button Text", name: "text", widget: "string", default: "Explore projects"}
+              - {label: "Link", name: "href", widget: "string", default: "projects.html"}
           - label: "Secondary Button"
             name: "secondaryCTA"
             widget: "object"
             fields:
-              - {label: "Button Text", name: "text", widget: "string", default: "Projects Brief"}
-              - {label: "Link", name: "href", widget: "string", default: "#projects"}
+              - {label: "Button Text", name: "text", widget: "string", default: "Get in touch"}
+              - {label: "Link", name: "href", widget: "string", default: "#contact"}
 
   # ──────────────────────────────────────────────
   # 3. ABOUT ME
@@ -181,6 +154,19 @@ collections:
         file: "js/about.json"
         fields:
           - {label: "Section Title", name: "sectionTitle", widget: "string", default: "About Me"}
+          - label: "Impact on the homepage"
+            name: "impact"
+            widget: "list"
+            required: false
+            fields:
+              - {label: "Number including unit", name: "value", widget: "string"}
+              - {label: "What was measured", name: "label", widget: "string"}
+              - {label: "Organisation and timeframe", name: "context", widget: "string"}
+              - {label: "Feather icon", name: "icon", widget: "string"}
+              - {label: "How I did it", name: "story", widget: "text"}
+              - {label: "Open case section", name: "caseSection", widget: "select", options: ["details", "impact", "case-study"], required: false}
+              - {label: "Related project ID", name: "caseId", widget: "string"}
+              - {label: "Project link text", name: "linkText", widget: "string"}
           - label: "Professional Summary"
             name: "professionalSummary"
             widget: "list"
@@ -207,7 +193,7 @@ collections:
         label: "Skills Section"
         file: "js/skills.json"
         fields:
-          - {label: "Section Title", name: "sectionTitle", widget: "string", default: "My Skills"}
+          - {label: "Section Title", name: "sectionTitle", widget: "string", default: "Skills & tools"}
           - label: "Skill Categories"
             name: "categories"
             widget: "list"
@@ -236,12 +222,13 @@ collections:
             widget: "list"
             fields:
               - {label: "Icon", name: "icon", widget: "string", hint: "Feather icon name (e.g. bar-chart-2, database, cpu, server, activity, users)"}
-              - {label: "Category Title", name: "title", widget: "string"}
+              - {label: "Category Title", name: "title", widget: "string", hint: "Match a Skills category title to group skills with tools."}
               - label: "Tools"
                 name: "items"
                 widget: "list"
                 fields:
                   - {label: "Tool Name", name: "name", widget: "string"}
+                  - {label: "Quick search label", name: "shortcut", widget: "string", required: false, hint: "Show this short label above the skills directory. Leave blank to omit it."}
                   - {label: "Practical Usage", name: "usage", widget: "text", hint: "Explain how this tool is used in project delivery"}
 
   # ──────────────────────────────────────────────
@@ -286,6 +273,9 @@ collections:
                 field: {label: "Stack Item", name: "item", widget: "string"}
               - {label: "Library Path", name: "path", widget: "string"}
               - {label: "Repository URL", name: "repoUrl", widget: "string", required: false}
+              - {label: "Code excerpt", name: "excerpt", widget: "text", required: false}
+              - {label: "First source line", name: "line", widget: "number", required: false}
+              - {label: "Source revision", name: "revision", widget: "string", required: false}
               - {label: "Sample URL", name: "sampleUrl", widget: "string", required: false}
               - label: "Highlights"
                 name: "highlights"
@@ -318,7 +308,6 @@ collections:
                 field: {label: "Outcome", name: "outcome", widget: "text"}
               - {label: "Background Image", name: "backgroundImage", widget: "image", required: false, media_folder: "img", public_folder: "/img", choose_url: false, hint: "Upload/select a local image from CMS media library (stored in img/). Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
               - {label: "Inset Photo", name: "insetImage", widget: "image", required: false, hint: "Shown beside the role. Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
-              - {label: "Fun Mode Log Line", name: "logLine", widget: "string", required: false, hint: "e.g. lab sync: 250 endpoints"}
 
   # ──────────────────────────────────────────────
   # 6. PROCESS & SERVICES
@@ -356,6 +345,7 @@ collections:
     files:
       - name: "testimonials_content"
         label: "Testimonials Section"
+        description: "Only add quotes and names approved for public use. Repository files are public even when the section is off."
         file: "js/testimonials.json"
         fields:
           - {label: "Section Title", name: "sectionTitle", widget: "string", default: "Testimonials"}
@@ -436,19 +426,27 @@ collections:
             fields:
               - {label: "Title", name: "title", widget: "string"}
               - {label: "ID", name: "id", widget: "string", hint: "Slug-style unique ID"}
+              - {label: "Work type", name: "workType", widget: "string", hint: "Identify employer work, sample data, a lab, personal work or a publication"}
+              - {label: "Work period", name: "workPeriod", widget: "string", hint: "When the work was done, including the year of any reconstruction"}
               - {label: "Featured", name: "featured", widget: "boolean", default: false, required: false, hint: "Show in homepage carousel"}
+              - {label: "Search and sharing title", name: "pageTitle", widget: "string", required: false, hint: "Optional. Uses the card title by default."}
+              - {label: "Gallery order", name: "galleryOrder", widget: "number", value_type: "int", min: 1, required: false, hint: "Pinned first, in ascending order. Remaining cases follow by date."}
+              - {label: "Homepage order", name: "featuredOrder", widget: "number", value_type: "int", min: 1, required: false, hint: "Lower numbers appear first. Unranked projects follow in gallery order."}
               - {label: "Hidden", name: "hidden", widget: "boolean", default: false, required: false, hint: "Hide this project card entirely"}
               - {label: "Published (Peer-Reviewed)", name: "published", widget: "boolean", default: false, required: false, hint: "Mark this project as formally published"}
               - {label: "Show Ribbon", name: "showRibbon", widget: "boolean", default: false, required: false, hint: "Display a sticker ribbon on the project card"}
               - {label: "Ribbon Text", name: "ribbonText", widget: "string", default: "Published", required: false, hint: "Text on the ribbon sticker (max 12 chars)", pattern: ['^.{0,12}$', "Max 12 characters"]}
-              - {label: "Category", name: "category", widget: "select", options: ["data", "automation", "systems", "networking", "webdev", "ai"], hint: "Must match a filter button on the projects page: webdev = Web & App Dev, ai = AI & Evaluation"}
+              - {label: "Category", name: "category", widget: "select", options: ["data", "automation", "systems", "networking", "support", "webdev", "ai"], hint: "Must match a filter button on the projects page: support = Production support, webdev = Web & App Dev, ai = AI & Evaluation"}
               - {label: "Cover Image", name: "image", widget: "image"}
+              - {label: "Cover description", name: "imageAlt", widget: "string", required: false, hint: "Describe what the illustration shows for screen readers."}
+              - {label: "Smaller cover", name: "thumbnailSmall", widget: "image", required: false, hint: "Optional 720 × 480 WebP for smaller cards. Pair it with a 1200 × 800 optimized image."}
+              - {label: "Optimized card image", name: "thumbnail", widget: "image", required: false, hint: "Optional WebP version of the cover. Leave empty to display the cover file."}
               - {label: "Summary", name: "summary", widget: "text"}
               - {label: "Mobile Summary", name: "mobileSummary", widget: "text", required: false, hint: "Short version used in compact/mobile views"}
               - label: "Detailed Paragraphs"
                 name: "details"
                 widget: "list"
-                hint: "Include Work Context (then) and Current Implementation (now) in this section"
+                hint: "Start with Work Context, explain your contribution and end with What I verified, How it works, Example check, In the lab, Published work or Current Implementation. Use a colon and space after each heading."
                 field: {label: "Paragraph", name: "paragraph", widget: "text"}
               - label: "Impact Metrics"
                 name: "impact"

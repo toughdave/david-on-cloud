@@ -101,7 +101,7 @@ const buildHomeMarkdown = ({ about, skills, toolsPlatforms, experience }) => {
 
   return [
     '# David On Cloud - Home (Markdown)',
-    '> Systems and Data Analyst portfolio focused on academic information systems, data quality, reporting automation, and operational reliability.',
+    '> Application and systems support portfolio focused on academic information systems, data quality, reporting automation, and operational reliability.',
     '',
     '## Core Pages',
     `- [Projects (Markdown)](${SITE_URL}/projects.html.md): Full project index with project summaries, technical notes, impact, and deliverables.`,
@@ -161,12 +161,13 @@ const buildProjectsMarkdown = (projectsData) => {
       return [
         `## ${title}`,
         `- Category: ${category}`,
-        `- Posted: ${formatDate(project.posted)}`,
+        `- Work type: ${normalizeText(project.workType)}`,
+        `- Work period: ${normalizeText(project.workPeriod)}`,
         `- Updated: ${formatDate(project.modified)}`,
         `- Tags: ${tags.length ? tags.join(', ') : 'N/A'}`,
         `- Deliverable Link: ${link}`,
         `- Page: ${SITE_URL}/projects/${normalizeText(project.id)}.html`,
-        `- PDF: ${pdf}`,
+        ...(project.pdf ? [`- PDF: ${pdf}`] : []),
         '',
         '### Project Summary',
         summary,
@@ -174,8 +175,7 @@ const buildProjectsMarkdown = (projectsData) => {
         '### Technical Notes',
         details || '- N/A',
         '',
-        '### Results and Impact',
-        impact || '- N/A',
+        ...(impact ? ['### Results and Impact', impact] : []),
       ].join('\n');
     })
     .join('\n\n');
@@ -194,7 +194,7 @@ const buildProjectsMarkdown = (projectsData) => {
 const buildLlmsTxt = () => {
   return [
     '# David On Cloud Portfolio',
-    '> Systems and Data Analyst portfolio with project summaries, work context, current implementation notes, and impact records.',
+    '> Application and systems support portfolio with project summaries, work context, technical checks and outcomes.',
     '',
     'Primary content is maintained in CMS-managed JSON files and rendered into website sections. Use the Markdown pages below for efficient retrieval, and use JSON sources for canonical structured values.',
     '',
