@@ -1,3 +1,8 @@
+## v5.32.8 — 2026-12-23 15:53:25
+- ✅ Move the real objects inside all 25 project covers on hover or keyboard focus: clock hands turn a full circle, the bell and its ball swing separately, figures run and every tick is rewritten
+- ✅ Load cover motion on the first visit only, and keep a replaced cover still
+- ✅ Bumped version to v5.32.8
+
 ## v5.32.7 — 2026-12-23 12:59:38
 - ✅ Scroll featured projects continuously through both ends of the row, including filtered results
 - ✅ Animate one detail from each cover once on hover or keyboard focus

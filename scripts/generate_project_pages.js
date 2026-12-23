@@ -410,3 +410,17 @@ const main = () => {
 };
 
 main();
+
+// A cover's moving layers only fit the picture they were cut from. If the CMS
+// has replaced that picture, drop them so the new cover stays still.
+const partsFile = path.join(ROOT, 'js/cover-parts.json');
+const kept = fs.readFileSync(partsFile, 'utf8').split('\n').filter(line => {
+    const [, cover, sha256] = line.match(/"cover": "([^"]+)", "sha256": "(\w+)"/) || [];
+    if (!cover) return true;
+    const file = path.join(ROOT, cover);
+    if (fs.existsSync(file) && require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex') === sha256) return true;
+    console.warn('Cover motion removed because the picture changed: ' + cover);
+    return false;
+}).join('\n').replace(/,\n}/, '\n}');
+JSON.parse(kept);
+if (kept !== fs.readFileSync(partsFile, 'utf8')) fs.writeFileSync(partsFile, kept);

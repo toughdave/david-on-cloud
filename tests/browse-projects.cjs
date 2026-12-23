@@ -548,8 +548,12 @@ async function verifyMotion(browser, base) {
                 assert.equal(await effects.count(), 0, project.id + ' on touch');
                 const enter = () => card.dispatchEvent('pointerover', { pointerType: 'mouse' });
                 await enter();
-                assert.equal(await effects.count(), reducedMotion === 'reduce' ? 0 : 1, project.id);
-                if (reducedMotion !== 'reduce') {
+                if (reducedMotion === 'reduce') assert.equal(await effects.count(), 0, project.id);
+                else {
+                    await effects.waitFor({ state: 'attached' });
+                    await enter();
+                    assert.equal(await effects.count(), 1, 'one canvas for ' + project.id);
+                    await card.dispatchEvent('pointerout', { pointerType: 'mouse' }); // Leaving hurries it to its end.
                     await page.waitForFunction(() => !document.querySelector('.cover-detail'));
                     await card.evaluate(el => el.querySelector('img').dispatchEvent(
                         new PointerEvent('pointerover', { bubbles: true, relatedTarget: el })));

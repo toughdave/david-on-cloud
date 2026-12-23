@@ -44,7 +44,7 @@ jobs:
           node scripts/audit.js --web
           # Hosting runs this check too. Stop here so a failing edit is never tagged.
           node --test tests/case-notes.test.cjs
-          git add -A index.html projects.html llms.txt index.html.md projects.html.md sitemap.xml projects
+          git add -A index.html projects.html llms.txt index.html.md projects.html.md sitemap.xml projects js/cover-parts.json
           if ! git diff --cached --quiet; then
             git commit -m "Auto regenerate project pages and docs from CMS content"
           fi
