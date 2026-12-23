@@ -107,36 +107,6 @@
                 ctx.drawImage(canvas, 0, 0, pw, ph, px, py, pw, ph);
                 ctx.restore();
             },
-            // Run a band of light along an object, following its shape.
-            flow(name, points, width, travel, strength, { x = 0, y = 0, band = 96 } = {}) {
-                const box = parts[name], m = ctx.getTransform();
-                const pw = Math.ceil(m.a * box[2] / 2), ph = Math.ceil(m.d * box[3] / 2);
-                const { canvas } = scratch;
-                if (canvas.width < pw || canvas.height < ph) {
-                    canvas.width = Math.max(canvas.width, pw);
-                    canvas.height = Math.max(canvas.height, ph);
-                }
-                scratch.setTransform(1, 0, 0, 1, 0, 0);
-                scratch.globalCompositeOperation = 'source-over';
-                scratch.clearRect(0, 0, canvas.width, canvas.height);
-                scratch.setTransform(m.a, 0, 0, m.d, -m.a * box[4], -m.d * box[5]);
-                stamp(scratch, box);
-                scratch.globalCompositeOperation = 'source-atop';
-                scratch.beginPath();
-                points.forEach(p => scratch.lineTo(...p));
-                scratch.lineJoin = 'round';
-                scratch.lineCap = 'butt';
-                scratch.strokeStyle = '#fff';
-                scratch.lineWidth = width;
-                for (let k = 1; k <= 16; k++) {
-                    scratch.globalAlpha = .042 * strength;
-                    scratch.setLineDash([band * k / 16, 2000]);
-                    scratch.lineDashOffset = band * k / 32 - travel;
-                    scratch.stroke();
-                }
-                scratch.globalAlpha = 1;
-                ctx.drawImage(canvas, 0, 0, pw, ph, box[4] + x, box[5] + y, pw / m.a, ph / m.d);
-            },
             // Bend an object: every row slides by its own [dx, dy].
             bend(name, shift, step = 2) {
                 const [u, v, w, h, x, y] = parts[name];
@@ -234,7 +204,17 @@
     const tube = side => wire('M300 200V240Q300 270 ' + (300 - 34 * side) + ' 270H' + (300 - 106 * side));
     const lane = [wire('M254 171C314 171 300 222 361 222'), wire('M254 274C314 274 300 222 361 222')];
     const cable = wire('M103 208C48 214 24 246 26 276C28 306 50 328 84 331');
-    const sweep = curve([[180, 322], [230, 324], [285, 322], [330, 313], [362, 294], [370, 270], [352, 248], [318, 238], [270, 236], [205, 238]], 5);
+    // The scanner on the student records cover: the space above its slot, its lamp and its light pipe.
+    const mouth = [[60, 60], [225, 60], [225, 260.2], [60, 266.4]];
+    const lamp = wire('M69.6 313.9L204.9 307.5'), lead = wire('M243.9 309.3L263.4 314.7L281.4 320.4L299 325.5L317 329.2L336.1 330.6L356.6 328.7L378.7 323');
+    // Each row of its results table: the names and scores, then the tick.
+    const rows = [
+        [[[299.7, 96.4], [494.8, 96.8], [494.1, 122.4], [299.4, 120.5]], [[514.6, 110.3], [520.5, 116.0], [532.6, 103.6]]],
+        [[[299.4, 120.5], [494.1, 122.4], [493.4, 147.9], [299.2, 144.4]], [[513.8, 136.0], [519.7, 141.8], [531.8, 129.5]]],
+        [[[299.2, 144.4], [493.4, 147.9], [492.7, 173.2], [299.0, 168.2]], [[513.0, 161.6], [518.9, 167.3], [530.9, 155.2]]],
+        [[[299.0, 168.2], [492.7, 173.2], [492.0, 198.4], [298.8, 191.8]], [[512.2, 187.0], [518.1, 192.8], [530.1, 180.8]]],
+        [[[298.8, 191.8], [492.0, 198.4], [491.3, 223.5], [298.6, 215.4]], [[511.5, 212.3], [517.3, 218.1], [529.3, 206.3]]]
+    ];
     const badge = wire('M0 0H600V400H0ZM336 87A31 31 0 1 0 274 87A31 31 0 1 0 336 87Z');
     const cloud = wire('M250 84A53 53 0 0 1 303 137V229H197V137A53 53 0 0 1 250 84Z');
     const smallCloud = wire('M462 111A17 17 0 0 1 479 128V149.5H445V128A17 17 0 0 1 462 111Z');
@@ -264,13 +244,27 @@
             g.part('mail', { x: -50 * up - 5 * hop, y: -46 * up - 7 * hop, turn: -7 * up - hop, px: 40, py: 60 });
             g.write('tick', stroke([[462, 278], [487, 303], [540, 238]], 50), t, 1130, { draw: 420 });
         }],
-        // The mark sheets flutter as they feed the table, and all six rows are ticked in turn.
-        'student-records-reconciliation-hub': [2300, (g, t) => {
-            const force = smooth(span(t, 0, 300)) * smooth(1 - span(t, 1500, 2250));
-            if (force > .001) g.ripple(0, 178, 40, 158, 254, x => force * 11 * (1 - x / 178) ** 1.2 * Math.sin(t / 135 - x / 34));
-            [[523.5, 96, 529, 101.5, 542, 90], [523, 120, 528.3, 125.3, 541.3, 113.5], [522.7, 143.6, 527.8, 149, 540.7, 137.2],
-                [522, 168, 527.3, 173.4, 540.3, 161.6], [521.7, 192.6, 527, 198, 540, 186.4], [521, 217.4, 526.6, 222.8, 539.6, 211.6]]
-                .forEach(([a, b, c, d, e, f], i) => g.write('tick' + i, stroke([[a, b], [c, d], [e, f]], 11), t, 250 + i * 190, { pop: .22 }));
+        // The front score sheet feeds into the scanner, the next one steps up, and the table fills in row by row.
+        'student-records-scanner': [2800, (g, t) => {
+            const feed = smooth(span(t, 60, 860)), step = smooth(span(t, 260, 640));
+            // Offsets from the front sheet to the two behind it, and one still hidden in the feeder.
+            const places = [[0, 0], [3.2, -12.2], [6.3, -24.1], [6.6, -12]];
+            g.inside(mouth, () => {
+                for (let i = 3; i > 0; i--) {
+                    const [x, y] = places[i], [u, v] = places[i - 1];
+                    g.part('sheet', { x: mix(x, u, step), y: mix(y, v, step) });
+                }
+                if (feed < 1) g.part('sheet', { x: 3 * feed, y: 142 * feed });
+            });
+            [250, 520, 790].forEach(wait => g.pulse(lamp, 136, span(t, wait, wait + 420), 9, '#d9ffff', 30));
+            [520, 800, 1080].forEach(wait => g.pulse(lead, 146, span(t, wait, wait + 620), 12, '#d9ffff', 34));
+            rows.forEach(([quad, mark], i) => {
+                const [a, b, c, d] = quad, clear = span(t, 40 + i * 50, 200 + i * 50), at = 960 + i * 190;
+                const fill = t < at ? 0 : smooth(span(t, at, at + 260)), from = t < at ? clear : 0, to = t < at ? 1 : fill;
+                const along = (p, q, v) => [mix(p[0], q[0], v), mix(p[1], q[1], v)];
+                if (to > from) g.inside([along(a, b, from), along(a, b, to), along(d, c, to), along(d, c, from)], () => g.part('row' + i));
+                g.write('tick' + i, stroke(mark, 13), t, 60 + i * 50, { wipe: 140, gap: 960 + i * 140, draw: 260, pop: .2 });
+            });
         }],
         // Both clocks run through the hour together; the free slot is ticked and the clash crossed.
         'booking-slot': [2600, (g, t) => {
@@ -409,13 +403,13 @@
                 g.part(String((n + 1) % 10), { x: -16 * (1 - step), y: -94 * (1 - step) });
             });
         }],
-        // The rollback arrow tugs back with light running along it, and the changed cell turns back.
-        'systems-implementation-qa-playbooks': [2900, (g, t) => {
-            const flip = span(t, 0, 460) + span(t, 2250, 2750), side = Math.cos(Math.PI * smooth(flip % 1));
-            const blue = flip % 2 >= .5 && flip % 2 < 1.5;
-            g.part(blue ? 'navy' : 'amber', { px: 497.5, py: 190, sx: Math.max(.04, Math.abs(flip % 1 ? side : 1)) });
-            const pull = Math.sin(Math.PI * span(t, 520, 1120)) + Math.sin(Math.PI * span(t, 1180, 1780));
-            g.flow('arrow', sweep, 84, mix(-60, 620, span(t, 480, 1150)), t < 1160 ? 1 : 0, { x: -7 * pull, y: 1.2 * pull });
+        // The arrow draws back along its own curve, then sweeps out again and changes the tile it points at.
+        'systems-implementation-change-check': [2950, (g, t) => {
+            const nudge = Math.sin(Math.PI * span(t, 2080, 2420)) + .6 * Math.sin(Math.PI * span(t, 2420, 2740));
+            const reach = 1 - smooth(span(t, 60, 940)) + smooth(span(t, 1000, 2020)) - .1 * nudge;
+            const flip = span(t, 180, 500) + span(t, 1880, 2200), blue = flip > .5 && flip < 1.5;
+            g.part(blue ? 'navy' : 'amber', { px: 497.5, py: 190, sx: Math.max(.04, Math.abs(Math.cos(Math.PI * smooth(flip % 1)))) });
+            g.part('f' + Math.round(23 * clamp(reach)));
         }],
         // The pointer goes to the button and clicks it; every step is then ticked.
         'technical-documentation-end-user-training': [2500, (g, t) => {

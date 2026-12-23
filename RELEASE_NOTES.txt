@@ -1,3 +1,8 @@
+## v5.32.9 — 2026-12-23 17:00:59
+- ✅ Give the student records project a new picture: score sheets feed into a scanner and the results table fills in row by row
+- ✅ Turn the systems implementation arrow to the cell that changes and move it in and out along its own curve
+- ✅ Bumped version to v5.32.9
+
 ## v5.32.8 — 2026-12-23 15:53:25
 - ✅ Move the real objects inside all 25 project covers on hover or keyboard focus: clock hands turn a full circle, the bell and its ball swing separately, figures run and every tick is rewritten
 - ✅ Load cover motion on the first visit only, and keep a replaced cover still

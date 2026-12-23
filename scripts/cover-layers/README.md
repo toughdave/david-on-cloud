@@ -8,3 +8,10 @@ replaced cover simply stays still.
 2. With numpy, opencv-python, scipy and pillow installed, run a cover from `cuts2.py`:
    `python -c "import cuts2; from layers import Cover; c = Cover('NAME'); cuts2.C['NAME'](c); c.save()"`
 3. Check `dbg/<name>.jpg`, then run `python install.py <repository>`.
+
+## The two covers drawn by code
+
+`student-records-scanner` and the arrow in `systems-implementation-change-check` come
+from a small path tracer in `render/`. Run `render/draw.sh` (about ten minutes), create
+`new/`, then run `python pics.py <repository>` to write the pictures. After that, cut and
+install them as above. `plate.py` repaints what the earlier arrow covered.

@@ -15,11 +15,18 @@ def f(c):
     P = over(P, cols[0] * (1 - x) + cols[1] * x, line(rim, 3.4) & r, .5)
     c.peel('mail', r, fill=np.where(r[..., None], P, c.base), core=env, halo=1.5, edge=.45)
 
-@cover('student-records-reconciliation-hub')
+@cover('student-records-scanner')
 def f(c):
-    for i, (a, b, d) in enumerate((((523.5, 96), (529, 101.5), (542, 90)), ((523, 120), (528.3, 125.3), (541.3, 113.5)), ((522.7, 143.6), (527.8, 149), (540.7, 137.2)),
-                                   ((522, 168), (527.3, 173.4), (540.3, 161.6)), ((521.7, 192.6), (527, 198), (540, 186.4)), ((521, 217.4), (526.6, 222.8), (539.6, 211.6)))):
-        c.peel('tick%d' % i, line([a, b, d], 11), thr=45, halo=3, low=12)
+    # This cover is drawn by render/scene.cpp, so its clean plate and the sheet's outline are exact.
+    import pics
+    P = cv2.resize(cv2.imread('new/plate.png'), (W, H), interpolation=cv2.INTER_AREA).astype(float)
+    ids = cv2.resize(pics.load('render/full.bin')[..., 3:], (W, H), interpolation=cv2.INTER_AREA)
+    for i in range(5):
+        c.peel('tick%d' % i, grow(poly(*pics.cell(i, 4)), -1.2), fill=P, thr=60, halo=3)
+    for i in range(5):
+        a, b = pics.cell(i, 0), pics.cell(i, 3); c.peel('row%d' % i, grow(poly(a[0], b[1], b[2], a[3]), -1.2), fill=P, thr=60, halo=3)
+    c.items.append(('+sheet', np.dstack([c.src, ids[..., 0] * 255])))
+    pile = grow(ids.sum(2) > .01, 9) & rect(60, 95, 165, 175); c.patch(P, pile)
 
 @cover('staff-laptop-deployment')
 def f(c):
@@ -98,8 +105,8 @@ def f(c):
         col = face * b + np.array((176, 172, 160.)) * (1 - b); col = col * q + np.array((112, 92, 0.)) * (1 - q)
         c.items.append(('+%d' % n, np.dstack([col, a * 255])))
 
-@cover('systems-implementation-qa-playbooks')
-def f(c):
+def unarrow(c):
+    """Paint the old arrow out of the original picture."""
     arrow = poly((214, 238), (217, 233), (286, 179), (293, 178), (298, 182), (298, 210), (318, 209), (345, 215), (368, 227), (385, 246), (392, 262), (392, 298), (386, 314), (366, 330), (335, 342), (300, 348), (265, 349), (215, 348), (212, 300), (225, 299), (297, 298.5), (330, 294), (346, 288), (354, 281), (345, 270), (325, 261), (298, 258), (297, 288), (291, 292), (285, 291), (217, 243))
     r = grow(arrow, 3)
     glass = r & rect(0, 297.5, 600, 60)
@@ -114,7 +121,17 @@ def f(c):
     yy, xx = np.nonzero(glass); x = xx / K; L, R = 208, 398; t = np.clip((x - L) / (R - L), 0, 1)
     sag = 5.5 * 4 * t * (1 - t); f32 = B.astype(np.float32); pick = lambda X: remap(cv2.GaussianBlur(f32, (0, 0), 1), np.full((1, len(x)), X * K, np.float32), np.clip(yy - sag * K, 296 * K, H - 1).astype(np.float32)[None], cv2.INTER_LINEAR)[0]
     B = B.copy(); B[yy, xx] = pick(L) * (1 - t[:, None]) + pick(R) * t[:, None]
-    d = cv2.GaussianBlur(np.abs(c.base - B).max(2), (0, 0), .7) > 48; c.peel('arrow', r, fill=B, core=(d & grow(arrow, 1)) | grow(arrow, -2.5), halo=2, edge=.45)
+    c.base = B
+
+@cover('systems-implementation-change-check')
+def f(c):
+    import pics
+    P = cv2.resize(cv2.imread('new/clear.png'), (W, H), interpolation=cv2.INTER_AREA).astype(float)
+    r = rect(200, 116, 288, 250)
+    for i in range(24):
+        im, a, sh = pics.cut(f'render/fr/{i}.bin', 'render/abare.bin', 7); sh = pics.fade(sh, W) * .8; sh = np.where(sh < .02, 0, sh)
+        t = a + (1 - a) * sh; c.items.append(('+f%d' % i, np.dstack([im * (a / np.maximum(t, 1e-3))[..., None], t * 255])))
+    c.patch(P, r); c.src0 = c.src; c.src = np.where(r[..., None], P, c.src)
     cell = rect(458, 154, 80, 71) & ~rect(400, 154, 63.5, 71)
     tiles = rect(458, 150, 12, 5)
     blank = smooth(c.base, grow(rect(467, 163, 60, 53), 7) & rect(463.5, 159.5, 80, 60.5))
@@ -124,7 +141,6 @@ def f(c):
     m = rect(465.5, 162.5, 63.5, 54.5)
     core = (cv2.GaussianBlur(np.abs(navy - sb).max(2), (0, 0), .7) > 70) & m
     c.items.append(('+navy', solve(np.where(m[..., None], navy, blank), np.where(m[..., None], sb, blank), core, m, halo=3)))
-    before = c.base; amb = np.abs(before - blank)
     c.peel('amber', region, fill=blank, core=grow(rect(471, 167.5, 53, 45), 2.4), halo=8, low=6)
 
 @cover('technical-documentation-end-user-training')

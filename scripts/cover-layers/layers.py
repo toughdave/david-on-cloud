@@ -207,7 +207,7 @@ class Cover:
             x0, x1 = max(0, xs.min() - 1) // 2 * 2, min(W, xs.max() + 2); y0, y1 = max(0, ys.min() - 1) // 2 * 2, min(H, ys.max() + 2)
             crops.append([name, x0, y0, im[y0:y1, x0:x1]])
         order = sorted(range(len(crops)), key=lambda i: -crops[i][3].shape[0])
-        AW = max(1000, max(c[3].shape[1] for c in crops) + 4); x = y = 2; row = 0; pos = {}
+        AW = max(c[3].shape[1] for c in crops) + 4; AW = max(1000, AW * 2 if len(crops) > 20 and AW > 502 else AW); x = y = 2; row = 0; pos = {}
         for i in order:
             h, w = crops[i][3].shape[:2]
             if x + w + 2 > AW: x = 2; y += row + 4; row = 0
