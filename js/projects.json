@@ -19,7 +19,7 @@
         }
       ],
       "summary": "Two clients could both request the same opening before either booking was saved. I moved the overlap check into PostgreSQL so only one active booking could take that time.",
-      "mobileSummary": "I moved the overlap check into PostgreSQL so a slot is booked only once.",
+      "mobileSummary": "I used PostgreSQL to prevent overlapping bookings for the same coach.",
       "modified": "2026-12-21T17:24:47.749Z",
       "featured": true,
       "title": "When two clients book the same slot",
@@ -67,7 +67,7 @@
         }
       ],
       "summary": "I traced a coaching payment from checkout to payout and compared the expected fee with Stripe’s deduction so support could explain a difference.",
-      "mobileSummary": "I checked our checkout fee against Stripe’s deduction before payout.",
+      "mobileSummary": "I compared the expected fee with the amount Stripe deducted.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Checking coaching payments and payouts",
@@ -434,7 +434,7 @@
         }
       ],
       "summary": "I built Windows Server and client labs that I could reset between classes, so students could practise joining a domain and testing account permissions.",
-      "mobileSummary": "I reset Windows Server labs so students could practise domain joins.",
+      "mobileSummary": "I built Windows Server labs where students practised joining a domain.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Resetting an Active Directory lab",
@@ -568,8 +568,8 @@
         },
         {
           "src": "/img/projects/research/TetherRemote-Smartphone-Controller.png",
-          "alt": "TetherRemote connection screens on a phone and a Windows computer, with fields for the server address, password and device name",
-          "caption": "Fig. 3 — Connection screens on the phone and the client computer, each asking for the server address, password and device name",
+          "alt": "TetherRemote connection screens on a phone and a Windows computer, with fields for the server address, password and device identifier",
+          "caption": "Fig. 3 — Connection screens on the phone and the client computer, each asking for the server address, password and device identifier",
           "afterDetail": 3
         }
       ],
@@ -625,7 +625,7 @@
         }
       ],
       "summary": "I delivered 250+ reports per academic or programme cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.",
-      "mobileSummary": "I prepared and checked 250+ reports per cycle at FUTA.",
+      "mobileSummary": "I delivered 250+ reports per academic or programme cycle at FUTA.",
       "modified": "2026-12-21T21:50:00.000Z",
       "featured": true,
       "featuredOrder": 7,
@@ -928,7 +928,7 @@
         }
       ],
       "summary": "I prepared laptops, biometric readers and CCTV tablets for exam sittings, then recovered the equipment and reconciled the inventory after each session.",
-      "mobileSummary": "I set up exam laptops, ID readers and tablets and accounted for each one.",
+      "mobileSummary": "I tracked exam laptops, biometric readers and tablets from issue to return.",
       "modified": "2026-12-21T21:50:00.000Z",
       "featured": false,
       "title": "Preparing and recovering exam equipment",

@@ -466,209 +466,198 @@ document.addEventListener('DOMContentLoaded', function() {
         
     if (!carousel || !leftBtn || !rightBtn) return;
 
-    // DYNAMIC getter for cards
-    const getCards = () => Array.from(carousel.querySelectorAll('.project-card'));
-        
-    // Visible = not dimmed AND not hidden by filters
-    const getVisibleCards = () => getCards().filter(c =>
-        !c.classList.contains('fun-filter-dim') && !c.classList.contains('fun-filter-hidden')
-    );
-
-    // Find the card closest to the carousel centre (among visible cards only)
-    const getActiveVisibleIndex = () => {
-        const visible = getVisibleCards();
-        if (visible.length === 0) return -1;
-            
-        // Priority 1: If manual navigation just happened, trust the is-active class
-        const activeIdx = visible.findIndex(c => c.classList.contains('is-active'));
-        if (activeIdx !== -1 && manualNav) return activeIdx;
-
-        // Priority 2: If content fits (no scroll), trust is-active or default to 0
-        if (carousel.scrollWidth <= carousel.clientWidth + 5) {
-            return activeIdx !== -1 ? activeIdx : 0;
-        }
-            
-        // Priority 3: Geometric center (for scroll/swipe)
-        const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-        if (carousel.scrollLeft <= 10) return 0;
-        if (carousel.scrollLeft >= maxScroll - 10) return visible.length - 1;
-
-        const cx = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
-        let best = 0;
-        let bestDist = Infinity;
-        visible.forEach((card, i) => {
-            const r = card.getBoundingClientRect();
-            const d = Math.abs(r.left + r.width / 2 - cx);
-            if (d < bestDist) { bestDist = d; best = i; }
+    // Keep one copy of each card in document order. Empty space on both
+    // sides lets scrollLeft travel through either end of the collection.
+    // Move a card by one whole lap only when it is outside the viewport.
+    let cards = [];
+    let stride = 0, lap = 0, origin = 0;
+    let frame = 0, settle = 0, destination = 0;
+    let drag = null, touching = false;
+    const matches = () => cards.filter(c => !c.inert && !c.classList.contains('fun-filter-hidden'));
+    const active = () => cards.find(c => c.classList.contains('is-active'));
+    const select = card => cards.forEach(c => c.classList.toggle('is-active', c === card));
+    const place = left => {
+        if (!lap) return;
+        const center = left + carousel.clientWidth / 2 - lap - stride / 2;
+        cards.forEach((card, i) => {
+            const shift = Math.round((center - i * stride) / lap) * lap;
+            const value = shift ? shift + 'px' : '';
+            if (card.style.translate !== value) card.style.translate = value;
         });
-        return best;
     };
-
-    const setActiveCard = (card) => {
-        getCards().forEach(c => c.classList.remove('is-active'));
-        if (card) card.classList.add('is-active');
+    const move = left => {
+        place(left);
+        carousel.scrollLeft = left;
     };
-
-    const scrollToCard = (card, behavior = 'smooth') => {
-        if (!card) return;
-        const cardW = card.getBoundingClientRect().width;
-        const target = carousel.clientWidth > cardW * 1.7
-            ? card.offsetLeft - getCards()[0].offsetLeft
-            : card.offsetLeft - (carousel.clientWidth - cardW) / 2;
-        const max = carousel.scrollWidth - carousel.clientWidth;
-        if (carousel.scrollWidth <= carousel.clientWidth) return;
-        carousel.scrollTo({ left: Math.max(0, Math.min(target, max)), behavior: reducedMotionQuery.matches ? 'instant' : behavior });
+    const stop = () => {
+        clearTimeout(settle);
+        cancelAnimationFrame(frame);
+        frame = 0;
     };
-
-    // Navigation state
-    let manualNav = false;
-    let manualNavTimer;
-    // Keep the chosen card selected until the row has stopped moving.
-    let heldCard = null;
-    const holdSelection = (ms, card = heldCard) => {
-        heldCard = card;
-        clearTimeout(manualNavTimer);
-        manualNavTimer = setTimeout(() => {
-            const row = carousel.getBoundingClientRect();
-            const box = card?.getBoundingClientRect();
-            heldCard = null;
-            // A browser can drop a smooth scroll that starts during another one.
-            if (box && manualNav && (box.left < row.left - 5 || box.right > row.right + 5)) scrollToCard(card, 'instant');
-            manualNav = false;
-            carousel.style.scrollSnapType = '';
-        }, ms);
-    };
-
-    // Navigate
-    function navigate(direction) {
-        const visible = getVisibleCards();
-        if (visible.length === 0) return;
-            
-        let curIdx = visible.findIndex(c => c.classList.contains('is-active'));
-        if (curIdx === -1) curIdx = getActiveVisibleIndex();
-            
-        let next;
-        if (direction === 'right') {
-            next = curIdx + 1 >= visible.length ? 0 : curIdx + 1;
-        } else {
-            next = curIdx - 1 < 0 ? visible.length - 1 : curIdx - 1;
+    const position = card => origin + cards.indexOf(card) * stride;
+    const measure = () => {
+        stop();
+        cards = Array.from(carousel.querySelectorAll('.project-card'));
+        if (!cards.length) return;
+        const gap = parseFloat(getComputedStyle(carousel).columnGap);
+        const width = parseFloat(getComputedStyle(cards[0]).width);
+        stride = width + gap;
+        lap = stride * cards.length > carousel.clientWidth + width ? stride * cards.length : 0;
+        carousel.style.setProperty('--runway', (lap - gap) + 'px');
+        carousel.classList.toggle('looping', !!lap);
+        cards.forEach(card => card.style.translate = '');
+        // Derive the start edge from the run length. In WebKit a freshly
+        // inserted spacer can still have zero width on its first layout.
+        const padding = parseFloat(getComputedStyle(carousel).paddingLeft);
+        const inset = carousel.clientWidth > width * 1.7 ? padding : (carousel.clientWidth - width) / 2;
+        origin = lap + padding - inset;
+        const current = active() || matches()[0];
+        if (current) {
+            select(current);
+            move(position(current));
         }
-
-        // Select every card in turn. Near the end the row may already be fully
-        // scrolled, so the highlight moves on while the row stays in place.
-        const targetCard = visible[next];
-        manualNav = true;
-            
-        scrollToCard(targetCard, 'smooth');
-        setActiveCard(targetCard);
-            
-        holdSelection(600, targetCard);
-    }
-        
-    // Listeners (attached once)
-    leftBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('left'); });
-    rightBtn.addEventListener('click', (e) => { e.preventDefault(); navigate('right'); });
-        
-    carousel.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') { e.preventDefault(); navigate('left'); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); navigate('right'); }
-    });
-        
-    // Drag support
-    let isDown = false, startX, scrollLeftStart, hasMoved = false;
-    carousel.addEventListener('mousedown', (e) => {
-        isDown = true; hasMoved = false; manualNav = false;
-        startX = e.pageX - carousel.offsetLeft;
-        scrollLeftStart = carousel.scrollLeft;
-        carousel.style.cursor = 'grabbing';
-        carousel.style.userSelect = 'none';
-    });
-    const endDrag = () => {
-        if (isDown && hasMoved) snapToNearest();
-        isDown = false;
-        carousel.style.cursor = 'grab';
-        carousel.style.userSelect = 'auto';
     };
-    carousel.addEventListener('mouseleave', endDrag);
-    carousel.addEventListener('mouseup', endDrag);
-    carousel.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        e.preventDefault(); hasMoved = true;
-        carousel.scrollLeft = scrollLeftStart - (e.pageX - carousel.offsetLeft - startX) * 2;
-    });
-    carousel.addEventListener('wheel', () => { manualNav = false; }, { passive: true });
-    carousel.addEventListener('touchstart', () => {
-        manualNav = false;
-        carousel.style.scrollBehavior = 'auto';
-    }, { passive: true });
-    carousel.addEventListener('touchend', () => {
-        carousel.style.scrollBehavior = reducedMotionQuery.matches ? 'auto' : 'smooth';
-    }, { passive: true });
-        
-    function snapToNearest() {
-        const idx = getActiveVisibleIndex();
-        const visible = getVisibleCards();
-        if (idx >= 0 && visible[idx]) {
-            scrollToCard(visible[idx]);
-            setActiveCard(visible[idx]);
+
+    // One timeline for arrows, filters and settling after a swipe. A new
+    // command takes over at the actual position, even halfway through a glide.
+    function go(card, direction = 0) {
+        if (!card || !stride) return;
+        const previous = active();
+        const from = carousel.scrollLeft;
+        let target = position(card);
+        if (lap) {
+            const reference = direction && frame ? destination : from;
+            target += Math.round((reference - target) / lap) * lap;
+            if (direction && previous !== card && (target - reference) * direction < -1) target += direction * lap;
         }
-    }
-        
-    leftBtn.style.opacity = '1';
-    rightBtn.style.opacity = '1';
-        
-    let scrollTimeout;
-    carousel.addEventListener('scroll', () => {
-        if (manualNav) { holdSelection(600); return; }
-        if (scrollTimeout) clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-            if (manualNav) return;
-            const idx = getActiveVisibleIndex();
-            const visible = getVisibleCards();
-            if (idx >= 0 && visible[idx]) setActiveCard(visible[idx]);
-        }, 120);
-    });
-        
-    // Handle resize
-    window.addEventListener('resize', () => {
-        manualNav = true;
-        holdSelection(600);
-        setTimeout(() => {
-            // Keep the selected card. Its position alone cannot identify it when several cards fit.
-            const chosen = getVisibleCards().find(c => c.classList.contains('is-active'));
-            if (!chosen) { manualNav = false; snapToNearest(); return; }
-            manualNav = true;
-            scrollToCard(chosen);
-            holdSelection(600, chosen);
-        }, 100);
-    });
-
-    // Filtering leaves every card in its place and moves the row to the first match.
-    window.selectCarouselCard = card => {
-        manualNav = true;
-        // Greyed cards shrink, and Firefox would follow the card it had snapped to before.
-        carousel.style.scrollSnapType = 'none';
-        scrollToCard(card);
-        setActiveCard(card);
-        holdSelection(600, card);
-    };
-
-    // Expose init function for dynamic content
-    window.initCarousel = () => {
-        carousel.classList.remove('loaded');
-        // Give layout a moment to settle then snap
-        requestAnimationFrame(() => {
-            const visible = getVisibleCards();
-            if (visible.length > 0) {
-                setActiveCard(visible[0]);
-                // Don't scroll to 0 immediately if we want to keep position,
-                // but for new load it's fine.
-                // If reloading, maybe resetting to 0 is good.
-                carousel.scrollLeft = 0;
+        stop();
+        select(card);
+        // Bound rapid inputs to one lap. Keep enough runway on the
+        // requested side even if repeated commands arrive during a wrap.
+        let start = from;
+        if (lap) {
+            const extra = Math.trunc((target - start) / lap);
+            if (extra) target -= extra * lap;
+            const shift = target < 0 ? lap : target > carousel.scrollWidth - carousel.clientWidth ? -lap : 0;
+            if (shift) {
+                start += shift;
+                target += shift;
+                move(start);
             }
-            setTimeout(() => carousel.classList.add('loaded'), 150);
-        });
+        }
+        destination = target;
+        const distance = target - start;
+        if (reducedMotionQuery.matches || document.getElementById('pause-hero')?.checked || Math.abs(distance) < 1) {
+            move(position(card));
+            return;
+        }
+        const duration = Math.min(660, 320 + 90 * Math.abs(distance) / stride);
+        const began = performance.now();
+        const tick = now => {
+            const t = Math.max(0, Math.min(1, (now - began) / duration));
+            if (t === 1) {
+                frame = 0;
+                move(position(card));
+                return;
+            }
+            move(start + distance * t * t * (3 - 2 * t));
+            frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+    }
+
+    function navigate(direction) {
+        const available = matches();
+        if (available.length < 2) return;
+        const next = available[(available.indexOf(active()) + direction + available.length) % available.length];
+        go(next, direction);
+        if (carousel.contains(document.activeElement) && document.activeElement !== carousel) {
+            next.querySelector('.view-link')?.focus({ preventScroll: true });
+        }
+    }
+    leftBtn.addEventListener('click', () => navigate(-1));
+    rightBtn.addEventListener('click', () => navigate(1));
+    carousel.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        navigate(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    carousel.addEventListener('focusin', event => {
+        const card = event.target.closest('.project-card');
+        if (card && card !== active() && !drag) go(card);
+    });
+
+    function snap() {
+        if (frame || touching || drag || !stride) return;
+        const left = carousel.scrollLeft;
+        let nearest, best = Infinity;
+        for (const card of matches()) {
+            let delta = position(card) - left;
+            if (lap) delta -= Math.round(delta / lap) * lap;
+            if (Math.abs(delta) < best) {
+                nearest = card;
+                best = Math.abs(delta);
+            }
+        }
+        if (nearest && (nearest !== active() || Math.abs(position(nearest) - left) > 1)) go(nearest);
+    }
+    function onScroll() {
+        if (frame || !stride) return;
+        place(carousel.scrollLeft);
+        clearTimeout(settle);
+        if (!touching && !drag) settle = setTimeout(snap, 120);
+    }
+    carousel.addEventListener('scroll', onScroll, { passive: true });
+    carousel.addEventListener('wheel', event => {
+        if (event.deltaX || event.shiftKey) stop();
+    }, { passive: true });
+    carousel.addEventListener('touchstart', () => { stop(); touching = true; }, { passive: true });
+    for (const event of ['touchend', 'touchcancel']) {
+        carousel.addEventListener(event, () => { touching = false; onScroll(); }, { passive: true });
+    }
+
+    // Let the browser handle touch inertia. Mouse drags capture the pointer
+    // only after the click threshold, so a normal link click still works.
+    carousel.addEventListener('dragstart', event => event.preventDefault());
+    carousel.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        stop();
+        drag = { x: event.clientX, left: carousel.scrollLeft, id: event.pointerId };
+    });
+    carousel.addEventListener('pointermove', event => {
+        if (event.pointerId !== drag?.id) return;
+        const delta = drag.x - event.clientX;
+        if (!drag.moved && Math.abs(delta) < 5) return;
+        if (!drag.moved) {
+            carousel.setPointerCapture(event.pointerId);
+            drag.moved = true;
+        }
+        move(drag.left + delta);
+    });
+    const release = event => {
+        if (drag && event.pointerId === drag.id) {
+            drag = null;
+            onScroll();
+        }
     };
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) carousel.addEventListener(event, release);
+    carousel.addEventListener('pointerleave', event => { if (!drag?.moved) release(event); });
+
+    window.selectCarouselCard = card => go(card);
+    window.initCarousel = () => {
+        measure();
+        carousel.classList.add('loaded');
+    };
+    if ('ResizeObserver' in window) {
+        let width = carousel.clientWidth;
+        new ResizeObserver(() => {
+            if (width === carousel.clientWidth) return;
+            width = carousel.clientWidth;
+            measure();
+        }).observe(carousel);
+    } else window.addEventListener('resize', measure);
+    reducedMotionQuery.addEventListener('change', measure);
+    document.getElementById('pause-hero')?.addEventListener('change', measure);
 });
 
 /* ===== NAVIGATION FUNCTIONALITY ===== */
@@ -1128,8 +1117,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const stickyTitles = Array.from(document.querySelectorAll('.sticky-section-title'));
         const stickyFilters = Array.from(document.querySelectorAll('#projects .fun-project-filters'));
 
-        const carousel = document.querySelector('.featured-collection .carousel-container');
-        const narrow = matchMedia('(max-width: 1151px)');
         const updateStickyStates = () => {
             stickyTitles.forEach(title => {
                 const style = getComputedStyle(title);
@@ -1142,11 +1129,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 title.classList.toggle('is-sticky', stuck);
             });
-            if (carousel) {
-                const {top, bottom} = carousel.getBoundingClientRect();
-                document.body.classList.toggle('reading-carousel',
-                    narrow.matches && top < innerHeight && bottom > innerHeight - 150);
-            }
             stickyFilters.forEach((filters) => {
                 const stickyTop = parseFloat(getComputedStyle(filters).top) || 0;
                 const rect = filters.getBoundingClientRect();
@@ -2205,14 +2187,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Back to Top Button
     const backToTopButton = document.getElementById('backToTop');
     if (backToTopButton) {
-        window.addEventListener('scroll', function() {
-            if (window.pageYOffset > 300) {
-                backToTopButton.classList.add('show');
-            } else {
-                backToTopButton.classList.remove('show');
-            }
-        });
-        
+        // A direct role link can restore scroll before the listener is ready.
+        const syncBackToTop = () => backToTopButton.classList.toggle('show', window.scrollY > 300);
+        window.addEventListener('scroll', syncBackToTop, { passive: true });
+        syncBackToTop();
+
         backToTopButton.addEventListener('click', function() {
             window.scrollTo({
                 top: 0,

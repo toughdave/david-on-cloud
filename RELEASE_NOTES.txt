@@ -1,3 +1,11 @@
+## v5.32.7 — 2026-12-23 12:59:38
+- ✅ Scroll featured projects continuously through both ends of the row, including filtered results
+- ✅ Animate one detail from each cover once on hover or keyboard focus
+- ✅ Strengthen small labels in light mode and verify every shipped asset
+- ✅ Keep navigation and floating controls clear of content and label the phone logo
+- ✅ Clarify five compact summaries and the publication's connection fields
+- ✅ Bumped version to v5.32.7
+
 ## v5.32.6 — 2026-12-23 11:07:33
 - ✅ Keep carousel cards in place when a filter is chosen and shorten project cards on phones and tablets
 - ✅ Feature seven projects on the home page and grey out the other cards when a filter is chosen

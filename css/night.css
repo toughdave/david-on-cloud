@@ -441,7 +441,8 @@ html.pause-hero .availability-dot {
     animation: none !important;
 }
 
-@media (970px <= width <= 1220px), (min-width: 970px) and (max-height: 740px) {
+@media (1366px <= width < 1540px), (min-width: 1366px) and (max-height: 740px) {
+    body #backToTop { right: 29px; margin-right: 0; }
     html body.font-sans > .fun-lab-button-wrap { right: 10px; }
     html body.font-sans > .fun-lab-button-wrap .fun-lab-label { display: none; }
     html body.font-sans > .fun-lab-button-wrap :is(.fun-lab-button, .fun-lab-settings-btn) {

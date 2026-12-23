@@ -92,19 +92,6 @@
 
 .story .story-thread { position: relative; width: fit-content; max-width: 30ch; margin: 100px auto; padding: 14px 26px; border-radius: 24px; background: var(--story-ground); color: var(--studio-ink); font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
 
-/* The phone already docks these controls in the header. When the full
-   desktop button cannot fit beside the story, reserve a compact side rail. */
-@media (970px <= width < 1540px) {
-    .story { padding-inline-end: 110px; }
-    body.reading-story > .fun-lab-button-wrap { right: 10px; }
-    html body.reading-story > .fun-lab-button-wrap .fun-lab-label { display: none; }
-    html body.reading-story > .fun-lab-button-wrap :is(.fun-lab-button, .fun-lab-settings-btn) {
-        width: 40px;
-        min-width: 40px;
-        padding-inline: 0;
-    }
-}
-
 @media (max-width: 860px) {
     .story { padding: 44px 18px 60px; }
     .story-wrap { padding-left: 34px; }

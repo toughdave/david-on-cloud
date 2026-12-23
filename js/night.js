@@ -8,22 +8,22 @@
     const toggles = document.querySelectorAll('[data-fun-toggle]');
     const pause = document.getElementById('pause-hero');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    // Share a single set of controls. Keep keyboard order aligned with the
-    // mobile header, then restore the desktop positions on wider screens.
-    const links = document.getElementById('desktop-nav-links');
+    // Keep the controls beside the theme switch until the outer gutter
+    // can fit both floating buttons without covering text.
+    const theme = document.getElementById('theme-toggle');
     const lab = document.querySelector('.fun-lab-button-wrap');
     const back = document.getElementById('backToTop');
-    const compact = matchMedia('(width < 970px)');
+    const compact = matchMedia('(width < 1366px)');
     const dock = () => {
         const focused = document.activeElement;
-        if (compact.matches) links.before(back, lab);
+        if (compact.matches) theme.before(back, lab);
         else {
             panel.before(lab);
             panel.after(back);
         }
         if (focused === back || lab.contains(focused)) focused.focus({preventScroll:true});
     };
-    if (links && lab && back) {
+    if (theme && lab && back) {
         if (compact.matches) dock();
         compact.addEventListener('change', dock);
         back.addEventListener('click', () => {

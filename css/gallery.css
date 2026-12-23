@@ -25,7 +25,30 @@ html:has(#main-content :focus-visible) {
         top: auto;
     }
 }
-#projectsCarousel:focus-within { scroll-behavior: auto; }
+/* Native horizontal scrolling, with a runway on each side for wraparound.
+   JS settles on matching cards. CSS snap would fight that during filtering. */
+#main-content #projectsCarousel {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+    overflow-anchor: none;
+    cursor: grab;
+    user-select: none;
+}
+#main-content #projectsCarousel:active { cursor: grabbing; }
+#projectsCarousel.looping::before,
+#projectsCarousel.looping::after {
+    content: "";
+    flex: 0 0 var(--runway);
+    transition: none !important;
+}
+#main-content #projectsCarousel .project-card {
+    transition-property: opacity, filter, border-color, box-shadow !important;
+    transform: none !important;
+}
+#main-content #projects .project-card:hover {
+    animation: none !important;
+    transform: none !important;
+}
 
 /* Keep the AOS slide without fading the card text into its background. */
 .project-card[data-aos] { opacity: 1; }
@@ -259,6 +282,7 @@ body .project-modal-header > .project-work-context {
     margin: 0;
     padding-inline-end: 2.5rem;
 }
+html:not([data-theme="dark"]) .gallery-category { color: #472d9e; }
 .gallery-category {
     color: var(--studio-brand);
     font-size: .72rem;
@@ -660,13 +684,6 @@ body .project-modal-card .project-modal-close {
     #main-content .carousel-container { padding-inline: 3rem; }
     #main-content .carousel-nav-left { left: -12px; }
     #main-content .carousel-nav-right { right: -12px; }
-}
-
-body.reading-carousel > #backToTop:not(:focus-visible),
-body.reading-carousel > .fun-lab-button-wrap:not(:focus-within,:has([aria-expanded="true"])) {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none;
 }
 
 /* AOS supplies its own hiding rules. Show real content if initialization never happens. */

@@ -109,7 +109,6 @@
     pause?.addEventListener('change', light);
     const inView = new IntersectionObserver(entries => {
         visible = entries[entries.length - 1].isIntersecting;
-        document.body.classList.toggle('reading-story', visible);
         if (visible) light();
     });
     inView.observe(wrap.closest('section'));

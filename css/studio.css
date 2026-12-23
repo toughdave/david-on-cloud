@@ -96,6 +96,9 @@ html body #studio-nav.compact-nav {
     -webkit-text-fill-color: var(--studio-ink);
 }
 #studio-nav .cloud-brand::after { display: none; }
+/* Keep the spoken word boundaries when the wordmark contracts to David.
+   Flex spacing preserves the original kerning on the full wordmark. */
+#studio-nav .wordmark, #studio-nav .wordmark > span { display: inline-flex; align-items: baseline; }
 #studio-nav .wordmark { letter-spacing: -.05em; }
 #studio-nav .wordmark > span { font-weight: 710; }
 #studio-nav .wordmark-on {
@@ -275,7 +278,7 @@ html body #intro::before, html body #intro::after { display: none; }
     color: var(--studio-muted) !important;
 }
 #intro .availability-badge {
-    color: #106849 !important;
+    color: #09543a !important;
     border-radius: 1.8rem;
     background: #20c99412 !important;
     border: 1px solid #22b18d4f;
@@ -492,15 +495,28 @@ body #backToTop { bottom: 83px; right: 23px; }
     #intro .availability-badge, #intro .intro-location { font-size: .72rem !important; }
     #intro .hero-actions > a { font-size: .93rem; padding: .87rem 1.19rem !important; }
 }
-@media (width < 970px) {
-    #studio-nav #desktop-nav-links { display: none; }
-    /* Below the desktop breakpoint, dock the existing controls in the
-       navigation. Only the wordmark condenses as space gets tight. */
-    #studio-nav :has(> .nav-brand) {
-        container: brand / inline-size;
-        flex: 1 1 0;
-        min-width: 0;
+/* At larger text sizes make room for the controls before the row overflows. */
+@media (1090px < width < 1366px) {
+    @container navbar (width < 58rem) {
+        #studio-nav #desktop-nav-links { display: none; }
+        #studio-nav #desktop-nav-links + div { margin-left: auto; }
+        #studio-nav .md\:hidden { display: flex; }
     }
+}
+@media (1090px < width <= 1220px) {
+    #studio-nav .nav-link, #studio-nav #nav-contact-btn { padding-inline: 9px; }
+    #studio-nav #nav-contact-btn { margin-left: 8px; }
+}
+/* Keep both controls in the header until the page has room for a
+   floating pair. The desktop navigation links still appear at 970px. */
+@media (min-width: 1366px) {
+    #main-content .max-w-6xl { max-width: min(72rem, 100% - 212px); }
+}
+@media (min-width: 1540px) {
+    #main-content .max-w-6xl { max-width: min(72rem, 100% - 360px); }
+}
+@media (width < 1366px) {
+    #studio-nav #desktop-nav-links + div { gap: 4px; }
     #studio-nav .fun-lab-button-wrap {
         position: static;
         flex: none;
@@ -522,7 +538,11 @@ body #backToTop { bottom: 83px; right: 23px; }
         animation: none;
         transform: none;
     }
-    #studio-nav #backToTop:not(.show) { display: none; }
+    #studio-nav .fun-lab-button-wrap .fun-lab-label { display: none; }
+    #studio-nav .fun-lab-button-wrap :is(.fun-lab-button, .fun-lab-settings-btn) {
+        width: 40px;
+        padding-inline: 0;
+    }
     #studio-nav :is(.fun-lab-settings-btn, #backToTop):focus-visible { outline-offset: -2px; }
     #studio-nav #menu-toggle { height: 48px; }
     #studio-nav .fun-lab-button-wrap button { backdrop-filter: none; }
@@ -531,6 +551,15 @@ body #backToTop { bottom: 83px; right: 23px; }
         top: calc(var(--compact-nav-bottom) + 12px);
         bottom: auto;
         max-height: calc(100dvh - var(--compact-nav-bottom) - 2rem);
+    }
+}
+@media (width < 970px) {
+    #studio-nav #desktop-nav-links { display: none; }
+    #studio-nav #backToTop:not(.show) { display: none; }
+    #studio-nav :has(> .nav-brand) {
+        container: brand / inline-size;
+        flex: 1 1 0;
+        min-width: 0;
     }
     @container brand (width < 9.5rem) {
         #studio-nav .nav-brand .cloud-brand:has(svg) { font-size: .9rem !important; gap: 3px; }
@@ -729,6 +758,7 @@ html body #funLabPanel {
 }
 @media (max-width: 480px) {
     #studio-nav .nav-brand .cloud-brand { font-size: min(1.04rem, 4.65vw) !important; }
+    #studio-nav .hamburger-icon { width: 28px; }
     #studio-nav .hamburger-icon span { width: 24px; height: 2px; }
     #studio-nav #menu-toggle { padding-inline: 8px; min-width: 44px; }
     #studio-nav > div { padding-inline: min(.65rem, 3vw); }

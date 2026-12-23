@@ -256,9 +256,31 @@ async function verifyCarousel(browser, base, reducedMotion) {
         const back = Array.from({ length: total + 1 }, (_, i) => (total - i) % total);
         const step = async (action, expected, label) => {
             for (const at of expected) {
+                // Track the outgoing card, since scrollLeft can rebase at a wrap.
+                const tracing = reducedMotion !== 'reduce' && label === 'next button';
+                if (tracing) await row.evaluate(el => {
+                    const card = el.querySelector('.is-active');
+                    const start = card.getBoundingClientRect().left;
+                    el.travel = [];
+                    const sample = () => {
+                        el.travel.push(start - card.getBoundingClientRect().left);
+                        if (el.travel) el.sample = requestAnimationFrame(sample);
+                    };
+                    sample();
+                });
                 await action();
                 // Wait past the smooth scroll. A late scroll event must not change the choice.
                 await page.waitForTimeout(reducedMotion === 'reduce' ? 200 : 900);
+                if (tracing) {
+                    const { travel, stride } = await row.evaluate(el => {
+                        cancelAnimationFrame(el.sample);
+                        const stride = el.children[1].offsetLeft - el.children[0].offsetLeft;
+                        return { travel: el.travel, stride };
+                    });
+                    assert.ok(Math.abs(travel.at(-1) - stride) < 2, 'advance exactly one card including at wrap');
+                    assert.ok(travel.some(x => x > 1 && x < stride - 1), 'move through intermediate positions');
+                    assert.ok(travel.every((x, i) => !i || x >= travel[i - 1] - 1), 'no backwards frame');
+                }
                 assert.deepEqual(await read(), { at, total, shown: true }, `${label} at ${width}`);
             }
         };
@@ -443,10 +465,17 @@ async function verifyStory(browser, base, width, height) {
                     const r = document.getElementById('role-futa').getBoundingClientRect();
                     return r.top >= document.getElementById('studio-nav').getBoundingClientRect().bottom && r.top < 160;
                 });
-                if (width >= 970) await page.waitForFunction(() => {
+                await page.waitForFunction(() => {
+                    const nav = document.getElementById('studio-nav');
+                    const header = nav.getBoundingClientRect();
                     const edge = document.querySelector('.story-wrap').getBoundingClientRect().right;
-                    return ['#backToTop', '.fun-lab-button-wrap'].every(selector =>
-                        document.querySelector(selector).getBoundingClientRect().left >= edge);
+                    return ['#backToTop', '.fun-lab-button-wrap'].every(selector => {
+                        const button = document.querySelector(selector);
+                        const rect = button.getBoundingClientRect();
+                        return rect.width > 0 && getComputedStyle(button).visibility === 'visible' && (nav.contains(button)
+                            ? rect.top >= header.top && rect.bottom <= header.bottom && rect.right <= header.right
+                            : rect.left >= edge);
+                    });
                 });
                 await page.locator('.story-frame img').evaluateAll(images => Promise.all(images.map(img => {
                     img.loading = 'eager';
@@ -508,23 +537,29 @@ async function verifyMotion(browser, base) {
             }
             await page.goto(new URL('projects.html', base).href);
             await page.waitForSelector('#projectsList .project-card', { state: 'attached' });
-            const effects = page.locator('.cover-fx');
-            for (const name of ['booking-slot', 'support-ticket-workflow', 'student-records-reconciliation-hub',
-                'exam-identity-check', 'academic-results-analytics-dashboard']) {
-                const card = page.locator('#projectsList .project-card', { has: page.locator('img[src*="/' + name + '"]') });
-                const enter = async () => {
-                    await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-                    await card.locator('img').evaluate(img => { img.loading = 'eager'; return img.decode(); });
-                    await card.dispatchEvent('pointerover');
-                };
+            const cards = page.locator('#projectsList .project-card');
+            const effects = page.locator('.cover-detail');
+            await page.mouse.move(1, 1);
+            for (const [i, project] of orderedProjects(true).entries()) {
+                const card = cards.nth(i);
+                await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+                await card.locator('img').evaluate(img => { img.loading = 'eager'; return img.decode(); });
+                await card.dispatchEvent('pointerover', { pointerType: 'touch' });
+                assert.equal(await effects.count(), 0, project.id + ' on touch');
+                const enter = () => card.dispatchEvent('pointerover', { pointerType: 'mouse' });
                 await enter();
-                assert.equal(await effects.count(), reducedMotion === 'reduce' ? 0 : 1, name);
-                await page.waitForFunction(() => !document.querySelector('.cover-fx'));
+                assert.equal(await effects.count(), reducedMotion === 'reduce' ? 0 : 1, project.id);
+                if (reducedMotion !== 'reduce') {
+                    await page.waitForFunction(() => !document.querySelector('.cover-detail'));
+                    await card.evaluate(el => el.querySelector('img').dispatchEvent(
+                        new PointerEvent('pointerover', { bubbles: true, relatedTarget: el })));
+                    assert.equal(await effects.count(), 0, 'no replay inside ' + project.id);
+                }
                 await pause(true);
                 assert.equal(await page.evaluate(() => document.getAnimations().filter(animation =>
                     ['sticker-pulse', 'availabilityPulse'].includes(animation.animationName) && animation.playState === 'running').length), 0);
                 await enter();
-                assert.equal(await effects.count(), 0, name + ' while paused');
+                assert.equal(await effects.count(), 0, project.id + ' while paused');
                 await pause(false);
             }
             const lab = page.locator('button[data-fun-toggle]');

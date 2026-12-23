@@ -248,8 +248,8 @@ test('homepage presents the CMS keywords and clearly labelled controls without w
     for (const label of require('../js/hero.json').heroTags) assert.ok(row.includes(asHtml(label)));
     for (const page of [html, read('projects.html')]) {
         assert.match(page, /data-fun-toggle aria-pressed="false" aria-label="Fun Lab"/);
-        assert.match(page, /class="cloud-brand" aria-label="DavidonCloud"/);
-        assert.match(page, /class="wordmark">David<span><span class="wordmark-on">on<\/span>Cloud/);
+        assert.match(page, /class="cloud-brand" aria-label="David on Cloud"/);
+        assert.match(page, /class="wordmark">David <span><span class="wordmark-on">on<\/span> Cloud/);
         const contactLinks = [...page.matchAll(/<a (?=[^>]*href="(?:index\.html)?#contact")[^>]*class="[^"]*(?:contact-btn|plain-contact)[^"]*"[^>]*>(.*?)<\/a>/g)];
         assert.equal(contactLinks.length, 3);
         for (const [, label] of contactLinks) {
