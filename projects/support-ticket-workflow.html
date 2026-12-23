@@ -123,6 +123,8 @@ footer.site { border-top: 1px solid var(--line); color: var(--muted); font-size:
 footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 </style>
   <link rel="stylesheet" href="/css/case.css">
+  <link rel="stylesheet" href="/css/demos.css?v=5.32.6">
+  <script src="/js/demos.js?v=5.32.6" defer></script>
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
@@ -150,10 +152,16 @@ footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8p
       <p class="summary">I built and ran a support queue at Anchor Coaching. Incoming emails became tickets with a priority, an owner and a conversation that staff could follow through to resolution.</p>
       <ul class="tags" aria-label="Topics"><li>Ticket triage</li><li>Email integration</li><li>Incident support</li><li>Kanban</li></ul>
       <div class="actions">
-        <a class="primary" href="/projects.html?project=support-ticket-workflow">Open in the portfolio</a>
+        <a class="primary" href="#try-it" data-demo-link hidden>Try the demo</a>
+        <a href="/projects.html?project=support-ticket-workflow">Open in the portfolio</a>
         <a href="/docs/T-David-Matthew-Resume.pdf" download="T-David-Matthew-Resume.pdf" data-umami-event="resume-download" data-umami-event-from="project-page">Résumé (PDF)</a>
       </div>
       <figure class="lead"><img src="/img/projects/covers/support-ticket-workflow-web.webp" alt="An envelope entering a tray of support tickets with a green check mark." width="1200" height="800" srcset="/img/projects/covers/support-ticket-workflow-720.webp 720w, /img/projects/covers/support-ticket-workflow-web.webp 1200w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" fetchpriority="high" decoding="async"></figure>
+      <section class="demo" id="try-it" data-demo="tickets" aria-labelledby="try-it-title" hidden>
+        <h2 id="try-it-title">Try it yourself</h2>
+        <div class="demo-body"></div>
+        <p class="demo-note">A simplified demo with made-up data. It is separate from the real system.</p>
+      </section>
       <section aria-labelledby="details">
         <h2 id="details">Project details</h2>
         <p><strong class="detail-heading">Work Context</strong> Anchor Coaching · IT Application/Production Support Analyst · Sept. 2025 - Sept. 2026. A customer could reply by email while another staff member picked up the request. I wanted the next person to see the original question, the replies and who was responsible for the next step.</p>

@@ -10,10 +10,10 @@ Federal University of Technology, Akure - Centre for Continuing Education · Sys
 I compared applicant identifiers across intake lists, checked the programme and eligibility fields, and referred to the original application when entries disagreed. This gave registration staff a short list of applications to verify.
 
 ## Example check
-In the sample, two rows can share an ID but list different programmes. The check keeps both rows visible until someone verifies the original choice.
+Two sample rows share an ID but have different email addresses. I would keep both visible until someone checks the original application.
 
 ## A closer look
 Consider two forms with the same identifier. Spaces or a difference in letter case can be resolved on a working copy. If the programmes still differ, the original application is needed. A duplicate name alone is never enough to merge records.
 
 ## Related material
-https://github.com/toughdave/scripting/tree/main/google-sheets/apps-script
+https://github.com/toughdave/scripting/blob/655cad9caaec8a189531f9f93d35b55955d9320d/data/sample/student_records_source.csv

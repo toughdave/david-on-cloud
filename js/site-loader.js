@@ -501,7 +501,7 @@
         });
     }
 
-    function scheduleHashRealign() {
+    function followInitialHash() {
         const hash = window.location.hash;
         if (!hash) return;
         // Card images and fonts may settle after a deep link first lands.
@@ -519,10 +519,19 @@
         for (const name of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange', 'pagehide']) {
             window.addEventListener(name, done, { passive: true, signal: controller.signal });
         }
+        document.addEventListener('site-settings-applied', align, { once: true, signal: controller.signal });
         observer?.observe(main);
         align();
         document.fonts?.ready.then(align);
-        window.setTimeout(done, 2200);
+        // Section visibility and the JSON content can settle on different frames.
+        // Follow both phases, but never resume after a reader has taken control.
+        const timeout = window.setTimeout(done, 15000);
+        return () => {
+            window.clearTimeout(timeout);
+            if (controller.signal.aborted) return;
+            align();
+            window.setTimeout(done, 2200);
+        };
     }
 
     window.addEventListener('pagehide', saveCurrentScrollPosition, { capture: true });
@@ -758,14 +767,11 @@
         const sectionOrder = resolveOrder(rawOrder, DEFAULT_SECTION_ORDER);
         window.__siteSectionOrder = sectionOrder.slice();
 
-        sectionOrder.forEach((key) => {
-            const selector = SECTION_MAP[key];
-            if (!selector) return;
-            const section = main.querySelector(selector);
-            if (section && section.parentElement === main) {
-                main.appendChild(section);
-            }
-        });
+        const ordered = sectionOrder.map(key => SECTION_MAP[key] && main.querySelector(SECTION_MAP[key]))
+            .filter(section => section?.parentElement === main);
+        const current = Array.from(main.children).filter(el => ordered.includes(el));
+        // Reinserting an unchanged section can lose focus and displace a deep link.
+        if (ordered.some((section, i) => section !== current[i])) main.append(...ordered);
     }
 
     /* ── Section Visibility ── */
@@ -949,61 +955,6 @@
         }
     }
 
-    /* ── Experience Renderer ── */
-    function experienceImage(path) {
-        if (!/^\/?img\/[\w .+/-]+$/.test(path) || path.split('/').includes('..')) return 'none';
-        // Resolve portable preview paths here before an external stylesheet consumes them.
-        const url = new URL(path, document.baseURI).href.replaceAll('\'', '%27');
-        return `url('${url}')`;
-    }
-
-    function renderExperience(data) {
-        if (!data) return;
-        const section = document.querySelector('#experience');
-        if (!section) return;
-
-        const EXPERIENCE_PREVIEW_COUNT = 3;
-
-        const title = section.querySelector('.section-title-container h2');
-        if (title) title.textContent = data.sectionTitle || 'Work Experience';
-
-        const container = section.querySelector('.space-y-8');
-        if (container && data.entries) {
-            container.innerHTML = data.entries.map((exp, i) => {
-                const outcomes = Array.isArray(exp.outcomes) ? exp.outcomes : [];
-                const visibleOutcomes = outcomes.slice(0, EXPERIENCE_PREVIEW_COUNT);
-                const hiddenOutcomes = outcomes.slice(EXPERIENCE_PREVIEW_COUNT);
-                const listId = `experience-outcomes-${i}`;
-                const background = experienceImage(exp.backgroundImage);
-                const inset = experienceImage(exp.insetImage);
-                return `
-                <div data-aos="fade-up" ${i > 0 ? `data-aos-delay="${i * 100}"` : ''} class="experience-item relative">
-                    <div class="experience-card" style="--experience-image: ${background}; --experience-inset-image: ${inset};">
-                        <div class="experience-card-content">
-                            <div>
-                                <h3 class="experience-title">${escapeHTML(exp.title)}</h3>
-                                <p class="experience-meta">${escapeHTML(exp.company)} - ${escapeHTML(exp.location)} &bull; ${escapeHTML(exp.period)}</p>
-                                <p class="experience-summary"><span class="experience-summary-title">Focus:</span> ${escapeHTML(exp.focus)}</p>
-                                <p class="experience-bullet-title">Key outcomes</p>
-                                <ul class="experience-list" id="${listId}">
-                                    ${visibleOutcomes.map(o => `<li>${escapeHTML(o)}</li>`).join('')}
-                                    ${hiddenOutcomes.map(o => `<li class="experience-list-item-extra">${escapeHTML(o)}</li>`).join('')}
-                                </ul>
-                                ${hiddenOutcomes.length ? `<button type="button" class="more-link experience-more-link" data-target="${listId}" aria-controls="${listId}" aria-expanded="false" data-collapsed-label="Read more..." data-expanded-label="Show less">
-                                    <span class="more-link-text">Read more...</span>
-                                    <span class="more-link-icon" aria-hidden="true"></span>
-                                </button>` : ''}
-
-                            </div>
-                        </div>
-                        <div class="experience-inset" aria-hidden="true" style="background-image: ${inset};"></div>
-                    </div>
-                </div>
-            `;
-            }).join('');
-        }
-    }
-
     /* ── Contact Renderer ── */
     function renderContact(data) {
         if (!data) return;
@@ -1112,6 +1063,7 @@
         const isIndex = !window.location.pathname.includes('projects.html');
         const shouldRestoreScroll = shouldRestoreSavedScrollPosition();
         const savedScrollTop = shouldRestoreScroll ? getSavedScrollPosition() : null;
+        const finishAlignment = followInitialHash();
         // The navigation and effects share one config request, in either load order.
         const config = await (window.__portfolioConfigRequest ??= fetchJSON('js/config.json'));
 
@@ -1152,32 +1104,30 @@
 
         if (!isIndex) {
             if (typeof feather !== 'undefined') feather.replace();
-            scheduleHashRealign();
+            finishAlignment?.();
             scheduleSavedScrollRestore(savedScrollTop);
             return;
         }
 
-        const [hero, about, skills, toolsPlatforms, scriptLibrary, experience, contact, footerData] = await Promise.all([
+        const [hero, about, skills, toolsPlatforms, scriptLibrary, contact, footerData] = await Promise.all([
             fetchJSON('js/hero.json'),
             fetchJSON('js/about.json'),
             fetchJSON('js/skills.json'),
             fetchJSON('js/tools-platforms.json'),
             fetchJSON('js/script-library.json'),
-            fetchJSON('js/experience.json'),
             fetchJSON('js/contact.json'),
             fetchJSON('js/footer.json')
         ]);
 
         renderHero(hero);
         renderAbout(about);
-        renderExperience(experience);
         renderContact(contact);
         window.portfolioShowcase?.({ skills, toolsPlatforms, scriptLibrary, impact: about?.impact, sanitizeUrl });
         renderFooter(footerData);
 
         if (typeof feather !== 'undefined') feather.replace();
         if (typeof AOS !== 'undefined') setTimeout(() => AOS.refresh(), 150);
-        scheduleHashRealign();
+        finishAlignment?.();
         scheduleSavedScrollRestore(savedScrollTop);
     }
 

@@ -1,5 +1,7 @@
 {
   "sectionTitle": "About Me",
+  "photo": "/img/profile/david-outdoors-web.webp",
+  "photoAlt": "Tope David Matthew outdoors on a sunny day",
   "professionalSummary": [
     "I’ve supported a coaching platform, college computer labs and a university’s student records systems. My work starts with the person who can’t finish a task.",
     "At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.",
@@ -24,7 +26,7 @@
       "year": "Sept 2023 - Dec 2023"
     }
   ],
-  "additionalExperience": "In my home lab I practise network troubleshooting and access recovery with Cisco switches, Windows Server and virtual machines.",
+  "additionalExperience": "At Pures College, I taught students how to trace network faults and set up Windows Server labs for hands-on practice.",
   "impact": [
     {
       "value": "800+",

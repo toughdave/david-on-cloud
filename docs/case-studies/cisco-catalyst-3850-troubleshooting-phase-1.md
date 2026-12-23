@@ -4,7 +4,7 @@
 In my Catalyst 3850 lab, I corrected a switch interface address and brought VLAN 30 back up. I retested the connection after each change.
 
 ## Work Context
-Pures College of Technology (2024–2025) and a personal lab (2026). I taught students to narrow down a connection problem before changing switch settings. I later recreated several faults with two endpoints and my own Catalyst 3850.
+Personal home lab, 2026. I recreated several connection faults with two endpoints and my own Catalyst 3850. I had taught the same approach at Pures College: narrow down the problem before changing switch settings.
 
 ## Checking the endpoints
 A failed ping gave me a symptom. I checked the host firewall and adapter sharing. Adjusting the firewall’s ICMP policy restored communication between the host and the switch.

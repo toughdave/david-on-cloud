@@ -1,6 +1,6 @@
 # Browser checks for projects
 
-The browser tests use a temporary server on 127.0.0.1 with an automatically assigned port. They serve the existing `dist/`, block external requests and close the server on exit. Pull requests and manual validation workflows run these checks after the build. The deployment build has no browser dependency.
+The browser tests use a temporary server on 127.0.0.1 with an automatically assigned port. They serve the existing `dist/`, block external requests and close the server on exit. Pull requests, pushes to `main` and manual validation workflows run these checks after the build. Run them before release as well, because hosting can start before push checks finish. The deployment build has no browser dependency.
 
 Use Node 24, npm 11, Python 3 and the PDF packages described in the main README. The package lock pins Playwright 1.58.2, which uses Chromium revision 1208 and Firefox revision 1509. Install missing operating system libraries with the Playwright installer on a suitable development machine if necessary.
 
@@ -17,7 +17,7 @@ To test one engine against an existing loopback server, specify the actual port 
 BROWSER=firefox node tests/browse-projects.cjs http://127.0.0.1:8080/
 ```
 
-The checks exercise the gallery and featured carousel at desktop and phone widths, all active filters, case notes, keyboard scrolling from the dialog and close button, wraparound, deep links, Escape, focus return, history traversal and reduced motion. The no-argument run uses Chromium and Firefox. With the matching WebKit runtime installed, use `BROWSER=webkit npm run test:browser` for a separate run. Set `CHROMIUM_PATH` or `FIREFOX_PATH` to point to the correct Playwright executable for that engine. The single-engine run also accepts `BROWSER_PATH`.
+The hero checks activate the skill labels and orbit links and verify that the preview keeps the page in place. The experience checks cover all five roles with and without scripts, the concurrent role, direct links, the keyboard, artwork and floating controls. The gallery checks exercise the gallery and featured carousel at desktop and phone widths, all active filters, case notes, keyboard scrolling from the dialog and close button, wraparound, deep links, Escape, focus return, history traversal, late fragment scrolling during Back and reduced motion. The no-argument run uses Chromium and Firefox. With the matching WebKit runtime installed, use `BROWSER=webkit npm run test:browser` for a separate run. Set `CHROMIUM_PATH` or `FIREFOX_PATH` to point to the correct Playwright executable for that engine. The single-engine run also accepts `BROWSER_PATH`.
 
 ## Firefox setup on Ubuntu 24.04 x64
 

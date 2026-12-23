@@ -13,12 +13,6 @@ function href(value) {
     }
     return escape(value);
 }
-function image(value) {
-    if (!value) return 'none';
-    if (!/^\/?img\/[\w .+/-]+$/.test(value) || value.split('/').includes('..')) throw Error('Use a local image in img/ for experience');
-    // CSS resolves custom-property URLs from the consuming stylesheet under css/.
-    return "url('/" + value.replace(/^\//, '') + "')";
-}
 function replaceOne(source, pattern, render) {
     let count = 0;
     const result = source.replace(new RegExp(pattern, 'g'), (...args) => {
@@ -51,7 +45,20 @@ function location(source, value) {
         'https://www.google.com/maps/search/' + encodeURIComponent(city + ', Canada'), value);
 }
 
-function intro(source, data) {
+// Keep each orbit preview on the current title and cover of the project it links to.
+function previews(source, projects) {
+    return source.replace(/<a class="satellite [^>]*>/g, link => {
+        const id = link.match(/ href="projects\/([a-z0-9-]+)\.html"/)?.[1];
+        const project = projects.find(p => p.id === id && !p.hidden);
+        if (!project) throw Error('An orbit icon needs a public project: ' + id);
+        const set = (html, name, value) => replaceOne(html, new RegExp(`data-preview-${name}="[^"]*"`),
+            () => `data-preview-${name}="${escape(value)}"`);
+        return set(set(link, 'title', project.title), 'image', project.thumbnailSmall || project.thumbnail);
+    });
+}
+
+function intro(source, data, projects) {
+    source = previews(source, projects);
     source = text(source, /(<span class="availability-text">).*?(<\/span>)/, data.availabilityText);
     source = text(source, /(<span class="hero-fullname">).*?(<\/span>)/, data.fullName);
     source = replaceOne(source, /(<span id="typing-text"[^>]*data-text=")[^"]*">.*?<\/span>/,
@@ -73,10 +80,22 @@ function intro(source, data) {
     return anchor(source, 'resume-link', data.resumePath);
 }
 
+// One dated sentence. An empty text leaves a hidden line, so the template stays valid.
+function nowLine(now) {
+    if (!now?.text?.trim()) return '<div class="about-now" hidden></div>';
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(now.month)) throw Error('Write the Now month as YYYY-MM');
+    const label = new Date(now.month + '-01T00:00:00Z').toLocaleString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return `<div class="about-now" hidden data-now="${now.month}"><b>Now</b> <span>${escape(now.text)}</span> <time datetime="${now.month}">${label}</time></div>`;
+}
+
 function about(source, data) {
-    source = replaceOne(source, /(<h3[^>]*>Professional Summary<\/h3>)[\s\S]*?(\n *<div class="flex flex-wrap gap-4">)/,
-        (_, start, end) => start + data.professionalSummary.map((p, i, all) =>
-            `\n                    <p class="text-gray-600 mb-${i + 1 === all.length ? 6 : 4}">${escape(p)}</p>`).join('') + end);
+    const [lead, ...rest] = data.professionalSummary.map(p => `<p class="text-gray-600">${escape(p)}</p>`);
+    source = list(source, 'div', 'about-lead', [lead]);
+    source = list(source, 'div', 'about-rest', rest);
+    source = replaceOne(source, /<img class="about-photo"[^>]*>/, img =>
+        img.replace(/src="[^"]*"/, () => `src="${escape(storyImage(data.photo))}"`)
+            .replace(/alt="[^"]*"/, () => `alt="${escape(data.photoAlt)}"`));
+    source = replaceOne(source, /<div class="about-now"[^>]*>.*?<\/div>/, () => nowLine(data.now));
     source = location(source, data.location);
     source = replaceOne(source, /<a href="mailto:[^"]*" class="contact-email-text ml-1">.*?<\/a>/,
         () => `<a href="mailto:${escape(data.email)}" class="contact-email-text ml-1">${escape(data.email)}</a>`);
@@ -87,23 +106,96 @@ function about(source, data) {
     return text(source, /(Additional Practical Experience<\/h4>\s*<p[^>]*>).*?(<\/p>)/, data.additionalExperience);
 }
 
-function experience(source, data) {
-    return list(source, 'div', 'space-y-8', data.entries.map(job => `<div class="experience-item relative">
-    <div class="experience-card" style="--experience-image: ${image(job.backgroundImage)}; --experience-inset-image: ${image(job.insetImage)};">
-        <div class="experience-card-content">
-            <div>
-                <h3 class="experience-title">${escape(job.title)}</h3>
-                <p class="experience-meta">${escape(job.company)} - ${escape(job.location)} • ${escape(job.period)}</p>
-                <p class="experience-summary"><span class="experience-summary-title">Focus:</span> ${escape(job.focus)}</p>
-                <p class="experience-bullet-title">Key outcomes</p>
-                <ul class="experience-list">
-                    ${job.outcomes.map(o => `<li>${escape(o)}</li>`).join('\n                    ')}
-                </ul>
-            </div>
-        </div>
-        <div class="experience-inset" aria-hidden="true" style="background-image: ${image(job.insetImage)};"></div>
-    </div>
-</div>`));
+const storyOrder = ['anchor', 'outlier', 'pures', 'futa', 'teacher'];
+
+function storyImage(value) {
+    if (!/^\/?img\/[\w .+/-]+$/.test(value || '') || value.split('/').includes('..')) {
+        throw Error('Use a local image in img/ for experience');
+    }
+    return '/' + value.replace(/^\//, '');
+}
+
+function storyYears(period) {
+    const years = period.match(/\d{4}/g);
+    if (!years) throw Error('Give each role its years: ' + period);
+    const [from, to = from] = years;
+    return from === to ? from : `${from}–${to.slice(2)}`;
+}
+
+// `beside` is a role held at the same time. It sits in the picture column of this one.
+function storyRole(job, projects, beside = null) {
+    const { story } = job;
+    const id = `role-${story.key}`;
+    const { beats, figures = [], storyOutcomes, caseStudy } = story;
+    if (!escape(story.headline) || (story.key !== 'outlier' && !escape(story.thread))) {
+        throw Error('Incomplete experience story: ' + story.key);
+    }
+    if (!Array.isArray(beats) || beats.length !== 3 || beats.some(b => !escape(b.label) || !escape(b.text))) {
+        throw Error('Each experience story needs three beats: ' + story.key);
+    }
+    if (!Array.isArray(figures) || figures.length > 3 || figures.some(f => !escape(f.label) || !escape(f.value))) {
+        throw Error('Expected up to three figures: ' + story.key);
+    }
+    if (!Number.isInteger(storyOutcomes) || storyOutcomes < 0 || storyOutcomes > job.outcomes.length) {
+        throw Error('Invalid storyOutcomes count: ' + story.key);
+    }
+    if (caseStudy?.id || caseStudy?.label) {
+        if (!/^[a-z0-9-]+$/.test(caseStudy.id || '') || !escape(caseStudy.label) ||
+            !projects.some(project => project.id === caseStudy.id && !project.hidden)) {
+            throw Error('A case study needs a public project ID and link text: ' + story.key);
+        }
+    }
+    const more = job.outcomes.slice(story.storyOutcomes);
+    const metrics = figures.map(f => `<div><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`).join('');
+    const nested = story.key === 'outlier';
+    const [title, step] = nested ? ['h4', 'h5'] : ['h3', 'h4'];
+    return [
+        `<article class="story-role" id="${id}" aria-labelledby="${id}-title">`,
+        '    <div class="story-text">',
+        `        <p class="story-years" aria-hidden="true">${storyYears(job.period)}</p>`,
+        `        <${title} class="story-title" id="${id}-title">${escape(job.title)}</${title}>`,
+        `        <p class="story-meta">${escape(job.company)} · ${escape(job.location)}<br><b>${escape(job.period)}</b></p>`,
+        `        <p class="story-headline">${escape(story.headline)}</p>`,
+        '        <ol class="story-beats">',
+        ...story.beats.map(b => `            <li><${step}>${escape(b.label)}</${step}><p>${escape(b.text)}</p></li>`),
+        '        </ol>',
+        more.length && `        <${step} class="story-also">Also in this role</${step}>`,
+        more.length && '        <ul class="story-more">',
+        ...more.map(o => `            <li>${escape(o)}</li>`),
+        more.length && '        </ul>',
+        story.caseStudy?.id && `        <a class="story-case" href="projects/${story.caseStudy.id}.html">${escape(story.caseStudy.label)}</a>`,
+        '    </div>',
+        ...(nested ? [] : [
+            '    <div class="story-side">',
+            '        <div class="story-art">',
+            `            <div class="story-frame"><img src="${escape(storyImage(job.insetImage))}" alt="${escape(story.imageAlt)}" loading="lazy" decoding="async"></div>`,
+            metrics && `            <dl class="story-figures">${metrics}</dl>`,
+            '        </div>',
+            beside && `        <div class="story-beside">\n            <p class="story-thread">${escape(story.thread)}</p>`,
+            beside && storyRole(beside, projects).replace(/^/gm, '            '),
+            beside && '        </div>',
+            '    </div>'
+        ]),
+        '</article>'
+    ].filter(Boolean).join('\n');
+}
+
+function experience(source, data, projects) {
+    const ordered = storyOrder.map(key => {
+        const job = data.entries.find(entry => entry.story?.key === key);
+        if (!job) throw Error('Missing experience story: ' + key);
+        return job;
+    });
+    if (data.entries.length !== ordered.length) throw Error('A new role needs its own place in the storyline');
+    const [anchor, outlier, ...earlier] = ordered;
+    source = text(source, /(<p class="story-intro">).*?(<\/p>)/, data.intro);
+    return list(source, 'div', 'story-roles', [
+        storyRole(anchor, projects, outlier),
+        ...earlier.flatMap(job => [
+            `<p class="story-thread">${escape(job.story.thread)}</p>`,
+            storyRole(job, projects)
+        ])
+    ]);
 }
 
 function processCards(data) {
@@ -207,7 +299,7 @@ function render(source, data) {
         const pattern = new RegExp(`<section id\\s*=\\s*"${id}"[\\s\\S]*?</section>`);
         source = replaceOne(source, pattern, block => {
             if (data[name].sectionTitle) block = text(block, /(<h2[^>]*>).*?(<\/h2>)/, data[name].sectionTitle);
-            return populate(block, data[name]);
+            return populate(block, data[name], data.projects.projects);
         });
     }
     source = optionalSections(source, data);

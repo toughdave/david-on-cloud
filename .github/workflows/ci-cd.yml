@@ -43,8 +43,7 @@ jobs:
       - name: Check committed production CSS
         run: git diff --exit-code -- css/utilities.css
       - name: Check project dialogs in Chromium and Firefox
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: |
           npx playwright install --with-deps chromium firefox
           npm run test:browser

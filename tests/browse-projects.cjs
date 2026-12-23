@@ -6,6 +6,12 @@ const path = require('node:path');
 const { once } = require('node:events');
 const catalog = require('../js/projects.json').projects.filter(p => !p.hidden);
 
+function orderedProjects(gallery) {
+    const rank = gallery ? 'galleryOrder' : 'featuredOrder';
+    return catalog.filter(p => gallery || p.featured).sort((a, b) =>
+        (a[rank] || Infinity) - (b[rank] || Infinity) || (gallery ? Date.parse(b.posted) - Date.parse(a.posted) : 0));
+}
+
 async function verify(browser, base, width, height, route) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     const errors = [];
@@ -13,9 +19,7 @@ async function verify(browser, base, width, height, route) {
     await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
     page.setDefaultTimeout(6000);
     const gallery = route === 'projects.html';
-    const rank = gallery ? 'galleryOrder' : 'featuredOrder';
-    const projects = catalog.filter(p => gallery || p.featured).sort((a, b) =>
-        (a[rank] || Infinity) - (b[rank] || Infinity) || (gallery ? Date.parse(b.posted) - Date.parse(a.posted) : 0));
+    const projects = orderedProjects(gallery);
     const start = new URL(route + '?ref=review#projects', base).href;
     await page.goto(start);
     const pageTitle = await page.title();
@@ -117,6 +121,201 @@ async function verify(browser, base, width, height, route) {
     await page.close();
 }
 
+// Checking activeElement alone misses focused links behind a sticky header or
+// thousands of pixels below the viewport. Never scroll here to make a check pass.
+async function checkReturn(opener, action, expectedY) {
+    const state = await opener.evaluate(async el => {
+        // Let history traversal and the deferred scroll restoration settle.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return {
+            focused: el === document.activeElement,
+            inView: left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight,
+            hittable: el.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)),
+            top, y: scrollY
+        };
+    });
+    assert.ok(state.focused && state.inView && state.hittable,
+        action + ' should restore visible, unobscured focus: ' + JSON.stringify(state));
+    if (expectedY !== undefined) {
+        assert.ok(Math.abs(state.y - expectedY) <= 1, action + ' changed scroll from ' + expectedY + ' to ' + state.y);
+    }
+}
+
+// Standalone case pages link directly to the gallery with no saved card position.
+// Cover the actual query-only route as well as the #projects checks above.
+async function verifyGalleryEntry(browser, base, width, height, reducedMotion) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion, hasTouch: width < 600 });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+    page.setDefaultTimeout(8000);
+    const start = new URL('projects.html?ref=review', base).href;
+    const modal = page.locator('.project-modal-overlay.is-active');
+    const close = modal.locator('.project-modal-close');
+    const openerFor = id => page.locator('#projectsList .view-link[href$="?project=' + id + '"]');
+    const projects = orderedProjects(true);
+    const deep = projects.at(-1);
+    const finish = async (opener, action, expectedY) => {
+        await modal.waitFor({ state: 'hidden' });
+        await page.waitForURL(start);
+        await checkReturn(opener, action + ' at ' + width + 'px ' + reducedMotion, expectedY);
+    };
+
+    // Test every published case without waiting for motion on every individual
+    // open/close. For full motion choose an opener far down the gallery.
+    const direct = reducedMotion === 'reduce' ? catalog : [deep];
+    for (const project of direct) {
+        await page.goto(start + '&project=' + encodeURIComponent(project.id));
+        await modal.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await modal.locator('h3').innerText(), project.title);
+        assert.equal(await modal.locator('.project-work-context').textContent(),
+            [project.workType, project.workPeriod, project.journal?.name].filter(Boolean).join(' · '));
+        if (project.journal) {
+            const card = page.locator('#projectsList .project-card').filter({ has: page.locator(`.view-link[href$="?project=${project.id}"]`) });
+            for (const parent of [card, modal]) {
+                const credit = parent.locator('.project-work-context a');
+                assert.equal(await credit.textContent(), project.journal.name);
+                assert.equal(await credit.getAttribute('href'), project.journal.url);
+                assert.equal(await credit.getAttribute('rel'), 'noopener noreferrer');
+            }
+        }
+        assert.equal(await modal.locator('.project-modal-summary').textContent(), project.summary);
+        assert.deepEqual(await modal.locator('.project-modal-tag').allTextContents(), project.tags);
+        const bodies = await modal.locator('.project-modal-details p > strong').evaluateAll(labels =>
+            labels.map(label => label.parentElement.textContent.slice(label.textContent.length).trim()));
+        assert.ok(bodies.length && bodies.every(body => body && !body.startsWith(':')), project.id + ' detail punctuation');
+        const demos = await modal.locator('.project-modal-link--demo').evaluateAll(links => links.map(link => link.getAttribute('href')));
+        assert.deepEqual(demos, project.demo ? ['/projects/' + project.id + '.html#try-it'] : []);
+        const dark = await page.locator('html').getAttribute('data-theme') === 'dark';
+        const images = await modal.locator('.project-detail-img').evaluateAll(nodes =>
+            nodes.map(img => [img.getAttribute('src'), img.alt]));
+        assert.deepEqual(images, (project.images || []).map(img => [(dark && img.srcDark) || img.src, img.alt || '']));
+        await page.keyboard.press('Escape');
+        await finish(openerFor(project.id), 'Direct Escape ' + project.id);
+    }
+
+    // Stepping replaces the query but must keep the original return target.
+    const opener = openerFor(deep.id);
+    for (const step of [false, true]) {
+        await page.goto(start + '&project=' + encodeURIComponent(deep.id));
+        await modal.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        if (step) {
+            await page.keyboard.press('ArrowRight');
+            assert.equal(page.url(), start + '&project=' + encodeURIComponent(projects[0].id));
+        }
+        await close.click();
+        await finish(opener, step ? 'Direct step then close' : 'Direct close');
+    }
+
+    // A reload preserves the history entry but discards in-memory returnScroll.
+    // Ordinary card visits must also keep their exact original scroll position.
+    for (const reload of [false, true]) {
+        // Activate from the keyboard. A simulated pointer click can implicitly
+        // scroll before dispatch, invalidating the saved-position comparison.
+        const y = await opener.evaluate(el => {
+            el.focus({ preventScroll: true });
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+            return window.scrollY;
+        });
+        await page.keyboard.press('Enter');
+        await modal.waitFor();
+        if (reload) {
+            await page.reload();
+            await modal.waitFor();
+            await page.evaluate(() => document.fonts.ready);
+        }
+        await page.keyboard.press('Escape');
+        await finish(opener, reload ? 'Reload then Escape' : 'Card then Escape', reload ? undefined : y);
+    }
+    assert.deepEqual(errors, []);
+    console.log('Passed gallery focus', width, reducedMotion, direct.length, 'direct Escape, direct close, step, card, reload');
+    await page.close();
+}
+
+// Every featured card must be selectable, including those already in view when the row cannot scroll further.
+async function verifyCarousel(browser, base, reducedMotion) {
+    for (const width of [390, 1280]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
+        await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+        await page.goto(new URL('index.html', base).href);
+        const row = page.locator('#projectsCarousel');
+        await page.locator('#projectsCarousel.loaded .project-card.is-active').waitFor({ state: 'attached' });
+        await row.evaluate(el => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.focus({ preventScroll: true }); });
+        const read = () => row.evaluate(el => {
+            const cards = [...el.querySelectorAll('.project-card')];
+            const at = cards.findIndex(card => card.classList.contains('is-active'));
+            const box = el.getBoundingClientRect(), card = cards[at].getBoundingClientRect();
+            return { at, total: cards.length, shown: card.left >= box.left - 2 && card.right <= box.right + 2 };
+        });
+        const { total } = await read();
+        assert(total > 2, 'the row needs several cards for this check');
+        const forward = Array.from({ length: total + 1 }, (_, i) => (i + 1) % total);
+        const back = Array.from({ length: total + 1 }, (_, i) => (total - i) % total);
+        const step = async (action, expected, label) => {
+            for (const at of expected) {
+                await action();
+                // Wait past the smooth scroll. A late scroll event must not change the choice.
+                await page.waitForTimeout(reducedMotion === 'reduce' ? 200 : 900);
+                assert.deepEqual(await read(), { at, total, shown: true }, `${label} at ${width}`);
+            }
+        };
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(900);
+        await page.setViewportSize({ width: width - 10, height: 880 });
+        await page.waitForTimeout(1500);
+        assert.equal((await read()).at, 1, `selection after resizing from ${width}`);
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(1500);
+        await page.keyboard.press('ArrowLeft');
+        await page.waitForTimeout(900);
+        await step(() => page.keyboard.press('ArrowRight'), forward, 'right arrow key');
+        await step(() => page.keyboard.press('ArrowLeft'), back, 'left arrow key');
+        await step(() => page.locator('#scrollRight').click(), forward.slice(0, -1), 'next button');
+        await row.focus();
+        for (let i = 0; i < total - 1; i++) await page.keyboard.press('ArrowRight');
+        assert.equal((await read()).at, total - 1, `quick presses at ${width}`);
+        // A filter greys the other cards out instead of removing them, so the row stays full.
+        for (const category of new Set(orderedProjects(false).map(p => p.category))) {
+            await page.locator(`#projects button[data-filter="${category}"]`).click();
+            await page.waitForTimeout(900);
+            const filtered = () => row.evaluate((el, category) => {
+                const box = el.getBoundingClientRect(), cards = [...el.querySelectorAll('.project-card')];
+                const matches = cards.filter(card => card.dataset.category === category);
+                const others = cards.filter(card => card.dataset.category !== category);
+                const inView = card => {
+                    const { left, right } = card.getBoundingClientRect();
+                    return right > box.left + 2 && left < box.right - 2;
+                };
+                const active = cards.filter(card => card.classList.contains('is-active'));
+                return {
+                    total: cards.length, matches: matches.length, at: matches.indexOf(active[0]), selected: active.length,
+                    shown: inView(active[0]), filled: cards.filter(inView).length,
+                    grey: others.every(card => card.inert && card.offsetWidth && +getComputedStyle(card).opacity < .6),
+                    clear: matches.every(card => !card.inert && getComputedStyle(card).opacity === '1'),
+                    inPlace: cards.every((card, i) => !i || card.offsetLeft > cards[i - 1].offsetLeft)
+                };
+            }, category);
+            const { matches } = await filtered();
+            await row.focus();
+            for (let i = 0; i <= matches; i++) {
+                const state = await filtered();
+                assert.ok(state.filled >= (width < 768 ? 1 : 3), `${category} row is full at ${width}`);
+                delete state.filled;
+                assert.deepEqual(state, { total, matches, at: i % matches, selected: 1, shown: true, grey: true, clear: true, inPlace: true }, `${category} at ${width}, step ${i}`);
+                await page.keyboard.press('ArrowRight');
+                await page.waitForTimeout(reducedMotion === 'reduce' ? 200 : 900);
+            }
+        }
+        await page.locator('#projects button[data-filter="all"]').click();
+        assert.equal(await row.locator('.project-card:is([inert],.fun-filter-dim)').count(), 0);
+        await page.close();
+    }
+    console.log('Passed featured carousel', reducedMotion);
+}
+
 // Back can scroll a focused card below the viewport when the URL contains a fragment.
 async function verifyReturnToCard(browser, base, reducedMotion) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
@@ -132,7 +331,9 @@ async function verifyReturnToCard(browser, base, reducedMotion) {
     // A user keystroke stops initial hash alignment as content loads.
     await page.keyboard.press('Shift');
     await opener.click({ trial: true });
-    for (const action of ['Back', 'Escape']) {
+    const actions = ['Back', 'Escape'];
+    if (reducedMotion === 'no-preference') actions.push('Back with late fragment scroll');
+    for (const action of actions) {
         const y = await opener.evaluate(el => {
             el.focus({ preventScroll: true });
             el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -141,22 +342,233 @@ async function verifyReturnToCard(browser, base, reducedMotion) {
         await page.keyboard.press('Enter');
         await modal.waitFor();
         await page.keyboard.press('ArrowRight');
-        if (action === 'Back') await page.goBack();
-        else await page.keyboard.press('Escape');
+        if (action === 'Back with late fragment scroll') {
+            // Simulate #projects winning the first frame of a busy Back navigation.
+            // The test never scrolls to the opener after closing the dialog.
+            await page.evaluate(() => {
+                window.addEventListener('popstate', () => requestAnimationFrame(() => {
+                    document.getElementById('projects').scrollIntoView({ behavior: 'instant' });
+                }), { once: true });
+            });
+        }
+        if (action === 'Escape') await page.keyboard.press('Escape');
+        else await page.goBack();
         await page.waitForURL(start);
         await modal.waitFor({ state: 'hidden' });
-        // Wait for the browser's fragment navigation and any queued restoration.
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await page.title(), title);
-        assert.ok(await opener.evaluate(el => {
-            const rect = el.getBoundingClientRect();
-            return el === document.activeElement && rect.top >= 0 && rect.bottom <= innerHeight;
-        }), action + ' should restore visible focus');
-        const after = await page.evaluate(() => window.scrollY);
-        assert.ok(Math.abs(after - y) <= 1, action + ' changed scroll from ' + y + ' to ' + after);
+        await checkReturn(opener, action, y);
     }
     await page.close();
     console.log('Passed Back and Escape at #projects', reducedMotion);
+}
+
+async function verifyHero(browser, base) {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+    page.setDefaultTimeout(6000);
+    try {
+        for (const [width, height] of [[390, 844], [1024, 600], [1280, 720], [1366, 768]]) {
+            await page.setViewportSize({ width, height });
+            await page.goto(new URL('index.html', base).href);
+            await page.waitForSelector('#skill-search', { state: 'attached' });
+            await page.evaluate(() => document.fonts.ready);
+            const positions = () => page.evaluate(() => ['#intro h1', '.portrait-shell', '#about']
+                .map(selector => Math.round(document.querySelector(selector).getBoundingClientRect().top)));
+            const initial = await positions();
+            const preview = page.locator('.orbit-preview');
+            for (const [i, name] of ['c', 'b', 'a'].entries()) {
+                const icon = page.locator('.sat-' + name);
+                const tag = page.locator('.hero-tags > *').nth(i);
+                if (i === 1) await icon.focus();
+                else await tag.dispatchEvent('pointerover');
+                assert.equal(await preview.getAttribute('href'), await icon.getAttribute('href'));
+                assert.equal(await preview.isVisible(), width >= 768);
+                assert.equal(await page.locator('.orbit-hint').isVisible(), width < 768);
+                await preview.locator('img').evaluate(img => img.decode());
+                assert.deepEqual(await positions(), initial, 'Hero shift at ' + width + ' on ' + name);
+                if (width >= 970) assert.ok(await preview.evaluate(card => {
+                    const a = card.getBoundingClientRect();
+                    const b = document.querySelector('.fun-lab-button-wrap').getBoundingClientRect();
+                    return a.right <= b.left || a.bottom <= b.top || a.top >= b.bottom;
+                }), 'Fun Lab covers the project preview at ' + width);
+            }
+            if (width === 1280) {
+                for (const query of ['MFA', 'macOS', 'ticket']) {
+                    await page.locator('#skill-search').fill(query);
+                    await page.locator('.skill-group[open] :is(li, dl > div):visible').filter({ hasText: query }).first().waitFor();
+                }
+                await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+                await page.locator('#menu-toggle').click();
+                await page.locator('#mobile-menu a[href*="contact"]').first().waitFor();
+            }
+        }
+        console.log('Passed hero matches and layout stability on mobile and desktop');
+    } finally { await page.close(); }
+}
+
+async function verifyStory(browser, base, width, height) {
+    const open = async javaScriptEnabled => {
+        const page = await browser.newPage({ viewport: {width, height}, javaScriptEnabled, reducedMotion: 'reduce' });
+        await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+        page.setDefaultTimeout(5000);
+        return page;
+    };
+    for (const js of [false, true]) {
+        const page = await open(js);
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        try {
+            await page.goto(new URL('index.html#role-futa', base).href);
+            // Firefox cannot resolve a page Promise when scripting is disabled.
+            // The script-free layout and content are already present at load.
+            if (js) await page.evaluate(() => document.fonts.ready);
+            assert.equal(await page.locator('.story-role:visible').count(), 5);
+            assert.equal(await page.locator('#experience button, #experience details').count(), 0);
+            assert.equal(await page.locator('.story-beats li:visible').count(), 15);
+            assert.ok(await page.getByText(/printed and laminated them/).isVisible());
+            assert.equal(await page.locator('#role-anchor #role-outlier').count(), 1);
+            if (width <= 860) {
+                const order = await page.locator('.story-roles > .story-role').evaluateAll(roles =>
+                    roles.map(role => role.querySelector('.story-meta').getBoundingClientRect().bottom <=
+                        role.querySelector('.story-art').getBoundingClientRect().top + 1));
+                assert.deepEqual(order, Array(4).fill(true), 'Role details before artwork at ' + width);
+            }
+            if (js) {
+                await page.waitForSelector('.story-ribbon .lit .core', {state: 'attached'});
+                const years = await page.locator('.story-years').evaluateAll(items => items.map(item =>
+                    item.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight)) &&
+                    item.scrollWidth <= item.clientWidth + 1));
+                assert.deepEqual(years, Array(5).fill(true), 'A date wraps or overflows at ' + width);
+                await page.waitForFunction(() => {
+                    const r = document.getElementById('role-futa').getBoundingClientRect();
+                    return r.top >= document.getElementById('studio-nav').getBoundingClientRect().bottom && r.top < 160;
+                });
+                if (width >= 970) await page.waitForFunction(() => {
+                    const edge = document.querySelector('.story-wrap').getBoundingClientRect().right;
+                    return ['#backToTop', '.fun-lab-button-wrap'].every(selector =>
+                        document.querySelector(selector).getBoundingClientRect().left >= edge);
+                });
+                await page.locator('.story-frame img').evaluateAll(images => Promise.all(images.map(img => {
+                    img.loading = 'eager';
+                    return img.decode();
+                })));
+                await page.locator('.story-now').focus();
+                await page.keyboard.press('Tab');
+                assert.ok(await page.locator('#role-anchor > .story-text .story-case:focus').count());
+            }
+            assert.deepEqual(errors, []);
+        } finally {
+            await page.close();
+        }
+    }
+    console.log(width, 'continuous experience, direct link, keyboard, artwork and script-free roles passed');
+}
+
+// Decorative motion must run once, clean up and stop for the pause and system settings.
+async function verifyMotion(browser, base) {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        const page = await browser.newPage({ viewport: { width: 1366, height: 800 }, reducedMotion });
+        await page.route('**/*', r => new URL(r.request().url()).origin === base.origin ? r.continue() : r.abort());
+        page.setDefaultTimeout(6000);
+        try {
+            await page.goto(new URL('index.html', base).href);
+            await page.waitForSelector('.story-ribbon .lit .core', { state: 'attached' });
+            const pause = on => page.evaluate(checked => {
+                const box = document.getElementById('pause-hero');
+                box.checked = checked;
+                box.dispatchEvent(new Event('change', { bubbles: true }));
+            }, on);
+            // 15 main strands and 9 beside the concurrent role, drawn dim and lit.
+            assert.equal(await page.locator('.story-ribbon path').count(), 48);
+            const lit = () => page.locator('#story-seen rect').evaluate(r => Number(r.getAttribute('height')));
+            const reach = async id => {
+                await page.evaluate(key => document.getElementById(key).scrollIntoView({ behavior: 'instant' }), id);
+                // Wait for the scroll observer to paint the new position, including on slower engines.
+                if (reducedMotion !== 'reduce') {
+                    await page.waitForFunction(() => {
+                        const top = document.querySelector('#experience .story-wrap').getBoundingClientRect().top;
+                        const height = +document.querySelector('#story-seen rect').getAttribute('height');
+                        return Math.abs(height - (50 + innerHeight * .6 - top)) < 1.5;
+                    });
+                }
+                return lit();
+            };
+            const early = await reach('role-anchor');
+            const later = await reach('role-futa');
+            if (reducedMotion === 'reduce') assert.equal(early, later, 'The whole ribbon stays lit');
+            else {
+                assert.ok(early > 50 && later > early + 500, 'The light follows the reader');
+                const gap = await page.locator('.story-ribbon').evaluate(svg =>
+                    +svg.querySelector('#story-seen rect').getAttribute('height') - 50 - +svg.querySelector('circle').getAttribute('cy'));
+                assert.ok(Math.abs(gap) < 1, 'The dot follows the illuminated end');
+                await reach('role-anchor');
+                await pause(true);
+                assert.ok(await lit() > later, 'Pause lights the whole ribbon');
+                await pause(false);
+            }
+            await page.goto(new URL('projects.html', base).href);
+            await page.waitForSelector('#projectsList .project-card', { state: 'attached' });
+            const effects = page.locator('.cover-fx');
+            for (const name of ['booking-slot', 'support-ticket-workflow', 'student-records-reconciliation-hub',
+                'exam-identity-check', 'academic-results-analytics-dashboard']) {
+                const card = page.locator('#projectsList .project-card', { has: page.locator('img[src*="/' + name + '"]') });
+                const enter = async () => {
+                    await card.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+                    await card.locator('img').evaluate(img => { img.loading = 'eager'; return img.decode(); });
+                    await card.dispatchEvent('pointerover');
+                };
+                await enter();
+                assert.equal(await effects.count(), reducedMotion === 'reduce' ? 0 : 1, name);
+                await page.waitForFunction(() => !document.querySelector('.cover-fx'));
+                await pause(true);
+                assert.equal(await page.evaluate(() => document.getAnimations().filter(animation =>
+                    ['sticker-pulse', 'availabilityPulse'].includes(animation.animationName) && animation.playState === 'running').length), 0);
+                await enter();
+                assert.equal(await effects.count(), 0, name + ' while paused');
+                await pause(false);
+            }
+            const lab = page.locator('button[data-fun-toggle]');
+            if (await lab.getAttribute('aria-pressed') !== 'true') await lab.click();
+            const gate = page.locator('.night-shift');
+            await gate.scrollIntoViewIfNeeded();
+            if (reducedMotion === 'reduce') {
+                assert.ok(await gate.isDisabled());
+                assert.equal(await gate.locator('.gate-open').evaluate(el => getComputedStyle(el).opacity), '1');
+                assert.equal(await gate.locator('.resolved').evaluate(el => getComputedStyle(el).opacity), '0');
+            } else {
+                await page.waitForSelector('.night-shift.playing');
+                const phases = await gate.evaluate(el => {
+                    const animations = el.getAnimations({ subtree: true });
+                    // Seek synchronously. Calling pause() would put the animations under script
+                    // control in Chromium and keep them alive after the reduced-motion switch.
+                    const style = selector => getComputedStyle(el.querySelector(selector));
+                    // Check both scans and the shutter throughout the return trip.
+                    const transform = sel => new DOMMatrixReadOnly(style(sel).transform);
+                    return [0, 2200, 3500, 4320, 6100, 7900, 9720, 12100, 14100, 14600, 15000].map(ms => {
+                        for (const animation of animations) animation.currentTime = ms;
+                        const y = transform('.barrier').f;
+                        const open = +style('.gate-open').opacity;
+                        const resolved = +style('.resolved').opacity;
+                        const direction = transform('.gate-motion').d;
+                        const scan = +style('.scan').opacity > .5;
+                        const left = transform('.cab').a < 0;
+                        if (open && !resolved && y <= -69.99) return scan && !left ? 'scan' : 'open';
+                        if (resolved && !open && y === 0) return scan && left ? 'inspect' : 'locked';
+                        if (!open && !resolved && y < 0 && y > -70 && direction) return direction > 0 ? 'up' : 'down';
+                        return { ms, y, open, resolved, direction };
+                    });
+                });
+                assert.deepEqual(phases, ['open', 'scan', 'down', 'locked', 'locked', 'locked', 'inspect',
+                    'locked', 'locked', 'up', 'open']);
+                await gate.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => { a.currentTime = 9700; }));
+                await page.emulateMedia({ reducedMotion: 'reduce' });
+                await page.waitForFunction(() => document.querySelector('.night-shift').disabled);
+                assert.equal(await gate.locator('.gate-open').evaluate(el => getComputedStyle(el).opacity), '1');
+                assert.equal(await gate.locator('.resolved').evaluate(el => getComputedStyle(el).opacity), '0');
+            }
+        } finally { await page.close(); }
+    }
+    console.log('Passed cover effects, ribbon light and rover checkpoint with motion, pause and reduced motion');
 }
 
 async function run(base) {
@@ -169,8 +581,18 @@ async function run(base) {
         const browser = await engines[name].launch({ executablePath });
         try {
             console.log(name, browser.version());
-            for (const motion of ['reduce', 'no-preference']) await verifyReturnToCard(browser, base, motion);
+            await verifyHero(browser, base);
+            await verifyMotion(browser, base);
+            await verifyStory(browser, base, 320, 720);
+            for (const motion of ['reduce', 'no-preference']) {
+                for (const [width, height] of [[1440, 900], [390, 844]]) {
+                    await verifyGalleryEntry(browser, base, width, height, motion);
+                }
+                await verifyCarousel(browser, base, motion);
+                await verifyReturnToCard(browser, base, motion);
+            }
             for (const [width, height] of [[996, 1130], [390, 844]]) {
+                await verifyStory(browser, base, width, height);
                 for (const route of ['projects.html', 'index.html']) await verify(browser, base, width, height, route);
             }
         } finally {

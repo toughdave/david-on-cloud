@@ -1,12 +1,12 @@
 {
   "name": "david-on-cloud-portfolio",
-  "version": "5.30.2",
+  "version": "5.32.6",
   "description": "David on Cloud: systems, data analysis, IT administration and development portfolio",
   "main": "index.html",
   "scripts": {
     "start": "npx http-server . -p 8080",
     "build": "npm run build:css && npm run test:validate && npm run test:regression && npm run audit && npm run build:copy",
-    "build:vercel": "node scripts/generate_home_fallback.js && node scripts/generate_llm_docs.js && node scripts/generate_project_pages.js && node scripts/check-references.js && node scripts/audit.js --web && node --test tests/case-notes.test.cjs tests/collections.test.cjs tests/cms-fallback.test.cjs tests/contact-form.test.cjs tests/delivery.test.cjs tests/portfolio-motion.test.cjs tests/project-context.test.cjs && node scripts/build.js && node scripts/check-live.js --local",
+    "build:vercel": "node scripts/generate_home_fallback.js && node scripts/generate_llm_docs.js && node scripts/generate_project_pages.js && node scripts/check-references.js && node scripts/audit.js --web && node --test tests/case-notes.test.cjs tests/collections.test.cjs tests/cms-fallback.test.cjs tests/contact-form.test.cjs tests/delivery.test.cjs tests/lively.test.cjs tests/portfolio-motion.test.cjs tests/project-context.test.cjs && node scripts/build.js && node scripts/check-live.js --local",
     "build:copy": "node scripts/build.js",
     "generate:llm-docs": "node scripts/generate_llm_docs.js",
     "generate:pages": "node scripts/generate_project_pages.js",
@@ -66,5 +66,10 @@
   "engines": {
     "node": ">=24.0.0",
     "npm": ">=10.0.0"
+  },
+  "overrides": {
+    "htmlhint": {
+      "glob": "14.0.9"
+    }
   }
 }

@@ -1419,7 +1419,6 @@ html:not([data-theme="dark"]) body.fun-mode .project-card,
 html:not([data-theme="dark"]) body.fun-mode .project-list-card,
 html:not([data-theme="dark"]) body.fun-mode #projectsList > div,
 html:not([data-theme="dark"]) body.fun-mode .skill-card,
-html:not([data-theme="dark"]) body.fun-mode .experience-card,
 html:not([data-theme="dark"]) body.fun-mode .contact-form {
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(239, 246, 255, 0.96)) !important;
     border: 1px solid rgba(99, 102, 241, 0.22) !important;
@@ -1883,9 +1882,9 @@ body.fun-mode #projectsCarousel .fun-filter-dim:hover {
     flex-shrink: 0;
 }
 
-#projectsCarousel .fun-filter-dim {
+#main-content #projectsCarousel .project-card.fun-filter-dim {
     transform: scale(0.92);
-    opacity: 0.3;
+    opacity: 0.42;
     filter: grayscale(0.8) blur(1px);
 }
 
@@ -2863,7 +2862,6 @@ body.fun-mode .analyst-spark span {
     .project-card:hover,
     .project-list-card:hover,
     .skill-card:hover,
-    .experience-card:hover,
     .analyst-insight-card:hover {
         animation: none;
     }
@@ -2872,92 +2870,6 @@ body.fun-mode .analyst-spark span {
     body.fun-mode .fun-view-link .view-link-text::after {
         transition: none;
     }
-}
-
-/* ===== TECHY PANEL DESIGN FOR EXPERIENCE LOG ===== */
-.experience-log {
-    margin-top: 0;
-    padding: 0;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(129, 140, 248, 0.2);
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
-    font-size: 0.7rem;
-    color: #94a3b8;
-    font-family: "JetBrains Mono", "Fira Code", monospace;
-    opacity: 0;
-    max-height: 0;
-    overflow: hidden;
-    transform: translateY(8px) scale(0.98);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-}
-
-.experience-log::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #818cf8, #22d3ee);
-    opacity: 0.7;
-}
-
-body.fun-mode.fun-logs-on .experience-log {
-    margin-top: 1rem;
-}
-
-body.fun-mode.fun-logs-on .experience-card:hover .experience-log {
-    opacity: 1;
-    max-height: 80px;
-    padding: 0.65rem 0.85rem;
-    transform: translateY(0) scale(1);
-}
-
-.log-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.6rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #64748b;
-    margin-right: 0.5rem;
-}
-
-.log-label::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
-    animation: logPulse 2s ease-in-out infinite;
-}
-
-@keyframes logPulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 1; }
-}
-
-.log-line {
-    color: #94a3b8;
-    font-size: 0.68rem;
-}
-
-/* Light theme overrides for experience log */
-html:not([data-theme="dark"]) body.fun-mode .experience-log {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.95));
-    border-color: rgba(99, 102, 241, 0.2);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
-}
-
-html:not([data-theme="dark"]) body.fun-mode .log-label {
-    color: #64748b;
-}
-
-html:not([data-theme="dark"]) body.fun-mode .log-line {
-    color: #475569;
 }
 
 .terminal-header {
@@ -3787,162 +3699,6 @@ html:not([data-theme="dark"]) body.fun-mode .skill-card::before {
 .project-list-card time {
     display: inline-flex;
     align-items: center;
-}
-
-/* ===== EXPERIENCE SECTION ===== */
-.experience-item {
-    position: relative;
-}
-
-.experience-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
-
-    --flip-x: 0px;
-    --flip-y: 0px;
-
-    transition: all 0.3s ease;
-}
-
-.experience-card:hover {
-    outline: 3px solid rgba(99, 102, 241, 0.6);
-    box-shadow: 0 0 24px rgba(99, 102, 241, 0.25), 0 20px 30px -5px rgba(0, 0, 0, 0.15);
-    animation: cardBreath 2.4s ease-in-out infinite;
-    transform: translate3d(var(--flip-x), var(--flip-y), 0) translateY(-4px) perspective(1000px) rotateX(2deg) rotateY(2deg) scale(1.01);
-}
-
-.experience-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 48%;
-    background-image: var(--experience-image);
-    background-size: cover;
-    background-position: center;
-    opacity: 0.32;
-    filter: saturate(1.1) contrast(1.05);
-    z-index: 0;
-}
-
-.experience-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(248, 250, 252, 0.99) 0%, rgba(248, 250, 252, 0.95) 55%, rgba(248, 250, 252, 0.68) 72%, rgba(248, 250, 252, 0.08) 100%);
-    z-index: 1;
-}
-
-.experience-inset {
-    position: absolute;
-    right: 2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 250px;
-    height: 175px;
-    border-radius: 18px;
-    background-image: var(--experience-inset-image);
-    background-size: cover;
-    background-position: center;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 16px 30px rgba(15, 23, 42, 0.2);
-    z-index: 2;
-    overflow: hidden;
-}
-
-.experience-inset::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.35) 100%);
-}
-
-.experience-card-content {
-    position: relative;
-    z-index: 2;
-    padding: 1.75rem 2rem;
-    max-width: 58%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-}
-
-.experience-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #0f172a;
-    margin-bottom: 0.1rem;
-}
-
-.experience-meta {
-    color: #4f46e5;
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-}
-
-.experience-summary {
-    color: #475569;
-    margin-bottom: 0.35rem;
-}
-
-.experience-summary-title,
-.experience-bullet-title {
-    font-weight: 600;
-    color: #4f46e5;
-}
-
-.experience-bullet-title {
-    margin: 0.35rem 0 0.5rem;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-}
-
-.experience-list {
-    margin: 0;
-    padding-left: 0;
-    display: grid;
-    gap: 0.7rem;
-    color: #475569;
-    list-style: none;
-}
-
-.experience-list li {
-    list-style: none;
-    display: block;
-    position: relative;
-    padding-left: 1.5rem;
-    line-height: 1.55;
-}
-
-.experience-list .experience-list-item-extra {
-    display: none;
-}
-
-.experience-list.expanded .experience-list-item-extra {
-    display: block;
-}
-
-.experience-more-link {
-    margin-top: 0.55rem;
-}
-
-.experience-list li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.55rem;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
-    background: #4f46e5;
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
 }
 
 /* ===== ANALYST INSIGHTS ===== */
@@ -4870,7 +4626,6 @@ html:not([data-theme="dark"]) .sticky-section-title::after {
 
 [data-theme="dark"] body.fun-mode .contact-form,
 [data-theme="dark"] body.fun-mode .skill-card,
-[data-theme="dark"] body.fun-mode .experience-card,
 [data-theme="dark"] body.fun-mode .project-card,
 [data-theme="dark"] body.fun-mode .project-list-card,
 [data-theme="dark"] body.fun-mode #projectsList > div {
@@ -6068,6 +5823,7 @@ body.project-modal-open nav {
 body.project-modal-open #backToTop,
 body.project-modal-open .fun-lab-button-wrap,
 body.project-modal-open .fun-lab-panel {
+    visibility: hidden;
     opacity: 0;
     pointer-events: none;
 }
@@ -8126,30 +7882,6 @@ html:not([data-theme="dark"]) body.fun-mode .contact-social-btn:hover {
     background: var(--card-bg) !important;
 }
 
-[data-theme="dark"] .experience-card {
-    background: #0f172a !important;
-    border-color: rgba(148, 163, 184, 0.2) !important;
-}
-
-[data-theme="dark"] .experience-card::before {
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.98) 0%, rgba(15, 23, 42, 0.95) 55%, rgba(15, 23, 42, 0.7) 70%, rgba(15, 23, 42, 0.2) 100%) !important;
-}
-
-[data-theme="dark"] .experience-title,
-[data-theme="dark"] .experience-summary,
-[data-theme="dark"] .experience-list {
-    color: #e2e8f0 !important;
-}
-
-[data-theme="dark"] .experience-summary-title,
-[data-theme="dark"] .experience-bullet-title {
-    color: #a5b4fc !important;
-}
-
-[data-theme="dark"] .experience-meta {
-    color: #a5b4fc !important;
-}
-
 [data-theme="dark"] .tools-platforms-subtitle {
     color: #cbd5e1 !important;
 }
@@ -8175,20 +7907,6 @@ html:not([data-theme="dark"]) body.fun-mode .contact-social-btn:hover {
 
 [data-theme="dark"] .tools-platform-card .text-indigo-600 {
     color: #c7d2fe !important;
-}
-
-[data-theme="dark"] .experience-list li::before {
-    background: #818cf8;
-    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.18);
-}
-
-[data-theme="dark"] .experience-inset {
-    border-color: rgba(148, 163, 184, 0.6);
-    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.45);
-}
-
-[data-theme="dark"] .experience-inset::after {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
 }
 
 [data-theme="dark"] .project-card h3 {
@@ -8587,22 +8305,19 @@ body.fun-mode .section-title-underline {
 }
 
 /* Fun Mode Card Tilt Effect */
-body.fun-mode .project-card,
-body.fun-mode .experience-card {
+body.fun-mode .project-card {
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.3s ease;
     will-change: transform;
 }
 
 body.fun-mode .project-card:hover,
-body.fun-mode .project-list-card:hover,
-body.fun-mode .experience-card:hover {
+body.fun-mode .project-list-card:hover {
     transform: translate3d(var(--flip-x), var(--flip-y), 0) translateY(-4px) perspective(1000px) rotateX(2deg) rotateY(2deg) scale(1.02);
     z-index: 10;
 }
 
 body.fun-mode .project-card:hover,
 body.fun-mode .project-list-card:hover,
-body.fun-mode .experience-card:hover,
 body.fun-mode .analyst-insight-card:hover {
     animation: cardBreathFun 2.4s ease-in-out infinite;
 }
@@ -8613,41 +8328,6 @@ body.fun-mode .analyst-insight-card:hover {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-    }
-}
-
-@media (max-width: 960px) {
-    .experience-card::after {
-        width: 100%;
-        opacity: 0.18;
-    }
-
-    .experience-card::before {
-        background: linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(248, 250, 252, 0.92) 65%, rgba(248, 250, 252, 0.65) 100%);
-    }
-
-    .experience-card-content {
-        max-width: 100%;
-        padding: 2rem;
-    }
-
-    .experience-inset {
-        position: relative;
-        right: auto;
-        top: auto;
-        transform: none;
-        width: 100%;
-        height: 320px;
-        margin-top: 1.5rem;
-        border-width: 1px;
-        background-position: center 40%;
-    }
-}
-
-/* Tablet: give inset images more height so photos aren't too cropped */
-@media (min-width: 769px) and (max-width: 960px) {
-    .experience-inset {
-        height: 420px;
     }
 }
 
@@ -8787,18 +8467,6 @@ body.fun-mode .analyst-insight-card:hover {
     .hero-enter-right { animation: none; }
 }
 
-/* Withhold experience photos until the reader nears the section.
-   js/scripts.js adds .bg-ready to #experience; html.js is set in the page
-   head, so visitors without JavaScript still get the images. The !important
-   is needed because the inset carries its image as an inline style. */
-html.js #experience:not(.bg-ready) .experience-card::after {
-    background-image: none;
-}
-
-html.js #experience:not(.bg-ready) .experience-inset {
-    background-image: none !important;
-}
-
 /* Reserve room for the project list while it loads.
    projects.html renders "Loading projects..." first, so on phones the footer
    sat inside the first screen and was then shoved down when the cards
@@ -8836,7 +8504,6 @@ footer small {
     text-wrap: balance;
 }
 
-.experience-more-link,
 .contact-map-open {
     min-height: 24px;
     display: inline-flex;

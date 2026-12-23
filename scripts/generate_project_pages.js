@@ -153,6 +153,9 @@ const figure = (img, eager = false) => {
       </figure>`;
 };
 
+const DEMOS = ['booking', 'tickets', 'results']; // must match js/demos.js
+const VERSION = read('VERSION').trim();
+
 const STYLE = `
 :root { color-scheme: light dark; --bg: #f8fafc; --card: #fff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --accent: #4f46e5; --accent-ink: #312e81; --chip: #eef2ff; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0b1120; --card: #111a2e; --ink: #e2e8f0; --muted: #94a3b8; --line: #23304a; --accent: #a5b4fc; --accent-ink: #c7d2fe; --chip: #1e2745; } }
@@ -227,8 +230,27 @@ const buildPage = (project, caseStudyMarkdown) => {
         </div>
       </section>` : '';
 
+    if (project.demo && !DEMOS.includes(project.demo)) throw Error('Unknown demo: ' + project.demo);
+    const demo = project.demo ? `<section class="demo" id="try-it" data-demo="${project.demo}" aria-labelledby="try-it-title" hidden>
+        <h2 id="try-it-title">Try it yourself</h2>
+        <div class="demo-body"></div>
+        <p class="demo-note">A simplified demo with made-up data. It is separate from the real system.</p>
+      </section>
+      ` : '';
+
+    let journal = '';
+    if (project.journal?.name || project.journal?.url) {
+        const name = project.journal.name?.trim();
+        const href = safeUrl(project.journal.url, { relative: false });
+        if (!name || !href.startsWith('https://') || !URL.canParse(href) || /[\p{Cc}\\]/u.test(href)) {
+            throw new Error(`Invalid journal credit for ${project.id}`);
+        }
+        journal = ` · <a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`;
+    }
+
     const links = [];
-    links.push(`<a class="primary" href="/projects.html?project=${esc(project.id)}">Open in the portfolio</a>`);
+    if (project.demo) links.push('<a class="primary" href="#try-it" data-demo-link hidden>Try the demo</a>');
+    links.push(`<a${project.demo ? '' : ' class="primary"'} href="/projects.html?project=${esc(project.id)}">Open in the portfolio</a>`);
     const source = safeUrl(project.sourceUrl, { relative: false });
     if (source) links.push(`<a href="${esc(source)}" rel="noopener" data-umami-event="project-source" data-umami-event-project="${esc(project.id)}">${esc(project.sourceText || 'Live source')}</a>`);
     const external = /^https?:/i.test(project.link || '') ? safeUrl(project.link, { relative: false }) : '';
@@ -294,7 +316,9 @@ const buildPage = (project, caseStudyMarkdown) => {
 ${JSON.stringify(jsonLd, null, 2)}
   </script>
   <style>${STYLE}</style>
-  <link rel="stylesheet" href="/css/case.css">
+  <link rel="stylesheet" href="/css/case.css">${project.demo ? `
+  <link rel="stylesheet" href="/css/demos.css?v=${VERSION}">
+  <script src="/js/demos.js?v=${VERSION}" defer></script>` : ''}
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
@@ -318,14 +342,14 @@ ${JSON.stringify(jsonLd, null, 2)}
     <p class="crumbs"><a href="/projects.html">Projects</a> / ${esc(project.title)}</p>
     <article>
       <h1>${esc(project.title)}</h1>
-      <p class="case-context">${esc(project.workType)} · ${esc(project.workPeriod)}</p>
+      <p class="case-context">${esc(project.workType)} · ${esc(project.workPeriod)}${journal}</p>
       <p class="summary">${esc(project.summary || '')}</p>
       ${(project.tags || []).length ? `<ul class="tags" aria-label="Topics">${project.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <div class="actions">
         ${links.join('\n        ')}
       </div>
       ${lead ? `<figure class="lead"><img src="${esc(lead)}" alt="${leadAlt}"${responsive} fetchpriority="high" decoding="async"></figure>` : ''}
-      <section aria-labelledby="details">
+      ${demo}<section aria-labelledby="details">
         <h2 id="details">Project details</h2>
         ${details || '<p>Details are being written up.</p>'}
       </section>${impact}

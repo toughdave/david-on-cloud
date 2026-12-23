@@ -48,7 +48,6 @@ IMAGES = [
     ("img/projects/ai/Rubric-Unit-Test-Validity-Analysis.jpg", "inset"),
     # Pures College
     ("img/experience/Pures-classroom-3.jpg", "card"),
-    ("img/experience/Pures-College-classroom.jpg", "inset"),
     # Federal University of Technology, Akure
     ("img/experience/futa-laptop-bg.jpg", "card"),
     ("img/experience/data-analysis-mtd.jpg", "inset"),

@@ -19,7 +19,7 @@
         }
       ],
       "summary": "Two clients could both request the same opening before either booking was saved. I moved the overlap check into PostgreSQL so only one active booking could take that time.",
-      "mobileSummary": "I used PostgreSQL to stop two clients booking the same coach at the same time.",
+      "mobileSummary": "I moved the overlap check into PostgreSQL so a slot is booked only once.",
       "modified": "2026-12-21T17:24:47.749Z",
       "featured": true,
       "title": "When two clients book the same slot",
@@ -45,7 +45,8 @@
       "imageAlt": "Two requests for the same time slot, one accepted and one declined.",
       "featuredOrder": 3,
       "pageTitle": "Preventing double bookings with PostgreSQL",
-      "galleryOrder": 3
+      "galleryOrder": 3,
+      "demo": "booking"
     },
     {
       "details": [
@@ -66,7 +67,7 @@
         }
       ],
       "summary": "I traced a coaching payment from checkout to payout and compared the expected fee with Stripe’s deduction so support could explain a difference.",
-      "mobileSummary": "I compared the checkout fee with Stripe’s deduction before a coach’s payout.",
+      "mobileSummary": "I checked our checkout fee against Stripe’s deduction before payout.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Checking coaching payments and payouts",
@@ -112,7 +113,7 @@
         }
       ],
       "summary": "I wrote 127+ chapters for four roles and added automated link checks. Clients, coaches and administrators can follow instructions that match their own screens.",
-      "mobileSummary": "I wrote 127+ chapters for four roles and automated checks for broken links.",
+      "mobileSummary": "I wrote 127+ chapters for four roles and automated the link checks.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "A guide for each coaching role",
@@ -157,7 +158,7 @@
         }
       ],
       "summary": "I reviewed tests and scoring rules for AI responses. I flagged tests that rejected valid approaches and identified decisions that needed a human reviewer.",
-      "mobileSummary": "I flagged tests that rejected valid AI responses or checked their own output.",
+      "mobileSummary": "I flagged tests that rejected valid AI responses.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "When an automated test rejects a valid answer",
@@ -169,8 +170,8 @@
         "Technical Review"
       ],
       "id": "rubric-unit-test-validity-analysis",
-      "image": "/img/projects/ai/Rubric-Unit-Test-Validity-Analysis.jpg",
-      "thumbnail": "/img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp",
+      "image": "/img/projects/ai/valid-alternatives.jpg",
+      "thumbnail": "/img/projects/ai/valid-alternatives-web.webp",
       "category": "ai",
       "posted": "2026-07-29T01:33:25.000Z",
       "link": "docs/case-studies/rubric-unit-test-validity-analysis.md",
@@ -178,7 +179,7 @@
       "workType": "Employer work · Private material",
       "workPeriod": "Dec 2025 – July 2026",
       "pageTitle": "Reviewing AI scoring rubrics and automated tests",
-      "imageAlt": "Four test examples distinguish a verifiable result from human judgment, an overfitted check and a self-referential check.",
+      "imageAlt": "Two valid Python expressions, 6 * 7 and 40 + 2, both pass a test for the result 42.",
       "galleryOrder": 15
     },
     {
@@ -205,9 +206,10 @@
         }
       ],
       "summary": "A blank mark and a recorded zero mean different things. I checked the source spreadsheets with academic staff before releasing results.",
-      "mobileSummary": "I checked missing and inconsistent marks with academic staff before publication.",
+      "mobileSummary": "I checked missing and inconsistent marks with staff before release.",
       "modified": "2026-12-21T21:50:00.000Z",
-      "featured": false,
+      "featured": true,
+      "featuredOrder": 6,
       "title": "Reviewing results before publication",
       "tags": [
         "SQL",
@@ -230,13 +232,14 @@
       "thumbnailSmall": "/img/projects/covers/academic-results-analytics-dashboard-720.webp",
       "imageAlt": "A magnifying glass shows the difference between a blank mark and a recorded zero.",
       "pageTitle": "Checking academic results before publication",
-      "galleryOrder": 16
+      "galleryOrder": 16,
+      "demo": "results"
     },
     {
       "details": [
         "Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I processed applications from several regions. A repeated name alone could not tell me whether two rows belonged to the same applicant.",
         "How I matched records: I compared applicant identifiers across intake lists, checked the programme and eligibility fields, and referred to the original application when entries disagreed. This gave registration staff a short list of applications to verify.",
-        "Example check: In the sample, two rows can share an ID but list different programmes. The check keeps both rows visible until someone verifies the original choice."
+        "Example check: Two sample rows share an ID but have different email addresses. I would keep both visible until someone checks the original application."
       ],
       "impact": [
         {
@@ -257,7 +260,7 @@
       ],
       "summary": "I compared applicant IDs, programme choices and eligibility across intake lists so registration staff could review conflicting entries before enrolment.",
       "mobileSummary": "I checked applicant IDs and programme choices before registration.",
-      "modified": "2026-12-21T21:50:00.000Z",
+      "modified": "2026-12-23T01:00:00.000Z",
       "featured": false,
       "title": "Checking admissions records",
       "tags": [
@@ -275,8 +278,8 @@
       "thumbnail": "/img/projects/covers/admissions-data-quality-audit-web.webp",
       "category": "data",
       "posted": "2025-12-05T08:10:00.000Z",
-      "sourceUrl": "https://github.com/toughdave/scripting/tree/main/google-sheets/apps-script",
-      "sourceText": "Spreadsheet validation examples",
+      "sourceUrl": "https://github.com/toughdave/scripting/blob/655cad9caaec8a189531f9f93d35b55955d9320d/data/sample/student_records_source.csv",
+      "sourceText": "Compare the sample records",
       "workType": "Rebuilt on sample data",
       "workPeriod": "FUTA 2017–2023 · Example 2026",
       "thumbnailSmall": "/img/projects/covers/admissions-data-quality-audit-720.webp",
@@ -308,7 +311,7 @@
         }
       ],
       "summary": "I showed students how two computers with valid IP addresses could share a switch and still be unable to reach each other.",
-      "mobileSummary": "I helped students trace a failed connection to a switch port’s VLAN assignment.",
+      "mobileSummary": "I helped students trace a failed connection to a switch port’s VLAN.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Finding a VLAN mismatch",
@@ -335,7 +338,7 @@
     },
     {
       "details": [
-        "Work Context: Pures College of Technology (2024–2025) and a personal lab (2026). I taught students to narrow down a connection problem before changing switch settings. I later recreated several faults with two endpoints and my own Catalyst 3850.",
+        "Work Context: Personal home lab, 2026. I recreated several connection faults with two endpoints and my own Catalyst 3850. I had taught the same approach at Pures College: narrow down the problem before changing switch settings.",
         "Checking the endpoints: A failed ping gave me a symptom. I checked the host firewall and adapter sharing. Adjusting the firewall’s ICMP policy restored communication between the host and the switch.",
         "In the lab: In the physical lab, I corrected the VLAN 1 interface address to match the active subnet, brought VLAN 30 back up and checked DHCP bindings for conflicts with manual assignments. I repeated the original test after each change."
       ],
@@ -357,7 +360,7 @@
         }
       ],
       "summary": "In my Catalyst 3850 lab, I corrected a switch interface address and brought VLAN 30 back up. I retested the connection after each change.",
-      "mobileSummary": "I corrected the switch address and brought VLAN 30 back up in my Catalyst 3850 lab.",
+      "mobileSummary": "I corrected the switch address and brought VLAN 30 back up.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Restoring connectivity on a Cisco switch",
@@ -388,8 +391,8 @@
         },
         {
           "src": "/img/projects/networking/cisco-catalyst-3850-troubleshooting-lab/issue-05.png",
-          "alt": "DHCP binding cleanup commands applied on Cisco Catalyst troubleshooting run",
-          "caption": "DHCP binding cleanup that aligned manual assignments with lease behavior.",
+          "alt": "Switch console showing the VLAN 1 address changed, the interface list and ping results",
+          "caption": "I changed the VLAN 1 address, checked the interfaces and tested with ping. The first gateway ping failed and the last one succeeded.",
           "afterDetail": 2
         },
         {
@@ -431,7 +434,7 @@
         }
       ],
       "summary": "I built Windows Server and client labs that I could reset between classes, so students could practise joining a domain and testing account permissions.",
-      "mobileSummary": "I reset Windows Server labs so students could practise domain joins and sign-in checks.",
+      "mobileSummary": "I reset Windows Server labs so students could practise domain joins.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Resetting an Active Directory lab",
@@ -450,14 +453,14 @@
       "images": [
         {
           "src": "/img/projects/systems/virtual-lab-active-directory/VMWare-1.png",
-          "alt": "VMware workstation setup for Active Directory virtual lab deployment",
-          "caption": "VMware-based baseline used for Windows Server and Active Directory lab rollout.",
+          "alt": "Windows 11 setup screen in VMware Workstation, asking for a Microsoft account",
+          "caption": "Setting up a Windows 11 client in VMware.",
           "afterDetail": 0
         },
         {
           "src": "/img/projects/systems/virtual-lab-active-directory/VirtualBox-1.png",
-          "alt": "VirtualBox environment used for repeatable Active Directory classroom labs",
-          "caption": "VirtualBox build variant used for standardized student lab deployments.",
+          "alt": "VirtualBox list of Windows and Ubuntu machines, with the Windows 11 system settings open",
+          "caption": "Windows and Ubuntu lab machines in VirtualBox, with the Windows 11 settings open.",
           "afterDetail": 1
         }
       ],
@@ -472,7 +475,7 @@
     },
     {
       "details": [
-        "Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I built and operated the software used to register students and verify them at the exam hall. I captured fingerprints and photos at enrolment and checked each student before entry.",
+        "Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I built and operated the software used to register students and verify them at the exam hall. I captured fingerprints and photos at enrolment. We used the software to verify students before they entered the hall.",
         "From enrolment to exam day: I used the enrolment photos to design, print and laminate ID cards in our office, taking over work previously outsourced. After each sitting I compared the number of submitted answer scripts with the number of students verified online.",
         "Example check: The walkthrough uses a test case to distinguish a faulty reader from an identity mismatch that needs staff review. It contains no student records."
       ],
@@ -494,8 +497,8 @@
         }
       ],
       "summary": "I designed and shipped biometric registration software, brought ID card production in-house and checked exam attendance against the scripts handed in.",
-      "mobileSummary": "I built biometric registration software and checked exam attendance against submitted scripts.",
-      "modified": "2026-12-21T21:50:00.000Z",
+      "mobileSummary": "I built biometric registration software and checked exam attendance.",
+      "modified": "2026-12-23T01:00:00.000Z",
       "featured": false,
       "title": "Verifying students at exam check-in",
       "tags": [
@@ -543,17 +546,17 @@
         }
       ],
       "summary": "I co-authored a study of how a smartphone could control selected computers while an administrator limited the commands it could send.",
-      "mobileSummary": "I co-authored a study on limiting which computers and commands a phone could access.",
+      "mobileSummary": "I co-authored a study on limiting what a phone could control.",
       "linkText": "Read the study (DOI)",
-      "modified": "2026-12-21T17:24:47.749Z",
+      "modified": "2026-12-23T03:03:34.165Z",
       "featured": false,
       "pdf": "docs/A-Secured-System-for-Internet-Enabled-Host-Devices.pdf",
       "title": "A Secured System for Internet Enabled Host Devices",
       "images": [
         {
           "src": "/img/projects/research/TetherRemote-Dashboard.png",
-          "alt": "TetherRemote server dashboard showing 3 computers (all offline) and 1 smartphone, with sidebar navigation for Remote Devices, Device Feedback, and Administrator settings",
-          "caption": "Fig. 1 — TetherRemote server dashboard: centralized device inventory displaying registered computers and smartphones with real-time connectivity status",
+          "alt": "TetherRemote web page listing one registered smartphone controller, with a menu to assign machines, view machines, set permissions or delete",
+          "caption": "Fig. 1 — Smartphone controllers page, where an administrator assigns computers and permissions to a phone",
           "afterDetail": 1
         },
         {
@@ -565,8 +568,8 @@
         },
         {
           "src": "/img/projects/research/TetherRemote-Smartphone-Controller.png",
-          "alt": "TetherRemote Smartphone Controller management page showing a registered Samsung Galaxy C9 Pro controller listed under its user-assigned connectivity name 'Rarebreed C9 Pro', with action dropdown for Assign Machines, View Machines, Permissions, and Delete",
-          "caption": "Fig. 3 — Smartphone controller management: registered controllers with granular actions for machine assignment, permission configuration, and access revocation",
+          "alt": "TetherRemote connection screens on a phone and a Windows computer, with fields for the server address, password and device name",
+          "caption": "Fig. 3 — Connection screens on the phone and the client computer, each asking for the server address, password and device name",
           "afterDetail": 3
         }
       ],
@@ -588,6 +591,10 @@
       "posted": "2020-02-06T12:00:00.000Z",
       "workType": "Publication",
       "workPeriod": "2020",
+      "journal": {
+        "name": "Network and Communication Technologies",
+        "url": "https://www.ccsenet.org/journal/index.php/nct/article/view/0/41982"
+      },
       "thumbnailSmall": "/img/projects/covers/secured-system-internet-enabled-host-devices-720.webp",
       "imageAlt": "A phone requests access to a host through a permission check, illustrated by a shield.",
       "galleryOrder": 25,
@@ -618,9 +625,10 @@
         }
       ],
       "summary": "I delivered 250+ reports per academic or programme cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.",
-      "mobileSummary": "I prepared and checked 250+ reports per academic or programme cycle at FUTA.",
+      "mobileSummary": "I prepared and checked 250+ reports per cycle at FUTA.",
       "modified": "2026-12-21T21:50:00.000Z",
-      "featured": false,
+      "featured": true,
+      "featuredOrder": 7,
       "title": "Checking a recurring report",
       "tags": [
         "Python",
@@ -669,7 +677,7 @@
         }
       ],
       "summary": "I built Gradent to replace SMARTY, our command-line grading system. Staff could import marks from spreadsheets, cutting results processing from three to five days to the same day.",
-      "mobileSummary": "I built software that cut results processing from three to five days to the same day.",
+      "mobileSummary": "My software cut results processing from 3–5 days to the same day.",
       "modified": "2026-12-21T21:50:00.000Z",
       "featured": true,
       "title": "From a results backlog to same-day processing",
@@ -702,7 +710,7 @@
       "details": [
         "Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I supervised a team of three. Before each sitting, I had to account for equipment and check that staff could monitor the exam from the hall.",
         "What could delay a sitting: A tablet could be on site while its camera feed was unavailable. I managed prepaid mobile data for monitoring and kept a second carrier on standby.",
-        "Example check: The sample tracker illustrates a service-level agreement (SLA) review. It groups open checks by deadline, owner and escalation status, and flags checks that nobody has taken on."
+        "Example check: The Python script checks each task’s status and due date. It lists overdue tasks and those due within two days. On 8 April 2025, the sample contains 23 overdue tasks and 10 due soon."
       ],
       "impact": [
         {
@@ -711,9 +719,9 @@
           "detail": "Outstanding checks by deadline"
         },
         {
-          "value": "Owners",
-          "label": "Accountability",
-          "detail": "Flagged unassigned tasks"
+          "value": "2 days",
+          "label": "Warning window",
+          "detail": "Open tasks due soon"
         },
         {
           "value": "Closure",
@@ -721,15 +729,15 @@
           "detail": "Rechecked the original issue"
         }
       ],
-      "summary": "I coordinated exam checks across staff and equipment. The sample tracker shows which tasks are overdue or still need someone to take responsibility.",
-      "mobileSummary": "I coordinated exam checks and tracked what still needed attention before each sitting.",
-      "modified": "2026-12-21T21:50:00.000Z",
+      "summary": "I coordinated exam checks across staff and equipment. The sample report shows which tasks are overdue or due soon.",
+      "mobileSummary": "I tracked which exam checks still needed attention before each sitting.",
+      "modified": "2026-12-23T01:00:00.000Z",
       "featured": false,
       "title": "Tracking exam readiness against deadlines",
       "tags": [
         "Exam operations",
-        "Power BI",
-        "Google Sheets",
+        "Python",
+        "CSV",
         "SLA tracking"
       ],
       "link": "docs/case-studies/exam-operations-sla-tracker.md",
@@ -740,8 +748,8 @@
       "thumbnail": "/img/projects/covers/exam-operations-sla-tracker-web.webp",
       "category": "data",
       "posted": "2026-02-02T14:20:00.000Z",
-      "sourceUrl": "https://github.com/toughdave/scripting/tree/main/google-sheets/apps-script",
-      "sourceText": "Related spreadsheet scripts",
+      "sourceUrl": "https://github.com/toughdave/scripting/blob/655cad9caaec8a189531f9f93d35b55955d9320d/scripts/python/reporting/sla_at_risk_report.py",
+      "sourceText": "View the sample deadline report",
       "workType": "Rebuilt on sample data",
       "workPeriod": "FUTA 2017–2023 · Example 2026",
       "thumbnailSmall": "/img/projects/covers/exam-operations-sla-tracker-720.webp",
@@ -773,7 +781,7 @@
         }
       ],
       "summary": "I worked with central IT on registration and results changes. This example follows one student record from registration through to the published result.",
-      "mobileSummary": "I checked that imported results still matched the right registrations after a change.",
+      "mobileSummary": "I checked that results still matched registrations after a change.",
       "modified": "2026-12-21T21:50:00.000Z",
       "featured": false,
       "title": "Testing an academic systems change",
@@ -822,7 +830,7 @@
         }
       ],
       "summary": "I taught students to trace traffic in both directions across simulated networks and spot why a request could reach a site without a reply getting back.",
-      "mobileSummary": "I taught students to check the return route when a lab network stopped replying.",
+      "mobileSummary": "I taught students to check the return route when replies stopped.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Tracing a route between lab networks",
@@ -871,7 +879,7 @@
         }
       ],
       "summary": "I set up a lab where students used a failed page load to work out whether a computer had lost its network settings or could not look up a name.",
-      "mobileSummary": "I taught students to separate a missing DHCP lease from a failed DNS lookup.",
+      "mobileSummary": "I taught students to tell a missing DHCP lease from a failed DNS lookup.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Separating DNS and DHCP faults",
@@ -920,7 +928,7 @@
         }
       ],
       "summary": "I prepared laptops, biometric readers and CCTV tablets for exam sittings, then recovered the equipment and reconciled the inventory after each session.",
-      "mobileSummary": "I set up exam laptops, identity readers and CCTV tablets and accounted for them after each sitting.",
+      "mobileSummary": "I set up exam laptops, ID readers and tablets and accounted for each one.",
       "modified": "2026-12-21T21:50:00.000Z",
       "featured": false,
       "title": "Preparing and recovering exam equipment",
@@ -968,7 +976,7 @@
         }
       ],
       "summary": "I developed lab materials for other instructors at Pures and wrote operating procedures at FUTA. Each guide showed readers how to check their own progress.",
-      "mobileSummary": "I wrote lab guides for instructors at Pures and operating procedures for staff at FUTA.",
+      "mobileSummary": "I wrote lab guides at Pures and operating procedures at FUTA.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Writing guides for staff and students",
@@ -1022,7 +1030,7 @@
         }
       ],
       "summary": "I manage this site’s publishing and domain setup. My release checks catch broken project links, missing images and outdated résumé downloads.",
-      "mobileSummary": "I check project links, images and the résumé before publishing changes to this site.",
+      "mobileSummary": "I check links, images and the résumé before publishing this site.",
       "modified": "2026-12-21T05:52:00.000Z",
       "featured": false,
       "title": "Running this portfolio",
@@ -1053,7 +1061,7 @@
       "details": [
         "Work Context: During my final two years at FUTA’s Centre for Continuing Education (2021–2023), I administered Microsoft Intune for Macs. After a policy change, some Macs appeared compliant in Intune while the sign-in check still treated them as unregistered.",
         "Restoring access: I deployed the Microsoft Enterprise SSO plug-in through Intune and helped affected users re-register their Macs in Company Portal.",
-        "What I verified: I checked that Microsoft Entra ID recognised the devices and that the sign-in policy passed. Users could open Outlook and Teams without another prompt."
+        "What I verified: I checked that Microsoft Entra ID recognised the devices and that the sign-in policy passed. I then confirmed that users could open Outlook and Teams."
       ],
       "impact": [
         {
@@ -1073,8 +1081,8 @@
         }
       ],
       "summary": "At FUTA, Macs kept asking users to sign in even though Intune showed the devices as compliant. I helped restore access to Outlook and Teams.",
-      "mobileSummary": "I helped restore Outlook and Teams access when compliant Macs kept asking users to sign in.",
-      "modified": "2026-12-21T17:24:47.749Z",
+      "mobileSummary": "I helped restore access to Outlook and Teams at FUTA.",
+      "modified": "2026-12-23T01:00:00.000Z",
       "featured": false,
       "title": "When a compliant Mac keeps asking for sign-in",
       "tags": [
@@ -1112,7 +1120,7 @@
         "Kanban"
       ],
       "summary": "I built and ran a support queue at Anchor Coaching. Incoming emails became tickets with a priority, an owner and a conversation that staff could follow through to resolution.",
-      "mobileSummary": "I turned email into assigned tickets and kept replies and handovers together at Anchor Coaching.",
+      "mobileSummary": "I turned emails into assigned tickets and kept replies together.",
       "details": [
         "Work Context: Anchor Coaching · IT Application/Production Support Analyst · Sept. 2025 - Sept. 2026. A customer could reply by email while another staff member picked up the request. I wanted the next person to see the original question, the replies and who was responsible for the next step.",
         "Running the queue: I connected incoming email to the ticket system and built list and board views. I used priority, unread replies and time waiting to decide what needed attention, then assigned the work and tracked its status.",
@@ -1145,7 +1153,8 @@
       "modified": "2026-12-21T17:24:47.749Z",
       "galleryOrder": 1,
       "featured": true,
-      "featuredOrder": 1
+      "featuredOrder": 1,
+      "demo": "tickets"
     },
     {
       "id": "department-score-submissions",
@@ -1161,7 +1170,7 @@
         "Excel"
       ],
       "summary": "I set up a SharePoint library for departmental score sheets. Power Automate notified the team when a file was ready and asked the sender to correct missing details.",
-      "mobileSummary": "I used SharePoint and Power Automate to track score sheets and flag missing submission details.",
+      "mobileSummary": "I used Power Automate to flag score sheets with missing details.",
       "details": [
         "Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. Departments emailed raw scores to the Centre. When several versions of a spreadsheet arrived, the results team had to work out which file to process and who still owed a submission.",
         "Checking each upload: I created a SharePoint Online library for Excel and CSV files. I required the department, course, semester and status, and set up file naming, version history and views for outstanding departments.",
@@ -1209,7 +1218,7 @@
         "Database validation"
       ],
       "summary": "In a local end-to-end test, I traced a failed coach invitation to a missing time zone. I fixed the default and database constraint, then verified the saved profile and package.",
-      "mobileSummary": "I traced a failed test invitation to a missing time zone and verified the saved coach profile.",
+      "mobileSummary": "I traced a failed test invitation to a missing time zone.",
       "details": [
         "Work Context: Anchor Coaching · IT Application/Production Support Analyst · Sept. 2025 - Sept. 2026. During a local browser test, a coach could open an invitation and fill in the form, but the application failed to finish creating the account.",
         "Tracing the failure: I compared the submitted fields with the database requirements. The database required a time zone and the invitation form omitted it. I adjusted the application default and the database constraint together.",
@@ -1241,7 +1250,8 @@
       "posted": "2026-12-21T05:45:00.000Z",
       "modified": "2026-12-21T17:24:47.749Z",
       "galleryOrder": 5,
-      "featured": false
+      "featured": true,
+      "featuredOrder": 5
     },
     {
       "id": "staff-laptop-deployment",

@@ -8,7 +8,9 @@
         "Windows Server",
         "Active Directory",
         "Identity & Access Administration",
+        "Multi-factor authentication (MFA) support",
         "Microsoft 365 Admin Center",
+        "Google Workspace",
         "Microsoft Intune",
         "Windows Autopilot",
         "Docker",
@@ -47,6 +49,8 @@
       "items": [
         "Systems Analysis",
         "Academic systems support",
+        "Ticket triage and follow-up",
+        "Moodle",
         "Business Application Workflow Support",
         "Implementation & Testing",
         "Go-Live & Cutover Support",

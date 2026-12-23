@@ -8,7 +8,8 @@ const projects = require('../js/projects.json').projects.filter(p => !p.hidden);
 test('work context replaces posting age on cards and in the project dialog', () => {
     const renderer = read('js/scripts.js');
     assert.doesNotMatch(renderer, /data-posted|data-modified|timeAgo\(|Posted ·|Updated ·/);
-    assert.equal((renderer.match(/class="project-work-context"/g) || []).length, 3);
+    assert.equal((renderer.match(/class="project-work-context"/g) || []).length, 2, 'gallery and carousel');
+    assert.ok(renderer.includes("addElement(modalHeader, 'p', 'project-work-context', projectContext(project))"));
     for (const page of ['index.html', 'projects.html']) {
         assert.doesNotMatch(read(page), /js\/project-times\.js/);
     }

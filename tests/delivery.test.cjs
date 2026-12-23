@@ -42,6 +42,22 @@ test('the recovery page works from nested URLs without scripts and is excluded f
     assert.ok(!read('sitemap.xml').includes('/404.html'));
 });
 
+test('the CMS stages both directories and all generated case files before bumping the version', t => {
+    const workflow = '.github/workflows/cms-auto-patch-bump.yml';
+    // Some hosting source packages omit GitHub metadata. CI checks the full checkout.
+    if (process.env.VERCEL && !fs.existsSync(path.join(root, workflow))) {
+        return t.skip('Workflow unavailable in this hosting snapshot');
+    }
+    const beforeBump = read(workflow).split('bash scripts/bump_version.sh')[0];
+    const staged = beforeBump.match(/^ +git add -A (.+)$/m);
+    assert.ok(staged, 'Stage regenerated files before the clean-tree check');
+    const outputs = staged[1].trim().split(/\s+/);
+    for (const file of ['index.html', 'projects.html', 'llms.txt', 'index.html.md',
+        'projects.html.md', 'sitemap.xml', 'projects']) {
+        assert.ok(outputs.includes(file), 'Missing generated path: ' + file);
+    }
+});
+
 test('the hosting build runs every Node-only regression suite', () => {
     const steps = require('../package.json').scripts['build:vercel'].split(' && ');
     const tests = steps.find(step => step.startsWith('node --test ')).split(' ').slice(2);

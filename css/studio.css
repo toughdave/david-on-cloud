@@ -8,6 +8,11 @@
 }
 
 :root {
+    --nav-row-height: 68px;
+    --compact-nav-top: 9px;
+
+    /* Include both borders so sticky headings dock flush with the bar. */
+    --compact-nav-bottom: calc(var(--compact-nav-top) + var(--nav-row-height) + 2px);
     --studio-font: manrope, "Segoe UI", system-ui, sans-serif;
     --studio-ink: #111937;
     --studio-muted: #465172;
@@ -66,16 +71,22 @@ html body #studio-nav {
 }
 
 html body #studio-nav.compact-nav {
-    top: 9px;
+    top: var(--compact-nav-top);
     box-shadow: 0 12px 42px #09052226;
 }
 
-#studio-nav > div { max-width: none; padding: 0 1.5rem; }
-#studio-nav > div > div { height: 68px; gap: 10px; }
+#studio-nav > div { max-width: none; padding: 0 1.5rem; container: navbar / inline-size; }
+/* Text-only zoom can fill the row even on a desktop viewport. */
+@container navbar (width < 51rem) {
+    #studio-nav #desktop-nav-links { display: none; }
+    #studio-nav #desktop-nav-links + div { margin-left: auto; }
+    #studio-nav .md\:hidden { display: flex; }
+}
+#studio-nav > div > div { height: var(--nav-row-height); gap: 10px; }
 #studio-nav .nav-brand { display: flex; letter-spacing: 0; white-space: nowrap; }
 #studio-nav .nav-brand .cloud-brand {
     display: inline-flex;
-    gap: .7rem;
+    gap: .46em;
     align-items: center;
     color: var(--studio-ink) !important;
     font: 800 1.27rem/1 var(--studio-font) !important;
@@ -85,7 +96,35 @@ html body #studio-nav.compact-nav {
     -webkit-text-fill-color: var(--studio-ink);
 }
 #studio-nav .cloud-brand::after { display: none; }
-#studio-nav .cloud-brand span span { font-weight: 550; }
+#studio-nav .wordmark { letter-spacing: -.05em; }
+#studio-nav .wordmark > span { font-weight: 710; }
+#studio-nav .wordmark-on {
+    display: inline-block;
+    position: relative;
+    margin-inline: .15em;
+    color: var(--studio-brand);
+    -webkit-text-fill-color: currentcolor;
+    font-weight: 720;
+    font-size: .82em;
+    vertical-align: .06em;
+}
+
+/* Continue the cloud’s orbit beneath the small connecting word. */
+#studio-nav .wordmark-on::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -.2em;
+    height: .35em;
+    border-radius: 50%;
+    border-bottom: .135em solid currentcolor;
+    transform: rotate(-11deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.pause-hero) #studio-nav .wordmark-on::after { transition: transform .35s ease; }
+    html:not(.pause-hero) #studio-nav .cloud-brand:is(:hover,:focus-visible) .wordmark-on::after {
+        transform: translate(.04em, -.04em) rotate(-19deg);
+    }
+}
 #studio-nav .cloud-brand svg { width: 42px; height: 40px; color: var(--studio-brand); overflow: visible; transition: transform .5s; }
 #studio-nav .cloud-brand:hover svg { transform: translateY(-3px) rotate(-8deg); }
 #studio-nav .cloud-brand:hover circle { animation: brand-star .9s ease-in-out infinite alternate; }
@@ -139,7 +178,19 @@ html body #studio-nav.compact-nav {
     font: 700 .94rem/1.35 var(--studio-font);
     transition: box-shadow .3s, transform .3s;
 }
-#studio-nav .contact-btn::after { content: " ↗"; padding-left: 5px; }
+#studio-nav .contact-arrow {
+    display: inline-block;
+    flex: none;
+    width: 1.16em;
+    height: 1.16em;
+    margin-left: .42em;
+    vertical-align: -.18em;
+}
+#studio-nav #nav-contact-btn { align-items: center; }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.pause-hero) #studio-nav .contact-arrow { transition: transform .24s ease; }
+    html:not(.pause-hero) #studio-nav .contact-btn:is(:hover,:focus-visible) .contact-arrow { transform: translateY(2px); }
+}
 #studio-nav .contact-btn::before { display: none; }
 #studio-nav .contact-btn:hover { box-shadow: 0 0 18px #8f65f347; transform: translateY(-2px); }
 #studio-nav #theme-toggle { width: 51px; height: 30px; border: 1px solid var(--glass-stroke); background: var(--hover-tint); }
@@ -443,11 +494,58 @@ body #backToTop { bottom: 83px; right: 23px; }
 }
 @media (width < 970px) {
     #studio-nav #desktop-nav-links { display: none; }
+    /* Below the desktop breakpoint, dock the existing controls in the
+       navigation. Only the wordmark condenses as space gets tight. */
+    #studio-nav :has(> .nav-brand) {
+        container: brand / inline-size;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    #studio-nav .fun-lab-button-wrap {
+        position: static;
+        flex: none;
+        padding: 2px;
+        box-shadow: none;
+        background: var(--hover-tint);
+    }
+    #studio-nav #backToTop {
+        position: static;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        margin: 0 2px;
+        padding: 10px;
+        color: var(--studio-brand);
+        background: var(--hover-tint);
+        border: 1px solid var(--glass-stroke);
+        box-shadow: none;
+        animation: none;
+        transform: none;
+    }
+    #studio-nav #backToTop:not(.show) { display: none; }
+    #studio-nav :is(.fun-lab-settings-btn, #backToTop):focus-visible { outline-offset: -2px; }
+    #studio-nav #menu-toggle { height: 48px; }
+    #studio-nav .fun-lab-button-wrap button { backdrop-filter: none; }
+    #studio-nav .fun-lab-settings-btn svg { width: 15px; height: 15px; }
+    html body #funLabPanel {
+        top: calc(var(--compact-nav-bottom) + 12px);
+        bottom: auto;
+        max-height: calc(100dvh - var(--compact-nav-bottom) - 2rem);
+    }
+    @container brand (width < 9.5rem) {
+        #studio-nav .nav-brand .cloud-brand:has(svg) { font-size: .9rem !important; gap: 3px; }
+    }
+    @container brand (width < 8rem) {
+        #studio-nav .cloud-brand > span > span { display: none; }
+    }
+    @container brand (width < 4.95rem) {
+        #studio-nav .cloud-brand > span { display: none; }
+    }
     #studio-nav #theme-toggle { margin-left: auto; }
     #studio-nav .md\:hidden { display: flex; }
     #studio-nav #desktop-nav-links + div { margin-left: auto; }
     #studio-nav #desktop-nav-links + div + div { margin-left: .55rem; }
-    #studio-nav > div > div { height: 60px; }
+    :root { --nav-row-height: 60px; }
     #intro .hero-content { width: 89%; }
     #intro .intro-meta { flex-wrap: wrap; }
     #intro .hero-actions { gap: 9px; }
@@ -455,12 +553,11 @@ body #backToTop { bottom: 83px; right: 23px; }
 }
 @media (max-width: 767px) {
     html body #studio-nav { top: 10px; width: 93%; border-radius: 18px; }
-    #studio-nav > div > div { height: 55px; }
+    :root { --nav-row-height: 55px; }
     #studio-nav > div { padding: 0 .65rem 0 .9rem; }
     #studio-nav #desktop-nav-links + div + div { margin-left: 2px; }
     #studio-nav .nav-brand .cloud-brand { font-size: 1.04rem !important; }
     #studio-nav .cloud-brand svg { width: 31px; }
-    #studio-nav #menu-toggle { height: 48px; }
     html body #intro { min-height: 100svh; }
     #intro .hero-content { width: 91%; padding: 96px 0 73px; }
     .studio-grid { display: flex; flex-direction: column-reverse; gap: 2rem; }
@@ -484,11 +581,9 @@ body #backToTop { bottom: 83px; right: 23px; }
     #intro .hero-actions > a { min-height: 46px; padding-inline: .92rem !important; gap: .45rem; width: auto; }
     #intro .intro-social { margin-top: .8rem; }
     #intro .intro-scroll { display: none; }
-    html body .fun-lab-button-wrap { bottom: max(10px,env(safe-area-inset-bottom)); right: 10px; }
     html body .fun-lab-button-wrap .fun-lab-label { display: none; }
     html body .fun-lab-button-wrap .fun-lab-button { padding: .55rem .5rem; }
     html body .fun-lab-button-wrap .fun-lab-settings-btn { padding-right: .55rem; }
-    body #backToTop { right: 13px; bottom: 70px; }
 }
 @media (max-width: 355px) {
     #intro .hero-actions > a { padding-inline: .65rem !important; font-size: .81rem; }
@@ -496,7 +591,8 @@ body #backToTop { bottom: 83px; right: 23px; }
     #intro .availability-badge { padding-inline: .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #studio-nav *, #intro *, #intro *::before, #intro *::after, .fun-lab-button-wrap * {
+    #studio-nav *, #intro *, #intro *::before, #intro *::after, .fun-lab-button-wrap *,
+    #funLabPanel, #funLabPanel * {
         animation: none !important;
         transition: none !important;
     }
@@ -643,7 +739,7 @@ html body #funLabPanel {
         overflow-wrap: anywhere;
         min-width: 0;
     }
-    #main-content section :is(h1, h2, h3, .experience-title, .contact-location-text, .more-link) {
+    #main-content section :is(h1, h2, h3, .contact-location-text, .more-link) {
         overflow-wrap: anywhere;
         white-space: normal;
     }

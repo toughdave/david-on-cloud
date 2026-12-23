@@ -128,7 +128,9 @@ collections:
           - label: "Hero Tags"
             name: "heroTags"
             widget: "list"
-            hint: "Skill labels and portrait shortcuts, in cloud, database and users order"
+            min: 3
+            max: 3
+            hint: "Keep this order to match the projects linked from the icons. Booking support, student record checks, Microsoft 365 and Entra ID."
             field: {label: "Tag", name: "tag", widget: "string"}
           - label: "Primary Button"
             name: "primaryCTA"
@@ -172,6 +174,15 @@ collections:
             widget: "list"
             hint: "Each item is one paragraph"
             field: {label: "Paragraph", name: "paragraph", widget: "text"}
+          - {label: "Photo", name: "photo", widget: "image", hint: "A portrait of you at work. Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file."}
+          - {label: "Photo Description", name: "photoAlt", widget: "string"}
+          - label: "Now"
+            name: "now"
+            widget: "object"
+            hint: "One sentence on what you are doing this month. It disappears by itself after two months."
+            fields:
+              - {label: "Month", name: "month", widget: "string", hint: "YYYY-MM, e.g. 2026-12", pattern: ['^\d{4}-(0[1-9]|1[0-2])$', "Use YYYY-MM"], required: false}
+              - {label: "Text", name: "text", widget: "string", required: false}
           - {label: "Location", name: "location", widget: "string", default: "Toronto, ON (open to relocate)"}
           - {label: "Email", name: "email", widget: "string", default: "matthewtopedavid@gmail.com"}
           - label: "Education"
@@ -293,6 +304,7 @@ collections:
         file: "js/experience.json"
         fields:
           - {label: "Section Title", name: "sectionTitle", widget: "string", default: "Work Experience"}
+          - {label: "Introduction", name: "intro", widget: "text"}
           - label: "Experience Entries"
             name: "entries"
             widget: "list"
@@ -306,8 +318,39 @@ collections:
                 name: "outcomes"
                 widget: "list"
                 field: {label: "Outcome", name: "outcome", widget: "text"}
-              - {label: "Background Image", name: "backgroundImage", widget: "image", required: false, media_folder: "img", public_folder: "/img", choose_url: false, hint: "Upload/select a local image from CMS media library (stored in img/). Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
-              - {label: "Inset Photo", name: "insetImage", widget: "image", required: false, hint: "Shown beside the role. Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
+              - {label: "Story Image", name: "insetImage", widget: "image", hint: "Shown beside the role. Keep under 120KB: run python3 scripts/optimize_images.py and pick the -web.webp file, or the build check fails."}
+              - label: "Story"
+                name: "story"
+                widget: "object"
+                fields:
+                  - {label: "Role Key", name: "key", widget: "select", options: ["teacher", "futa", "pures", "anchor", "outlier"], hint: "Names the role's link and colour. Do not change it."}
+                  - {label: "Headline", name: "headline", widget: "string"}
+                  - {label: "Image Description", name: "imageAlt", widget: "string", required: false, hint: "Leave empty for illustrations."}
+                  - label: "Story Steps"
+                    name: "beats"
+                    widget: "list"
+                    min: 3
+                    max: 3
+                    fields:
+                      - {label: "Label", name: "label", widget: "string"}
+                      - {label: "Text", name: "text", widget: "text"}
+                  - label: "Figures"
+                    name: "figures"
+                    widget: "list"
+                    required: false
+                    max: 3
+                    fields:
+                      - {label: "Value", name: "value", widget: "string"}
+                      - {label: "Label", name: "label", widget: "string"}
+                  - {label: "Linking Line", name: "thread", widget: "string", required: false, hint: "Shown above the role: how it led to the next one. For Anchor, it introduces the role held at the same time."}
+                  - {label: "Outcomes Told In The Story", name: "storyOutcomes", widget: "number", value_type: "int", min: 0, hint: "How many of the first Key Outcomes the three steps already cover. The rest appear under Also in this role."}
+                  - label: "Case Study"
+                    name: "caseStudy"
+                    widget: "object"
+                    required: false
+                    fields:
+                      - {label: "Project ID", name: "id", widget: "string", required: false}
+                      - {label: "Link Text", name: "label", widget: "string", required: false}
 
   # ──────────────────────────────────────────────
   # 6. PROCESS & SERVICES
@@ -426,23 +469,32 @@ collections:
             fields:
               - {label: "Title", name: "title", widget: "string"}
               - {label: "ID", name: "id", widget: "string", hint: "Slug-style unique ID"}
+              - {label: "Demo", name: "demo", widget: "select", options: ["booking", "tickets", "results"], required: false, hint: "Adds a built-in demo to the project page. Leave empty for no demo."}
               - {label: "Work type", name: "workType", widget: "string", hint: "Identify employer work, sample data, a lab, personal work or a publication"}
               - {label: "Work period", name: "workPeriod", widget: "string", hint: "When the work was done, including the year of any reconstruction"}
-              - {label: "Featured", name: "featured", widget: "boolean", default: false, required: false, hint: "Show in homepage carousel"}
+              - {label: "Featured", name: "featured", widget: "boolean", default: false, required: false, hint: "Show in homepage carousel. Choose four to eight projects, ideally two or more in each category."}
               - {label: "Search and sharing title", name: "pageTitle", widget: "string", required: false, hint: "Optional. Uses the card title by default."}
               - {label: "Gallery order", name: "galleryOrder", widget: "number", value_type: "int", min: 1, required: false, hint: "Pinned first, in ascending order. Remaining cases follow by date."}
               - {label: "Homepage order", name: "featuredOrder", widget: "number", value_type: "int", min: 1, required: false, hint: "Lower numbers appear first. Unranked projects follow in gallery order."}
               - {label: "Hidden", name: "hidden", widget: "boolean", default: false, required: false, hint: "Hide this project card entirely"}
               - {label: "Published (Peer-Reviewed)", name: "published", widget: "boolean", default: false, required: false, hint: "Mark this project as formally published"}
+              - label: "Journal"
+                name: "journal"
+                widget: "object"
+                required: false
+                hint: "For published articles, link the journal name to the publisher’s article page."
+                fields:
+                  - {label: "Journal name", name: "name", widget: "string"}
+                  - {label: "Article URL", name: "url", widget: "string", pattern: ['^https://\S+$', 'Enter an HTTPS article URL.']}
               - {label: "Show Ribbon", name: "showRibbon", widget: "boolean", default: false, required: false, hint: "Display a sticker ribbon on the project card"}
               - {label: "Ribbon Text", name: "ribbonText", widget: "string", default: "Published", required: false, hint: "Text on the ribbon sticker (max 12 chars)", pattern: ['^.{0,12}$', "Max 12 characters"]}
-              - {label: "Category", name: "category", widget: "select", options: ["data", "automation", "systems", "networking", "support", "webdev", "ai"], hint: "Must match a filter button on the projects page: support = Production support, webdev = Web & App Dev, ai = AI & Evaluation"}
+              - {label: "Category", name: "category", widget: "select", options: ["data", "automation", "systems", "networking", "support", "ai"], hint: "Must match a filter button on the projects page: support = Production support, ai = AI & Evaluation"}
               - {label: "Cover Image", name: "image", widget: "image"}
               - {label: "Cover description", name: "imageAlt", widget: "string", required: false, hint: "Describe what the illustration shows for screen readers."}
               - {label: "Smaller cover", name: "thumbnailSmall", widget: "image", required: false, hint: "Optional 720 × 480 WebP for smaller cards. Pair it with a 1200 × 800 optimized image."}
               - {label: "Optimized card image", name: "thumbnail", widget: "image", required: false, hint: "Optional WebP version of the cover. Leave empty to display the cover file."}
               - {label: "Summary", name: "summary", widget: "text"}
-              - {label: "Mobile Summary", name: "mobileSummary", widget: "text", required: false, hint: "Short version used in compact/mobile views"}
+              - {label: "Mobile Summary", name: "mobileSummary", widget: "string", required: false, pattern: ["^.{1,75}$", "Use 75 characters or fewer"], hint: "One short sentence for phone and tablet cards, 75 characters or fewer"}
               - label: "Detailed Paragraphs"
                 name: "details"
                 widget: "list"

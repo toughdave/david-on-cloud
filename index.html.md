@@ -16,14 +16,16 @@
 - Cloud Computing (coursework) - Loyalist College (Sept 2023 - Dec 2023)
 
 ## Additional Practical Experience
-- In my home lab I practise network troubleshooting and access recovery with Cisco switches, Windows Server and virtual machines.
+- At Pures College, I taught students how to trace network faults and set up Windows Server labs for hands-on practice.
 
 ## Skills & tools
 ### Systems & access
 - Windows Server
 - Active Directory
 - Identity & Access Administration
+- Multi-factor authentication (MFA) support
 - Microsoft 365 Admin Center
+- Google Workspace
 - Microsoft Intune
 - Windows Autopilot
 - Docker
@@ -50,6 +52,8 @@
 ### Support & delivery
 - Systems Analysis
 - Academic systems support
+- Ticket triage and follow-up
+- Moodle
 - Business Application Workflow Support
 - Implementation & Testing
 - Go-Live & Cutover Support
@@ -114,7 +118,8 @@
 - **Active Directory**: Manage accounts and groups and check access policies.
 - **Microsoft Entra ID**: Register applications and troubleshoot delegated sign-in and consent.
 - **Microsoft 365 Admin Center**: Assign, remove and reconcile user licences.
-- **Microsoft Intune**: Manage Macs at FUTA and check device compliance when troubleshooting sign-in problems.
+- **Google Workspace**: Manage user accounts, groups and permissions in the Google Admin console.
+- **Microsoft Intune**: Check macOS device compliance when troubleshooting sign-in problems at FUTA.
 - **Windows Autopilot**: Set up Windows laptops for staff at FUTA’s Centre for Continuing Education.
 - **VirtualBox & VMware**: Prepare repeatable Windows and Linux labs for students.
 - **Docker**: Package utilities for repeatable testing and deployment checks.
@@ -133,6 +138,7 @@
 - **Gradent**: I built this graphical grading system to import score sheets and calculate grades.
 
 ### Support & delivery
+- **Moodle**: Administer courses and manage student enrolments at Pures College.
 - **Issue & SLA Tracker (Excel/Google Sheets)**: Track incident owners, response times and outstanding work.
 - **Deployment & UAT Checklists**: Coordinate user testing and check that the system is ready for release.
 - **Implementation Handover Playbooks**: Document troubleshooting steps and escalation routes for support teams.
@@ -141,7 +147,7 @@
 
 ### Automation & scripting
 - **Python**: Automate data checks, reconciliation and recurring reports.
-- **PowerShell**: Automate configuration tasks and staff record updates.
+- **PowerShell**: Automate configuration tasks and prepare data for biometric and results work.
 - **Git & GitHub**: Track script changes and review code before merging.
 - **Bash**: Run deployment steps and schedule routine checks.
 - **Power Automate**: Check each score upload, request missing details by email and send a Teams link when the file is ready.
@@ -178,17 +184,17 @@
 - Organization: Anchor Coaching
 - Location: Remote, North York, ON
 - Period: Sept. 2025 - Sept. 2026
-- Work Context: I traced a double-booking fault to two requests that could both pass the availability check.
+- Work Context: I traced a double-booking risk to two requests that could both pass the availability check.
 - Key Outcomes:
-- I managed support tickets from the first report through testing and follow-up.
 - I moved the overlap check into PostgreSQL and tested simultaneous requests for the same coach.
+- I built a system that turned support emails into tickets. I assigned requests, tested fixes and followed up with users.
 - I shipped 300+ pull requests covering features, infrastructure, documentation and research.
 - I reconciled payment fees against processor deductions and investigated discrepancies.
 - I helped users resolve sign-in, multi-factor authentication and calendar access issues.
 - I wrote 127+ chapters of role-based documentation and added automated checks for broken links.
 - I helped users troubleshoot computers, mobile devices, printers and peripherals.
 - I registered the application in Microsoft Entra ID and set up delegated calendar and mail access through Microsoft Graph.
-- I managed domain verification, email delivery and scheduled backups.
+- I resolved an outbound email delivery issue with our hosting provider and scheduled local backups.
 - I monitored service health with Sentry and PostHog and reviewed nightly test results.
 
 ### AI Training Data Scientist / Data Analyst

@@ -250,7 +250,7 @@ def resume():
     bullets = {
         'Anchor Coaching': [
             'Built a ticketing system that turned support emails into tickets for agents to prioritise and assign.',
-            'Traced double bookings to simultaneous requests and blocked overlapping sessions in PostgreSQL.',
+            'Traced a double-booking risk to concurrent requests and blocked overlaps in PostgreSQL.',
             'Registered the app in Entra ID and configured delegated Microsoft Graph access for calendars and mail.',
             'Resolved sign-in and multi-factor authentication (MFA) issues and helped users restore calendar access.',
             'Reconciled payment fees against processor deductions and investigated differences before payout.',

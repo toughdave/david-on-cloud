@@ -103,7 +103,7 @@ test('the night scene runs only when visible and motion is enabled', () => {
     document.documentElement = {scrollHeight: 2400};
     document.querySelector = key => key === '.night-shift' ? scene : element();
     document.querySelectorAll = () => [toggle];
-    document.getElementById = id => id === 'pause-hero' ? pause : panel;
+    document.getElementById = id => ({'pause-hero': pause, funLabPanel: panel})[id] || null;
     let inView;
     vm.runInNewContext(read('js/night.js'), {
         document, window: {innerHeight: 768}, scrollY: 0, matchMedia: () => reduced,
@@ -160,7 +160,17 @@ test('rover crosses the card, keeps moving and rolls the wheels with the chassis
         assert.ok((t - lastMove) * seconds / 100 < 3, 'parked too long at ' + t + '%');
         previous = x;
     }
-    assert.ok(crossings >= 2, 'drive off the right edge more than once per minute');
+    assert.ok(crossings * 60 / seconds >= 2, 'drive off the right edge more than once per minute');
+    const gate = stops('gate-lift');
+    assert.ok(gate.get(0) <= -70, 'start open');
+    assert.equal(gate.get(100), gate.get(0));
+    const turns = [...path].filter(([, x]) => x >= 300).map(([t]) => t);
+    const lastExit = Math.min(...[...path].filter(([t, x]) => t > Math.max(...turns) && x < -200).map(([t]) => t));
+    const locked = [...gate].filter(([, lift]) => lift === 0).map(([t]) => t);
+    assert.ok(Math.min(...locked) < Math.min(...turns) && Math.max(...locked) > lastExit,
+        'keep the door shut until the rover has left the scene');
+    assert.ok([...gate].every(([t, y]) => t < Math.min(...locked) || t > lastExit || y === 0));
+    assert.match(read('js/night.js'), /class="barrier"/);
 });
 
 test('settings labels and field edges stay readable in both palettes', () => {
@@ -202,9 +212,17 @@ test('blocked browser storage leaves both entry pages usable and still delivers 
             fetch: async () => ({ ok: true, json: async () => ({ settings: { defaultTheme: 'light' } }) })
         });
         vm.runInContext('Object.defineProperty(this, "localStorage", {get() { throw new Error("blocked"); }})', sandbox);
-        const startup = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(code => code.includes('localStorage'));
-        assert.equal(startup.length, 2);
-        for (const script of startup) vm.runInContext(script, sandbox);
+        // Extract the two named, repository-owned fixtures exactly. Unexpected
+        // markup must fail the test rather than silently skip a startup script.
+        for (const id of ['startup-theme', 'startup-lab']) {
+            const parts = page.split(`<script id="${id}">`);
+            assert.equal(parts.length, 2, id);
+            const end = parts[1].indexOf('</script>');
+            assert.ok(end > 0, id);
+            const code = parts[1].slice(0, end);
+            assert.ok(code.includes('localStorage'), id);
+            vm.runInContext(code, sandbox);
+        }
         assert.deepEqual(calls, [['data-theme', 'dark']]);
         const config = read('js/scripts.js').split('const escapeHTML =')[0];
         await vm.runInContext(config, sandbox);
@@ -231,9 +249,17 @@ test('homepage presents the CMS keywords and clearly labelled controls without w
     for (const page of [html, read('projects.html')]) {
         assert.match(page, /data-fun-toggle aria-pressed="false" aria-label="Fun Lab"/);
         assert.match(page, /class="cloud-brand" aria-label="DavidonCloud"/);
-        assert.match(page.replace(/<[^>]+>/g, ''), /Résumé \(PDF\)/);
+        assert.match(page, /class="wordmark">David<span><span class="wordmark-on">on<\/span>Cloud/);
+        const contactLinks = [...page.matchAll(/<a (?=[^>]*href="(?:index\.html)?#contact")[^>]*class="[^"]*(?:contact-btn|plain-contact)[^"]*"[^>]*>(.*?)<\/a>/g)];
+        assert.equal(contactLinks.length, 3);
+        for (const [, label] of contactLinks) {
+            assert.match(label, /^Contact<svg class="contact-arrow".*aria-hidden="true".*M12 4v16/);
+            assert.doesNotMatch(label, /↗/);
+        }
+        const label = page === html ? 'Résumé <span>(PDF)</span>' : '<span class="resume-link-text">Résumé (PDF)</span>';
+        assert.ok(page.includes(label), 'visible PDF label');
     }
-    assert.match(html, /data-filter-mode="hide" data-filter-scope="#projectsCarousel"/);
+    assert.match(html, /data-filter-mode="soft" data-filter-scope="#projectsCarousel"/);
 });
 
 test('featured ranks are unambiguous and mobile cards keep a concise alternative to the full case', () => {
@@ -241,7 +267,7 @@ test('featured ranks are unambiguous and mobile cards keep a concise alternative
     const ranks = visible.map(p => p.featuredOrder).filter(n => n != null);
     assert.equal(new Set(ranks).size, ranks.length);
     for (const p of cases) {
-        if (p.mobileSummary) assert.ok(p.mobileSummary.length < p.summary.length, p.id);
+        assert.ok(p.mobileSummary && p.mobileSummary.length < p.summary.length && p.mobileSummary.length <= 75, p.id);
         const heading = p.impact?.some(m => /^\d[\d,]*\+$/.test(m.value)) ? 'Impact' : 'At a glance';
         if (p.impact?.length) assert.ok(read('projects/' + p.id + '.html').includes('<h2 id="impact">' + heading + '</h2>'), p.id);
     }
@@ -250,5 +276,25 @@ test('featured ranks are unambiguous and mobile cards keep a concise alternative
 test('no public case or experience uses the retired booking dashboard', () => {
     for (const path of ['index.html', 'js/projects.json', 'js/experience.json', ...cases.map(p => 'projects/' + p.id + '.html')]) {
         assert.doesNotMatch(read(path), /Booking-Conflict-Prevention(?:-web)?\.(?:jpg|webp)|Chief Technical Officer/i, path);
+    }
+});
+
+test('contact inputs identify their purpose and the impact group has an accessible name', () => {
+    for (const name of ['name', 'email']) {
+        const field = html.match(new RegExp(`<input [^>]*id="${name}"[^>]*>`))[0];
+        assert.ok(field.includes(`autocomplete="${name}"`));
+        assert.ok(html.includes(`for="${name}"`));
+    }
+    assert.ok(html.includes('class="impact-showcase" role="group" aria-labelledby="impact-heading"'));
+    assert.ok(html.includes('id="impact-heading"'));
+});
+
+test('skills search includes academic and account administration across both collections', () => {
+    const skills = require('../js/skills.json').categories;
+    const tools = require('../js/tools-platforms.json').categories;
+    for (const name of ['Moodle', 'Google Workspace']) {
+        const group = skills.find(category => category.items.includes(name));
+        assert.ok(group, name);
+        assert.ok(tools.find(t => t.title === group.title).items.some(tool => tool.name === name && tool.usage), name);
     }
 });

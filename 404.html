@@ -6,25 +6,35 @@
     <meta name="robots" content="noindex">
     <title>Page not found | Tope David Matthew</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/css/case.css">
-    <style>
-        body { display: grid; min-height: 100svh; margin: 0; place-items: center; }
-        main { width: min(88%, 40rem); }
-        .label { color: var(--accent); font-weight: 750; }
-        h1 { margin: 0; }
-        nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
-        a { color: var(--accent); padding: .7rem 0; text-underline-offset: .3em; }
-        a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-    </style>
+    <link rel="stylesheet" href="/css/case.css?v=5.32.6">
+    <link rel="stylesheet" href="/css/not-found.css?v=5.32.6">
     <script>
         try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}
     </script>
 </head>
 <body>
     <main>
+        <svg class="search" viewBox="0 0 414 136" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#c6d5ff"/><stop offset="1" stop-color="#727bd2"/></linearGradient>
+                <linearGradient id="beam"><stop stop-color="#45ecff" stop-opacity=".8"/><stop offset="1" stop-color="#4effde" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path d="M0 105Q58 64 120 101Q185 113 269 87Q336 63 414 98V112H0Z" fill="#434097" opacity=".54"/>
+            <path d="M0 99Q39 84 97 102T205 103T305 101T414 91V118H0Z" fill="#282965"/>
+            <path d="M2 109H412" stroke="#8e9bff" stroke-opacity=".7" stroke-width="2"/>
+            <g class="lost"><rect x="338" y="72" width="28" height="36" rx="4" fill="#f5f7ff"/><path d="M345 82h14M345 89h14M345 96h8" stroke="#8c86d8" stroke-width="2.5" stroke-linecap="round"/></g>
+            <g class="rover">
+                <path class="beam" d="M171 65L290 35V94L171 67Z" fill="url(#beam)"/>
+                <path d="M123 59l-7-20" stroke="#cddaff" stroke-width="3"/><circle cx="115" cy="39" r="5" fill="#ff89bf"/>
+                <rect x="116" y="46" width="61" height="37" rx="16" fill="url(#shell)"/><rect x="126" y="51" width="47" height="24" rx="11" fill="#101c42"/>
+                <path class="eyes" d="M146 61v5m15-5v5" stroke="#70fff8" stroke-width="5" stroke-linecap="round"/>
+                <rect x="104" y="79" width="85" height="18" rx="9" fill="url(#shell)"/><circle cx="181" cy="87" r="4" fill="#ffde73"/>
+                <g transform="translate(119 97)"><circle r="11" fill="#101531" stroke="#717bd1" stroke-width="2"/><circle class="tire" r="8" fill="none" stroke="#91b4ff" stroke-dasharray="3 4" stroke-width="2.5"/><circle r="4" fill="#d8eeff"/></g><g transform="translate(148 97)"><circle r="11" fill="#101531" stroke="#717bd1" stroke-width="2"/><circle class="tire" r="8" fill="none" stroke="#91b4ff" stroke-dasharray="3 4" stroke-width="2.5"/><circle r="4" fill="#d8eeff"/></g><g transform="translate(176 97)"><circle r="11" fill="#101531" stroke="#717bd1" stroke-width="2"/><circle class="tire" r="8" fill="none" stroke="#91b4ff" stroke-dasharray="3 4" stroke-width="2.5"/><circle r="4" fill="#d8eeff"/></g>
+            </g>
+        </svg>
         <p class="label">David on Cloud · 404</p>
         <h1>Page not found</h1>
-        <p class="summary">This link may have changed. You can still explore my work or get in touch.</p>
+        <p class="summary">The rover looked, but this link may have changed. You can still explore my work or get in touch.</p>
         <nav aria-label="Portfolio">
             <a href="/projects.html">Browse projects</a>
             <a href="/">Home</a>

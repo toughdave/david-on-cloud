@@ -44,17 +44,8 @@ window.__portfolioConfigRequest
     })
     .catch(() => debugLog('Using default config'));
 
-const escapeHTML = (value) => {
-    const node = document.createElement('div');
-    node.textContent = String(value ?? '');
-    return node.innerHTML;
-};
-
-const decodeHTMLEntities = (value) => {
-    const node = document.createElement('textarea');
-    node.innerHTML = String(value ?? '');
-    return node.value;
-};
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', '\'':'&#39;'})[ch]);
 
 const sanitizeUrl = (value, options = {}) => {
     const {
@@ -64,7 +55,8 @@ const sanitizeUrl = (value, options = {}) => {
         fallback = '#'
     } = options;
     const raw = String(value ?? '').trim();
-    if (!raw) return fallback;
+    if (!raw || /[\p{Cc}\\]/u.test(raw) || raw.startsWith('//')) return fallback;
+    if (!allowHash && raw.startsWith('#')) return fallback;
 
     if (allowHash && raw.startsWith('#')) return raw;
 
@@ -175,20 +167,46 @@ const renderCaseStudyMarkdown = (source) => {
     return out.join('');
 };
 
+const externalLink = (anchor, href) => {
+    anchor.href = href;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    return anchor;
+};
+
+const appendJournal = (context, { journal }) => {
+    if (typeof journal?.name !== 'string' || !journal.name.trim()) return;
+    const href = sanitizeUrl(journal.url, { allowRelative: false, allowHash: false, allowMailto: false, fallback: '' });
+    if (!href.startsWith('https://')) return;
+    const link = externalLink(document.createElement('a'), href);
+    link.textContent = journal.name.trim();
+    context.append(' · ', link);
+};
+
 // Publication timestamps determine display order, never the period of the work.
 const projectContext = project => [project.workType, project.workPeriod]
-    .filter(Boolean).map(escapeHTML).join(' · ');
+    .filter(Boolean).join(' · ');
+
+// Phone and tablet cards keep the context to one line. The full period stays in the case.
+const shortContext = project => {
+    const years = (project.workPeriod || '').split(' · ')[0]
+        .replace(/\b(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]* (?=\d{4})/g, '')
+        .replace(/ – /g, '–');
+    const label = [project.workType, years].filter(Boolean).join(' · ');
+    return label.length <= 34 ? label : project.workType || label;
+};
 
 // Lazy cards can use their actual layout width. Older browsers get a conservative estimate.
-const coverAttributes = (project, sizes, detail = false) => {
+const coverData = (project, sizes, detail = false) => {
     const clean = url => sanitizeUrl(url, {allowHash: false, allowMailto: false, fallback: ''});
     const small = clean(project.thumbnailSmall);
     const src = clean(detail && !small ? project.image : project.thumbnail || project.image);
-    const alt = escapeHTML(project.imageAlt || project.title || '');
-    const attrs = `src="${escapeHTML(src)}" alt="${alt}" loading="lazy" decoding="async"`;
-    if (!small || !project.thumbnail || !src || /[,\s]/.test(src + small)) return attrs;
-    return `${attrs} width="1200" height="800" sizes="auto, ${sizes}" srcset="${escapeHTML(small)} 720w, ${escapeHTML(src)} 1200w"`;
+    const attributes = {src, alt: project.imageAlt || project.title || '', loading: 'lazy', decoding: 'async'};
+    if (!small || !project.thumbnail || !src || /[,\s]/.test(src + small)) return attributes;
+    return {...attributes, width: 1200, height: 800, sizes: `auto, ${sizes}`, srcset: `${small} 720w, ${src} 1200w`};
 };
+const coverAttributes = (project, sizes) => Object.entries(coverData(project, sizes))
+    .map(([name, value]) => `${name}="${escapeHTML(value)}"`).join(' ');
 
 // Load and render projects dynamically
 const showProjectFallback = (message) => {
@@ -208,6 +226,13 @@ const showProjectFallback = (message) => {
     container.replaceChildren(note);
 };
 
+// Keep CMS objects in memory. The DOM determines display order, never project data.
+const projectCards = new WeakMap();
+const projectForCard = card => projectCards.get(card);
+const registerProjectCard = (card, project) => {
+    projectCards.set(card, project);
+    if (project.journal) appendJournal(card.querySelector('.project-work-context'), project);
+};
 const loadProjects = () => {
     fetch('js/projects.json')
         .then(response => response.json())
@@ -231,40 +256,13 @@ const loadProjects = () => {
                 button.hidden = button.dataset.filter !== 'all' && !categories.has(button.dataset.filter);
             });
             const getProjectSummary = (project) => project.summary || project.description || '';
-            const compactCards = window.matchMedia('(max-width: 768px)');
+            const compactCards = window.matchMedia('(max-width: 1099px)');
             const cardSummaries = new Map();
             const getCardSummary = (project) => {
                 if (compactCards.matches && project.mobileSummary) return project.mobileSummary;
                 return getProjectSummary(project);
             };
-            const getProjectDetails = (project) => Array.isArray(project.details) ? project.details : [];
-            const getProjectImpact = (project) => Array.isArray(project.impact) ? project.impact : [];
-            const encodeProjectPayload = (project) => {
-                const summary = getProjectSummary(project);
-                const payload = {
-                    id: project.id || '',
-                    title: project.title,
-                    workType: project.workType,
-                    workPeriod: project.workPeriod,
-                    summary,
-                    details: getProjectDetails(project),
-                    impact: getProjectImpact(project),
-                    tags: project.tags || [],
-                    image: project.image,
-                    imageAlt: project.imageAlt,
-                    thumbnail: project.thumbnail,
-                    thumbnailSmall: project.thumbnailSmall,
-                    category: project.category || 'other',
-                    link: project.link || '',
-                    linkText: project.linkText || '',
-                    sourceUrl: project.sourceUrl || '',
-                    sourceText: project.sourceText || '',
-                    pdf: project.pdf || '',
-                    images: project.images || []
-                };
-                return encodeURIComponent(JSON.stringify(payload));
-            };
-
+            const getCardContext = project => compactCards.matches ? shortContext(project) : projectContext(project);
             // 1. Render Projects Page (List View)
             if (projectsList) {
                 projectsList.innerHTML = '';
@@ -276,8 +274,6 @@ const loadProjects = () => {
                 sortedProjects.forEach((project, index) => {
                     const uniqueId = `body-dyn-${index}`;
                     const summary = getCardSummary(project);
-                    const projectPayload = encodeProjectPayload(project);
-                    const safeProjectPayload = escapeHTML(projectPayload);
                     const safeCategory = escapeHTML(project.category || 'other');
                     const safeTitle = escapeHTML(project.title || '');
                     const safeSummary = escapeHTML(summary);
@@ -288,14 +284,14 @@ const loadProjects = () => {
                     const stickerText = escapeHTML(project.ribbonText || 'Published');
                     const publishedSticker = (project.published && project.showRibbon !== false) ? `<span class="published-sticker">${stickerText}</span>` : '';
                     const cardHtml = `
-                        <div data-aos="fade-up" class="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full flex flex-col md:flex-row project-card" data-category="${safeCategory}" data-project="${safeProjectPayload}" style="position:relative;">
+                        <div data-aos="fade-up" class="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full flex flex-col md:flex-row project-card" data-category="${safeCategory}" style="position:relative;">
                             ${publishedSticker}
                             <div class="w-full md:w-1/3 flex-shrink-0">
                                 <img ${coverAttributes(project, '(max-width: 768px) 94vw, 540px')} class="w-full h-full">
                             </div>
                             <div class="p-8 flex flex-col flex-1 justify-start">
                                 <div class="project-times-row">
-                                    <span class="project-work-context">${projectContext(project)}</span>
+                                    <span class="project-work-context">${escapeHTML(getCardContext(project))}</span>
                                 </div>
                                 <h3 class="text-xl font-semibold mb-2">${safeTitle}</h3>
                                 <p class="text-gray-600 card-body" id="${uniqueId}">
@@ -319,6 +315,7 @@ const loadProjects = () => {
                         </div>
                     `;
                     projectsList.insertAdjacentHTML('beforeend', cardHtml);
+                    registerProjectCard(projectsList.lastElementChild, project);
                     cardSummaries.set(projectsList.lastElementChild.querySelector('.card-body'), project);
                 });
             }
@@ -329,8 +326,6 @@ const loadProjects = () => {
                 const featuredProjects = visibleProjects;
                 featuredProjects.forEach((project) => {
                     const summary = getCardSummary(project);
-                    const projectPayload = encodeProjectPayload(project);
-                    const safeProjectPayload = escapeHTML(projectPayload);
                     const safeCategory = escapeHTML(project.category || 'other');
                     const safeTitle = escapeHTML(project.title || '');
                     const safeSummary = escapeHTML(summary);
@@ -341,12 +336,12 @@ const loadProjects = () => {
                     const stickerTextC = escapeHTML(project.ribbonText || 'Published');
                     const publishedStickerC = (project.published && project.showRibbon !== false) ? `<span class="published-sticker">${stickerTextC}</span>` : '';
                     const cardHtml = `
-                        <div class="project-card" data-aos="fade-up" data-category="${safeCategory}" data-project="${safeProjectPayload}">
+                        <div class="project-card" data-aos="fade-up" data-category="${safeCategory}">
                             ${publishedStickerC}
                             <img ${coverAttributes(project, '(max-width: 767px) 88vw, 380px')}>
                             <div class="project-card-content">
                                 <div class="project-times-row">
-                                    <span class="project-work-context">${projectContext(project)}</span>
+                                    <span class="project-work-context">${escapeHTML(getCardContext(project))}</span>
                                 </div>
                                 <h3>${safeTitle}</h3>
                                 <p>${safeSummary}</p>
@@ -362,6 +357,7 @@ const loadProjects = () => {
                         </div>
                     `;
                     projectsCarousel.insertAdjacentHTML('beforeend', cardHtml);
+                    registerProjectCard(projectsCarousel.lastElementChild, project);
                     cardSummaries.set(projectsCarousel.lastElementChild.querySelector('.project-card-content > p'), project);
                 });
                 
@@ -372,7 +368,11 @@ const loadProjects = () => {
             // A phone rotation or a change of preview width must not leave the wrong summary in place.
             compactCards.addEventListener('change', () => {
                 for (const [paragraph, project] of cardSummaries) {
-                    if (paragraph) paragraph.textContent = getCardSummary(project);
+                    if (!paragraph) continue;
+                    paragraph.textContent = getCardSummary(project);
+                    // The journal link, when there is one, follows this text.
+                    const context = paragraph.closest('.project-card').querySelector('.project-work-context');
+                    context.firstChild.textContent = getCardContext(project);
                 }
                 window.refreshProjectOverflow?.();
                 window._equalizeCarouselCards?.();
@@ -429,24 +429,6 @@ const loadProjects = () => {
     const normalizedTheme = savedTheme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', normalizedTheme);
 })();
-
-// The experience cards carry about 225KB of photos as CSS backgrounds, and
-// browsers fetch every rendered background at once. CSS withholds them while
-// #experience lacks .bg-ready; this adds the class as the reader approaches.
-// It targets the section, not the cards, because site-loader.js re-renders
-// the cards after the JSON arrives.
-document.addEventListener('DOMContentLoaded', () => {
-    const section = document.getElementById('experience');
-    if (!section) return;
-    const reveal = () => section.classList.add('bg-ready');
-    if (!('IntersectionObserver' in window)) { reveal(); return; }
-    const observer = new IntersectionObserver((entries) => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        reveal();
-        observer.disconnect();
-    }, { rootMargin: '800px 0px' });
-    observer.observe(section);
-});
 
 /* ===== INITIALIZATION ===== */
 // Initialize AOS animations
@@ -531,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!card) return;
         const cardW = card.getBoundingClientRect().width;
         const target = carousel.clientWidth > cardW * 1.7
-            ? card.offsetLeft - getVisibleCards()[0].offsetLeft
+            ? card.offsetLeft - getCards()[0].offsetLeft
             : card.offsetLeft - (carousel.clientWidth - cardW) / 2;
         const max = carousel.scrollWidth - carousel.clientWidth;
         if (carousel.scrollWidth <= carousel.clientWidth) return;
@@ -541,6 +523,21 @@ document.addEventListener('DOMContentLoaded', function() {
     // Navigation state
     let manualNav = false;
     let manualNavTimer;
+    // Keep the chosen card selected until the row has stopped moving.
+    let heldCard = null;
+    const holdSelection = (ms, card = heldCard) => {
+        heldCard = card;
+        clearTimeout(manualNavTimer);
+        manualNavTimer = setTimeout(() => {
+            const row = carousel.getBoundingClientRect();
+            const box = card?.getBoundingClientRect();
+            heldCard = null;
+            // A browser can drop a smooth scroll that starts during another one.
+            if (box && manualNav && (box.left < row.left - 5 || box.right > row.right + 5)) scrollToCard(card, 'instant');
+            manualNav = false;
+            carousel.style.scrollSnapType = '';
+        }, ms);
+    };
 
     // Navigate
     function navigate(direction) {
@@ -557,26 +554,15 @@ document.addEventListener('DOMContentLoaded', function() {
             next = curIdx - 1 < 0 ? visible.length - 1 : curIdx - 1;
         }
 
-        // When several cards fit, advance the viewport by a card on
-        // each press. Centring card two can leave the row at its start.
-        const max = carousel.scrollWidth - carousel.clientWidth;
-        const many = carousel.clientWidth > visible[0].offsetWidth * 1.7;
-        if (many && max > 5 && visible.length > 1) {
-            const step = visible[1].offsetLeft - visible[0].offsetLeft;
-            const current = Math.round(carousel.scrollLeft / step);
-            const end = Math.min(visible.length - 1, Math.round(max / step));
-            next = direction === 'right'
-                ? (current >= end ? 0 : current + 1)
-                : (current <= 0 ? end : current - 1);
-        }
+        // Select every card in turn. Near the end the row may already be fully
+        // scrolled, so the highlight moves on while the row stays in place.
         const targetCard = visible[next];
         manualNav = true;
-        clearTimeout(manualNavTimer);
             
         scrollToCard(targetCard, 'smooth');
         setActiveCard(targetCard);
             
-        manualNavTimer = setTimeout(() => { manualNav = false; }, 600);
+        holdSelection(600, targetCard);
     }
         
     // Listeners (attached once)
@@ -610,6 +596,7 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault(); hasMoved = true;
         carousel.scrollLeft = scrollLeftStart - (e.pageX - carousel.offsetLeft - startX) * 2;
     });
+    carousel.addEventListener('wheel', () => { manualNav = false; }, { passive: true });
     carousel.addEventListener('touchstart', () => {
         manualNav = false;
         carousel.style.scrollBehavior = 'auto';
@@ -632,9 +619,10 @@ document.addEventListener('DOMContentLoaded', function() {
         
     let scrollTimeout;
     carousel.addEventListener('scroll', () => {
-        if (manualNav) return;
+        if (manualNav) { holdSelection(600); return; }
         if (scrollTimeout) clearTimeout(scrollTimeout);
         scrollTimeout = setTimeout(() => {
+            if (manualNav) return;
             const idx = getActiveVisibleIndex();
             const visible = getVisibleCards();
             if (idx >= 0 && visible[idx]) setActiveCard(visible[idx]);
@@ -642,7 +630,28 @@ document.addEventListener('DOMContentLoaded', function() {
     });
         
     // Handle resize
-    window.addEventListener('resize', () => { setTimeout(snapToNearest, 100); });
+    window.addEventListener('resize', () => {
+        manualNav = true;
+        holdSelection(600);
+        setTimeout(() => {
+            // Keep the selected card. Its position alone cannot identify it when several cards fit.
+            const chosen = getVisibleCards().find(c => c.classList.contains('is-active'));
+            if (!chosen) { manualNav = false; snapToNearest(); return; }
+            manualNav = true;
+            scrollToCard(chosen);
+            holdSelection(600, chosen);
+        }, 100);
+    });
+
+    // Filtering leaves every card in its place and moves the row to the first match.
+    window.selectCarouselCard = card => {
+        manualNav = true;
+        // Greyed cards shrink, and Firefox would follow the card it had snapped to before.
+        carousel.style.scrollSnapType = 'none';
+        scrollToCard(card);
+        setActiveCard(card);
+        holdSelection(600, card);
+    };
 
     // Expose init function for dynamic content
     window.initCarousel = () => {
@@ -1275,11 +1284,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
 
                     updateItemInteractivity(item, !matches);
+                    // Greyed cards are only a backdrop, so keep them away from the keyboard and screen readers.
+                    item.inert = !matches;
                 });
 
                 // Refresh AOS after layout updates to prevent gaps
                 requestAnimationFrame(() => {
-                    if (scope.classList.contains('carousel-track')) window._equalizeCarouselCards?.();
+                    // Measure when the cards first load. Later, greyed cards keep their size
+                    // and measuring them again would interrupt the scroll.
+                    if ((filterMode !== 'soft' || !shouldScroll) && scope.classList.contains('carousel-track')) window._equalizeCarouselCards?.();
                     refreshAosVisibility();
                 });
 
@@ -1290,13 +1303,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     });
 
                     if (shouldScroll && scope.classList.contains('carousel-track') && target) {
-                        // Reset after the new card widths take effect. A single centred result
-                        // otherwise leaves an obsolete snap point in the next category.
-                        requestAnimationFrame(() => {
-                            if (target.classList.contains('is-active')) {
-                                scope.scrollTo({left: 0, behavior: 'instant'});
-                            }
-                        });
+                        window.selectCarouselCard?.(target);
                     }
 
                     // Scroll to top of list if needed (only for list view)
@@ -1378,18 +1385,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         link.setAttribute('data-reveal-text', 'Read project details');
-    };
-
-    const parseProjectPayload = (card) => {
-        if (!card) return null;
-        const rawPayload = card.getAttribute('data-project');
-        if (!rawPayload) return null;
-        try {
-            return JSON.parse(decodeURIComponent(rawPayload));
-        } catch (err) {
-            debugWarn('Unable to parse project payload', err);
-            return null;
-        }
     };
 
     const pageTitle = document.title;
@@ -1523,38 +1518,36 @@ document.addEventListener('DOMContentLoaded', function() {
         return `${baseEntry.base}${encodedPath}`;
     };
 
-    const linkifyProjectDetailReferences = (text) => {
-        const withRepoRefs = String(text || '').replace(/`([^`]+)`/g, (_match, reference) => {
-            const label = String(reference || '').trim();
-            const href = buildProjectDetailRepoUrl(decodeHTMLEntities(label));
-            if (!href) return `<code>${label}</code>`;
-            const safeHref = sanitizeUrl(href, { allowHash: false, allowMailto: false, fallback: '' });
-            if (!safeHref) return `<code>${label}</code>`;
-            return `<a href="${escapeHTML(safeHref)}" target="_blank" rel="noopener noreferrer" class="project-detail-inline-link">${label}</a>`;
-        });
-
-        // Turn bare http(s) references into links so cited live sources stay clickable.
-        // Runs after the backtick pass and skips anything already inside an href attribute.
-        return withRepoRefs.replace(/(href="[^"]*")|(https?:\/\/[^\s<>"']+)/g, (match, hrefAttr, bareUrl) => {
-            if (hrefAttr || !bareUrl) return match;
-            const trimmed = bareUrl.replace(/[.,;:)]+$/, '');
-            const trailing = bareUrl.slice(trimmed.length);
-            const safeHref = sanitizeUrl(decodeHTMLEntities(trimmed), {
-                allowHash: false,
-                allowMailto: false,
-                allowRelative: false,
-                fallback: ''
-            });
-            if (!safeHref) return match;
-            return `<a href="${escapeHTML(safeHref)}" target="_blank" rel="noopener noreferrer" class="project-detail-inline-link">${trimmed}</a>${trailing}`;
-        });
+    // Build the dialog with text nodes. Only fixed tag, icon and class names
+    // come from the template. CMS copy never becomes a fragment of HTML.
+    const addElement = (parent, tag, className, text) => {
+        const child = document.createElement(tag);
+        if (className) child.className = className;
+        if (text != null) child.textContent = text;
+        parent.append(child);
+        return child;
     };
 
-    const formatProjectDetailText = (detail) => {
-        const escaped = escapeHTML(detail || '');
-        const highlighted = escaped
-            .replace(/^([A-Z][A-Za-z ,&’-]{2,48}): /, '<strong>$1</strong> ');
-        return linkifyProjectDetailReferences(highlighted);
+    const appendProjectParagraph = (parent, text) => {
+        const paragraph = addElement(parent, 'p');
+        const heading = text.match(/^([A-Z][A-Za-z ,&’-]{2,48}): /);
+        if (heading) {
+            addElement(paragraph, 'strong', '', heading[1]);
+            text = ' ' + text.slice(heading[0].length);
+        }
+        let end = 0;
+        for (const match of text.matchAll(/`([^`]+)`|https?:\/\/[^\s<>"']+/g)) {
+            paragraph.append(text.slice(end, match.index));
+            const reference = match[1];
+            const label = reference || match[0].replace(/[.,;:)]+$/, '');
+            const href = sanitizeUrl(reference ? buildProjectDetailRepoUrl(label) : label,
+                { allowHash: false, allowMailto: false, allowRelative: false, fallback: '' });
+            if (href) externalLink(addElement(paragraph, 'a', 'project-detail-inline-link', label), href);
+            else if (reference) addElement(paragraph, 'code', '', label);
+            else paragraph.append(label);
+            end = match.index + (reference ? match[0].length : label.length);
+        }
+        paragraph.append(text.slice(end));
     };
 
     const splitProjectDetailParagraphs = (detail) => {
@@ -1571,53 +1564,79 @@ document.addEventListener('DOMContentLoaded', function() {
         return [workContextPart, currentImplementationPart].filter(Boolean);
     };
 
-    const buildImpactCards = (impact = []) => {
-        if (!impact.length) return '';
-        return impact.map(item => `
-            <div class="project-modal-impact-card">
-                <span class="impact-value">${escapeHTML(formatImpactValueDisplay(item.value))}</span>
-                <span class="impact-label">${escapeHTML(item.label || '')}</span>
-                ${item.detail ? `<span class="impact-detail">${escapeHTML(item.detail)}</span>` : ''}
-            </div>
-        `).join('');
-    };
-
-    const buildDetails = (details = [], images = []) => {
-        if (!details.length) return '<p>No additional details yet.</p>';
-        const imagesByIndex = {};
-        (images || []).forEach(img => {
-            const idx = img.afterDetail ?? -1;
-            if (!imagesByIndex[idx]) imagesByIndex[idx] = [];
-            imagesByIndex[idx].push(img);
-        });
-        const buildImg = (img) => {
-            const safeSrc = escapeHTML(sanitizeUrl(img.src || '', { allowHash: false, allowMailto: false, fallback: '' }));
-            const safeDarkSrc = sanitizeUrl(img.srcDark || '', { allowHash: false, allowMailto: false, fallback: '' });
-            const darkSrc = safeDarkSrc ? ` data-dark-src="${escapeHTML(safeDarkSrc)}"` : '';
-            const caption = img.caption ? `<figcaption class="project-detail-img-caption">${escapeHTML(img.caption)}</figcaption>` : '';
-            return `<figure class="project-detail-figure">
-                <img class="project-detail-img${safeDarkSrc ? ' has-dark-variant' : ''}" src="${safeSrc}"${darkSrc} alt="${escapeHTML(img.alt || '')}" loading="lazy" decoding="async">
-                ${caption}
-            </figure>`;
+    const appendProjectBody = (body, project) => {
+        const section = addElement(body, 'div', 'project-modal-section');
+        addElement(section, 'h4', '', 'Project details');
+        const details = addElement(section, 'div', 'project-modal-details');
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const imagePath = value => {
+            const path = String(value || '').trim();
+            return /^\/?img\/[\w .+/-]+$/i.test(path) && !path.split('/').includes('..') ? path : '';
         };
-        let html = '';
-        details.forEach((detail, i) => {
-            const paragraphs = splitProjectDetailParagraphs(detail);
-            if (!paragraphs.length) {
-                html += `<p>${formatProjectDetailText(detail)}</p>`;
-            } else {
-                paragraphs.forEach((paragraph) => {
-                    html += `<p>${formatProjectDetailText(paragraph)}</p>`;
-                });
+        if (!project.details?.length) addElement(details, 'p', '', 'No additional details yet.');
+        (project.details || []).forEach((detail, index) => {
+            for (const text of splitProjectDetailParagraphs(detail)) appendProjectParagraph(details, text);
+            for (const image of project.images || []) {
+                if (image.afterDetail !== index) continue;
+                const src = (dark && imagePath(image.srcDark)) || imagePath(image.src);
+                if (!src) continue;
+                const figure = addElement(details, 'figure', 'project-detail-figure');
+                const img = addElement(figure, 'img', 'project-detail-img');
+                Object.assign(img, {alt: image.alt || '', loading: 'lazy', decoding: 'async', src});
+                if (image.caption) addElement(figure, 'figcaption', 'project-detail-img-caption', image.caption);
             }
-            if (imagesByIndex[i]) html += imagesByIndex[i].map(buildImg).join('');
         });
-        return html;
+        if (!project.impact?.length) return;
+        const impact = addElement(body, 'div', 'project-modal-section');
+        const numbered = project.impact.some(item => /^\d[\d,]*\+$/.test(item.value));
+        addElement(impact, 'h4', '', numbered ? 'Impact' : 'At a glance');
+        const grid = addElement(impact, 'div', 'project-modal-impact-grid');
+        for (const item of project.impact) {
+            const card = addElement(grid, 'div', 'project-modal-impact-card');
+            addElement(card, 'span', 'impact-value', formatImpactValueDisplay(item.value));
+            addElement(card, 'span', 'impact-label', item.label);
+            if (item.detail) addElement(card, 'span', 'impact-detail', item.detail);
+        }
     };
 
-    const buildTags = (tags = []) => {
-        if (!tags.length) return '';
-        return tags.map(tag => `<span class="project-modal-tag">${escapeHTML(tag)}</span>`).join('');
+    const appendProjectLinks = (header, project, link, readsInPage) => {
+        const pdf = sanitizeUrl(project.pdf, { allowHash: false, allowMailto: false, fallback: '' });
+        const source = sanitizeUrl(project.sourceUrl, {
+            allowHash: false, allowMailto: false, allowRelative: false, fallback: ''
+        });
+        const hasPage = /^[a-z0-9][a-z0-9-]*$/.test(project.id || '');
+        if (!link && !pdf && !source && !hasPage) return;
+        const links = addElement(header, 'div', 'project-modal-links');
+        const action = (icon, label, suffix = '', button = false) => {
+            const control = addElement(links, button ? 'button' : 'a', 'project-modal-link' + suffix);
+            addElement(control, 'i', 'w-4 h-4').dataset.feather = icon;
+            control.append(' ');
+            if (button) addElement(control, 'span', 'case-study-label', label);
+            else control.append(label);
+            return control;
+        };
+        if (hasPage && project.demo) {
+            const demo = action('play', 'Try the demo', ' project-modal-link--demo');
+            demo.href = '/projects/' + project.id + '.html#try-it';
+            demo.dataset.umamiEvent = 'project-demo';
+            demo.dataset.umamiEventProject = project.id;
+        }
+        if (readsInPage) {
+            const toggle = action('book-open', 'Read case notes', ' project-modal-link--casestudy', true);
+            toggle.type = 'button';
+            toggle.dataset.caseStudy = link;
+            toggle.setAttribute('aria-expanded', 'false');
+        } else if (link) {
+            externalLink(action('external-link', project.linkText || 'View Publication'), link);
+        }
+        if (hasPage) {
+            const page = action('link', 'Open full page', ' project-modal-link--page');
+            page.href = '/projects/' + project.id + '.html';
+            page.dataset.umamiEvent = 'project-full-page';
+            page.dataset.umamiEventProject = project.id;
+        }
+        if (source) externalLink(action('globe', project.sourceText || 'View Live Source', ' project-modal-link--source'), source);
+        if (pdf) externalLink(action('file-text', 'Download PDF', ' project-modal-link--pdf'), pdf);
     };
 
     const syncModalDateSpacing = () => {};
@@ -1722,8 +1741,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Keep the original opener for the return animation and focus restoration.
     const captureProjectSequence = project => {
         const scope = document.querySelector('#projectsList, #projectsCarousel');
-        const cards = scope?.querySelectorAll('.project-card[data-project]:not(.fun-filter-dim,.fun-filter-hidden,[hidden])') || [];
-        const sequence = Array.from(cards, parseProjectPayload).filter(Boolean);
+        const cards = scope?.querySelectorAll('.project-card:not(.fun-filter-dim,.fun-filter-hidden,[hidden])') || [];
+        const sequence = Array.from(cards, projectForCard).filter(Boolean);
         const index = sequence.findIndex(item => item.id === project.id);
         modalState.sequence = index === -1 ? [project] : sequence;
         modalState.position = Math.max(0, index);
@@ -1771,25 +1790,8 @@ document.addEventListener('DOMContentLoaded', function() {
         content.scrollTop = 0;
         const title = project.title || 'Project details';
         document.title = title + ' | ' + pageTitle;
-        const safeTitle = escapeHTML(title);
-        const safeSummary = escapeHTML(project.summary || '');
-        const safeLinkHref = sanitizeUrl(project.link || '', { allowHash: false, allowMailto: false, fallback: '' });
-        const safePdfHref = sanitizeUrl(project.pdf || '', { allowHash: false, allowMailto: false, fallback: '' });
-        const safeLinkText = escapeHTML(project.linkText || 'View Publication');
-        const safeSourceHref = sanitizeUrl(project.sourceUrl || '', {
-            allowHash: false,
-            allowMailto: false,
-            allowRelative: false,
-            fallback: ''
-        });
-        const safeSourceText = escapeHTML(project.sourceText || 'View Live Source');
+        const safeLinkHref = sanitizeUrl(project.link, { allowHash: false, allowMailto: false, fallback: '' });
         const readsInPage = isLocalMarkdown(safeLinkHref);
-        let caseStudyControl = '';
-        if (safeLinkHref && readsInPage) {
-            caseStudyControl = `<button type="button" class="project-modal-link project-modal-link--casestudy" data-case-study="${escapeHTML(safeLinkHref)}" aria-expanded="false"><i data-feather="book-open" class="w-4 h-4"></i> <span class="case-study-label">Read case notes</span></button>`;
-        } else if (safeLinkHref) {
-            caseStudyControl = `<a href="${escapeHTML(safeLinkHref)}" target="_blank" rel="noopener noreferrer" class="project-modal-link"><i data-feather="external-link" class="w-4 h-4"></i> ${safeLinkText}</a>`;
-        }
 
         // Fetch the markdown on first open, render it in place, and keep a
         // download link for anyone who wants the file itself.
@@ -1828,63 +1830,35 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         };
 
-        content.innerHTML = `
-            <div class="project-modal-header">
-                <p class="project-work-context">${projectContext(project)}</p>
-                <div class="project-modal-hero">
-                    <div class="project-modal-image">
-                        <img ${coverAttributes(project, '(max-width: 768px) 32vw, 390px', true)}>
-                    </div>
-                    <div class="project-modal-intro">
-                        <h3 id="project-modal-title">${safeTitle}</h3>
-                    </div>
-                </div>
-                <p class="project-modal-summary">${safeSummary}</p>
-                <div class="project-modal-tags">${buildTags(project.tags)}</div>
-                ${safeLinkHref || safePdfHref || safeSourceHref ? `
-                    <div class="project-modal-links">
-                        ${caseStudyControl}
-                        ${/^[a-z0-9][a-z0-9-]*$/.test(project.id || '') ? `<a href="/projects/${project.id}.html" class="project-modal-link project-modal-link--page" data-umami-event="project-full-page" data-umami-event-project="${project.id}"><i data-feather="link" class="w-4 h-4"></i> Open full page</a>` : ''}
-                        ${safeSourceHref ? `<a href="${escapeHTML(safeSourceHref)}" target="_blank" rel="noopener noreferrer" class="project-modal-link project-modal-link--source"><i data-feather="globe" class="w-4 h-4"></i> ${safeSourceText}</a>` : ''}
-                        ${safePdfHref ? `<a href="${escapeHTML(safePdfHref)}" target="_blank" rel="noopener noreferrer" class="project-modal-link project-modal-link--pdf"><i data-feather="file-text" class="w-4 h-4"></i> Download PDF</a>` : ''}
-                    </div>
-                ` : ''}
-            </div>
-            <div class="project-modal-body" role="region" aria-labelledby="project-modal-title" tabindex="0">
-                <div class="project-modal-section">
-                    <h4>Project details</h4>
-                    <div class="project-modal-details">${buildDetails(project.details, project.images)}</div>
-                </div>
-                ${project.impact && project.impact.length ? `
-                    <div class="project-modal-section">
-                        <h4>${project.impact.some(m => /^\d[\d,]*\+$/.test(m.value)) ? 'Impact' : 'At a glance'}</h4>
-                        <div class="project-modal-impact-grid">
-                            ${buildImpactCards(project.impact)}
-                        </div>
-                    </div>
-                ` : ''}
-                ${readsInPage ? `
-                    <div class="project-modal-section project-modal-section--casestudy" hidden>
-                        <h4>A closer look</h4>
-                        <div class="project-modal-casestudy-body" aria-live="polite"></div>
-                    </div>
-                ` : ''}
-            </div>
-        `;
-        if (readsInPage) wireCaseStudyToggle(content, safeLinkHref);
-        if (typeof feather !== 'undefined') {
-            feather.replace();
+        const fragment = document.createDocumentFragment();
+        const modalHeader = addElement(fragment, 'div', 'project-modal-header');
+        const workContext = addElement(modalHeader, 'p', 'project-work-context', projectContext(project));
+        appendJournal(workContext, project);
+        const hero = addElement(modalHeader, 'div', 'project-modal-hero');
+        const cover = addElement(hero, 'div', 'project-modal-image');
+        const img = document.createElement('img');
+        Object.assign(img, coverData(project, '(max-width: 768px) 32vw, 390px', true));
+        cover.append(img);
+        const intro = addElement(hero, 'div', 'project-modal-intro');
+        addElement(intro, 'h3', '', title).id = 'project-modal-title';
+        addElement(modalHeader, 'p', 'project-modal-summary', project.summary || project.description || '');
+        const tags = addElement(modalHeader, 'div', 'project-modal-tags');
+        for (const tag of project.tags || []) addElement(tags, 'span', 'project-modal-tag', tag);
+        appendProjectLinks(modalHeader, project, safeLinkHref, readsInPage);
+        const body = addElement(fragment, 'div', 'project-modal-body');
+        body.setAttribute('role', 'region');
+        body.setAttribute('aria-labelledby', 'project-modal-title');
+        body.tabIndex = 0;
+        appendProjectBody(body, project);
+        if (readsInPage) {
+            const notes = addElement(body, 'div', 'project-modal-section project-modal-section--casestudy');
+            notes.hidden = true;
+            addElement(notes, 'h4', '', 'A closer look');
+            addElement(notes, 'div', 'project-modal-casestudy-body').setAttribute('aria-live', 'polite');
+            wireCaseStudyToggle(fragment, safeLinkHref);
         }
-        // Swap detail images for dark mode variants
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        content.querySelectorAll('.project-detail-img.has-dark-variant').forEach(img => {
-            const darkSrc = img.getAttribute('data-dark-src');
-            const lightSrc = img.src;
-            if (!img.dataset.lightSrc) img.dataset.lightSrc = lightSrc;
-            if (isDark && darkSrc) img.src = darkSrc;
-        });
-
-        const modalHeader = content.querySelector('.project-modal-header');
+        content.replaceChildren(fragment);
+        if (typeof feather !== 'undefined') feather.replace();
         syncModalDateSpacing(modalHeader);
     };
 
@@ -2033,11 +2007,13 @@ document.addEventListener('DOMContentLoaded', function() {
         modalState.returnScroll = null;
         // Fragment traversal can move the viewport after popstate. Restore only
         // the position saved by a card click, leaving other history entries alone.
+        const restoreCardScroll = () => {
+            if (!scroll || transition !== modalState.transition || !opener?.isConnected) return;
+            window.scrollTo({ ...scroll, behavior: 'instant' });
+        };
         const restoreAfterTraversal = () => {
             if (transition !== modalState.transition || !opener?.isConnected) return;
-            if (scroll) requestAnimationFrame(() => {
-                if (transition === modalState.transition) window.scrollTo({ ...scroll, behavior: 'instant' });
-            });
+            if (scroll) requestAnimationFrame(restoreCardScroll);
             // Firefox can clear focus after a reduced-motion close.
             if (!overlay.classList.contains('is-active') && document.activeElement === document.body) {
                 opener.focus({ preventScroll: true });
@@ -2097,11 +2073,24 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             modalState.backgroundInert.forEach((wasInert, element) => { element.inert = wasInert; });
             modalState.backgroundInert.clear();
+            // A late fragment scroll can undo the first frame during the morph.
+            // Restore the card once the page is unlocked, before focus returns.
+            restoreCardScroll();
             if (modalState.activeTrigger) {
                 modalState.activeTrigger.setAttribute('aria-expanded', 'false');
                 modalState.activeTrigger.focus({ preventScroll: true });
             }
             overlay.setAttribute('aria-hidden', 'true');
+            // A deep link or reload has no saved gallery position. Wait for the
+            // scroll lock to lift, then account for partial clipping and sticky UI.
+            if (!scroll && opener) requestAnimationFrame(() => {
+                if (transition !== modalState.transition || document.activeElement !== opener) return;
+                const rect = opener.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                if (rect.top < 0 || rect.bottom > innerHeight || !opener.contains(hit)) {
+                    opener.scrollIntoView({ block: 'center', behavior: 'instant' });
+                }
+            });
             modalState.activeTrigger = null;
             modalState.sourceCard = null;
             modalState.sequence = [];
@@ -2124,14 +2113,14 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.view-link').forEach((link) => {
             if (link.dataset.funRevealBound) return;
             link.dataset.funRevealBound = 'true';
-            const data = parseProjectPayload(link.closest('.project-card'));
+            const data = projectForCard(link.closest('.project-card'));
             if (data?.id) link.href = 'projects.html?project=' + encodeURIComponent(data.id);
             link.addEventListener('click', (event) => {
                 if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 const card = link.closest('.project-card') || link.closest('.project-list-card') || link.closest('#projectsList > div');
                 if (!card) return;
-                const project = parseProjectPayload(card);
+                const project = projectForCard(card);
                 if (!project) return;
                 openProjectModal(project, link);
             });
@@ -2150,7 +2139,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (event.target.closest('a, button')) return;
                     // Don't open modal for greyed-out or hidden filtered cards
                     if (card.classList.contains('fun-filter-dim') || card.classList.contains('fun-filter-hidden')) return;
-                    const project = parseProjectPayload(card);
+                    const project = projectForCard(card);
                     if (!project) return;
                     const link = card.querySelector('.view-link');
                     openProjectModal(project, link || card);
@@ -2177,7 +2166,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         const project = window.portfolioProjects?.find(item => item.id === id);
         if (project) {
-            const card = Array.from(document.querySelectorAll('.project-card')).find(element => parseProjectPayload(element)?.id === id);
+            const card = Array.from(document.querySelectorAll('.project-card')).find(element => projectForCard(element)?.id === id);
             openProjectModal(project, card?.querySelector('.view-link'));
         }
     };
