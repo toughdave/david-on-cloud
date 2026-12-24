@@ -300,17 +300,11 @@
             g.inside(smallCloud, () => [0, -40].forEach(y => g.part('arrow2', { y: y + 40 * p, x: -(y + 40 * p) * .05 })));
             g.write('tick', stroke([[398, 279], [419, 301], [461, 256]], 36), t, 1450, { draw: 420 });
         }],
-        // The lock is tried and refuses. The other sign-in goes through.
-        'systems-support-troubleshooting': [2000, (g, t) => {
-            const turn = 13 * swing(t, 0, 1150, 210, 520), pull = there(t, 40, 220, 760, 880);
-            const lock = { px: 243.5, py: 200, turn };
-            g.ctx.save();
-            g.ctx.translate(lock.px, lock.py);
-            g.ctx.rotate(turn * Math.PI / 180);
-            g.ctx.translate(-lock.px, -lock.py);
-            g.part('shackle', { py: 171, sy: 1 + .3 * pull });
-            g.part('body');
-            g.ctx.restore();
+        // The padlock springs open and swings aside. The blocked screen is let in, then the lock closes again.
+        'sign-in-padlock': [2700, (g, t) => {
+            const p = smooth(span(t, 100, 800)) - smooth(span(t, 1850, 2400));
+            g.part('open', { alpha: smooth(span(t, 700, 980)) - smooth(span(t, 2150, 2450)) });
+            g.part('f' + Math.round(13 * p));
             g.write('tick', stroke([[498, 181], [505, 188.5], [516.5, 174.5]], 13), t, 950, { draw: 400, pop: .2 });
         }],
         // The payment moves through the receipt while the fee coin flips over. The match is then ticked.
@@ -324,21 +318,11 @@
             g.part('coin', { py: 195, y: -66 * lift - 5 * hop, sy: Math.sign(face || 1) * Math.max(.12, Math.abs(face)), px: 354, turn: 10 * Math.sin(TAU * toss) });
             g.write('tick', stroke([[515, 243.5], [531, 258], [558, 226]], 17), t, 1400, { draw: 420 });
         }],
-        // The guide is read chapter by chapter, then returns to the first.
-        'Anchor-Platform-Documentation': [3000, (g, t) => {
-            const stops = [150, 950, 1750, 2500];
-            const at = stops.slice(0, 3).filter(s => t >= s).length, move = at ? glide(span(t, stops[at - 1], stops[at - 1] + 380)) : 1;
-            const now = at % 3, was = (at + 2) % 3, rows = [0, 14.8, 29.7];
-            g.part('pill', { y: mix(rows[was], rows[now], move) });
-            [0, 1, 2].forEach(i => g.part('item' + i));
-            g.inside([[173, 291], [189, 291], [189, 306.5], [173, 306.5]], () => {
-                g.part('n' + (was + 1), { y: -15 * move });
-                g.part('n' + (now + 1), { y: 15 * (1 - move) });
-            });
-            const out = 1 - span(move, 0, .4), back = span(move, .5, 1);
-            g.part('head' + (was + 1), { alpha: out, y: -5 * (1 - out) });
-            g.part('head' + (now + 1), { alpha: back, y: 6 * (1 - back) });
-            g.part('copy', { alpha: Math.max(out, back), y: back ? 6 * (1 - back) : -5 * (1 - out) });
+        // The coach guide turns over to show the client guide, then turns back.
+        'role-guides-manual': [2800, (g, t) => {
+            const p = smooth(span(t, 80, 1130)) - smooth(span(t, 1600, 2650));
+            if (p > 0) g.part('next');
+            if (p > 0 && p < 1) g.part('a' + Math.min(12, Math.max(1, Math.round(13 * p))));
         }],
         // The warning rattles for attention, then the matching record is ticked.
         'admissions-data-quality-audit': [1900, (g, t) => {
@@ -353,12 +337,17 @@
             [[146.5, 266, 154.3, 273, 170, 256.5], [499.5, 266, 507.3, 273, 523, 256.5]].forEach(([a, b, c, d, e, f], i) =>
                 g.write('tick' + i, stroke([[a, b], [c, d], [e, f]], 19), t, 1150, { draw: 400, pop: .2 }));
         }],
-        // Port lights flicker with traffic and a loose cable sways.
-        'Cisco-network-switches': [2600, (g, t) => {
-            const busy = t > 60 && t < 2350;
-            for (let i = 0; i < 24; i++) g.part('led' + i, { alpha: busy && !flicker(t, i, 105) ? 0 : 1 });
-            const sway = 17 * swing(t, 0, 2600, 900, 1200);
-            g.bend('cable', y => [sway * Math.sin(Math.PI / 2 * clamp((y - 160) / 170)), 0]);
+        // The cable comes out, so VLAN 30 goes dark and nothing answers. Once it is back in, each reply returns.
+        'switch-vlan-check': [3000, (g, t) => {
+            const out = there(t, 80, 560, 1150, 1600), linked = t < 170 || t > 1590;
+            g.part('up', { alpha: linked || (t > 1500 && flicker(t, 0, 60)) ? 1 : 0 });
+            g.part('f' + Math.round(12 * out));
+            g.part('none', { alpha: span(t, 420, 520) - span(t, 1560, 1640) });
+            [0, 1, 2, 3].forEach(i => {
+                const at = 1700 + 230 * i, gone = 1 - span(t, 200, 320);
+                g.part('row' + i, { alpha: Math.max(gone, span(t, at, at + 90)) });
+                g.part('tick' + i, { alpha: Math.max(gone, span(t, at + 90, at + 170)), px: 329.5, py: 91 + 24.4 * i, sx: 1 + .3 * Math.sin(Math.PI * span(t, at + 90, at + 330)), sy: 1 + .3 * Math.sin(Math.PI * span(t, at + 90, at + 330)) });
+            });
         }],
         // The scanner reads the whole print, top to bottom, before the match is confirmed.
         'exam-identity-check': [2600, (g, t) => {

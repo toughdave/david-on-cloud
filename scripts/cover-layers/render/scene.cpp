@@ -27,7 +27,7 @@ static M rot(F yaw, F pitch, F roll = 0) { // columns are local axes in world sp
     return {R({1, 0, 0}), R({0, 1, 0}), R({0, 0, 1})};
 }
 struct Rng { uint64_t s; F f() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return (s >> 40) * (1.f / 16777216.f); } };
-enum Mat { FLOOR, NAVY, DARK, SCREEN, PAPER, ACRYL, GLOW, ORANGE, WHITE, BLUE, STACK, CORAL, GREY };
+enum Mat { FLOOR, NAVY, DARK, SCREEN, PAPER, ACRYL, GLOW, ORANGE, WHITE, BLUE, STACK, CORAL, GREY, WOOD, CHALK, RED, TEAL, STEEL, PORTS, PAGE, SKY };
 struct Obj { int type; M m; V c, h; F r; Mat mat; int id; F R; V p[4]; V cut, cuth; }; // 0 box, 1 disc (axis z), 2 curve, 3 box with a box cut out
 static std::vector<Obj> S;
 static F sdbox(V p, V h, F r) { V q{fabsf(p.x) - h.x + r, fabsf(p.y) - h.y + r, fabsf(p.z) - h.z + r}; V o{std::max(q.x, 0.f), std::max(q.y, 0.f), std::max(q.z, 0.f)}; return len(o) + std::min(std::max(q.x, std::max(q.y, q.z)), 0.f) - r; }
@@ -61,7 +61,16 @@ static F arrowAt(V p) {
     auto face = [&](const F *q) { return m(m(q[0], q[1], x), m(q[GX], q[GX + 1], x), y); }; F d = m(face(g), face(g + GX * GY), z);
     return d;
 }
+struct Tex { int w, h; std::vector<F> d; V at(F u, F v) const { F x = cl(u) * (w - 1), y = cl(v) * (h - 1); int i = std::min((int)x, w - 2), j = std::min((int)y, h - 2); x -= i; y -= j; auto g = [&](int a, int b) { const F *q = &d[(b * w + a) * 3]; return V{q[0], q[1], q[2]}; }; return mix(mix(g(i, j), g(i + 1, j), x), mix(g(i, j + 1), g(i + 1, j + 1), x), y); } };
+// Cables, a turning page (a bent strip in x and z), the bank of ports and a padlock's shackle.
+static std::vector<V> cables[6]; static std::vector<V> leaf; static F ledUp = 1; static Tex digits;
+static F strip2(V q, F *at = nullptr, F *side = nullptr) { F d = 1e9, l = 0; for (size_t i = 0; i + 1 < leaf.size(); i++) { F ax = leaf[i].x, az = leaf[i].z, bx = leaf[i + 1].x - ax, bz = leaf[i + 1].z - az, L = hypotf(bx, bz), h = cl(((q.x - ax) * bx + (q.z - az) * bz) / (L * L)), e = hypotf(q.x - ax - bx * h, q.z - az - bz * h); if (e < d) { d = e; if (at) *at = l + h * L; if (side) *side = (q.z - az) * bx - (q.x - ax) * bz; } l += L; } return d; }
+static F portx(F x, int *i = nullptr) { int k = (int)cl(roundf((x + 1.55f) / .40f), 0, 11); if (i) *i = k; return x + 1.55f - .40f * k; }
 static F sd(const Obj &o, V p) {
+    if (o.type == 8) { F d = 1e9; auto &C = cables[(int)o.cut.x]; for (size_t i = 0; i + 1 < C.size(); i++) { V a = p - C[i], b = C[i + 1] - C[i]; F h = cl(dot(a, b) / dot(b, b)); d = std::min(d, len(a - b * h)); } return d - o.r; }
+    if (o.type == 5) { V q = o.m.to(p - o.c); F a = strip2(q) - .007f, b = fabsf(q.y) - o.h.y; return (hypotf(std::max(a, 0.f), std::max(b, 0.f)) + std::min(std::max(a, b), 0.f)) * .9f; }
+    if (o.type == 6) { V q = o.m.to(p - o.c); F e; if (q.y > .42f) e = hypotf(q.x + .40f, q.y - .42f) - .40f; else e = std::min(fabsf(q.x), fabsf(q.x + .80f)); F y = std::min(q.y + (q.x < -.4f ? .02f : .30f), 0.f); return sqrtf(e * e + q.z * q.z + y * y) - o.r; }
+    if (o.type == 7) { V q = o.m.to(p - o.c); F d = sdbox(q, o.h, o.r), x = portx(q.x); for (F y : {.12f, -.42f}) d = std::max(d, -sdbox(V{x, q.y - y, q.z - o.h.z}, {.145f, .13f, .30f}, .015f)); return d; }
     if (o.type == 4) return arrowAt(p);
     if (o.type == 2) { F d = 1e9; for (size_t i = 0; i + 1 < curve.size(); i++) { V a = p - curve[i], b = curve[i + 1] - curve[i]; F h = cl(dot(a, b) / dot(b, b)); d = std::min(d, len(a - b * h)); } return d - o.r; }
     V q = o.m.to(p - o.c);
@@ -86,7 +95,6 @@ static F hit(V o, V d, F far, int &id, int skip = -1, bool shadow = false, int i
     return -1;
 }
 static V normal(int id, V p) { auto f = [&](V q) { return id < 0 ? sdfloor(q) : sd(S[id], q); }; const F e = .0015f; return norm({f({p.x + e, p.y, p.z}) - f({p.x - e, p.y, p.z}), f({p.x, p.y + e, p.z}) - f({p.x, p.y - e, p.z}), f({p.x, p.y, p.z + e}) - f({p.x, p.y, p.z - e})}); }
-struct Tex { int w, h; std::vector<F> d; V at(F u, F v) const { F x = cl(u) * (w - 1), y = cl(v) * (h - 1); int i = std::min((int)x, w - 2), j = std::min((int)y, h - 2); x -= i; y -= j; auto g = [&](int a, int b) { const F *q = &d[(b * w + a) * 3]; return V{q[0], q[1], q[2]}; }; return mix(mix(g(i, j), g(i + 1, j), x), mix(g(i, j + 1), g(i + 1, j + 1), x), y); } };
 static Tex load(const char *f) { FILE *h = fopen(f, "rb"); int s[2]; if (!h || fread(s, 4, 2, h) != 2) exit(2); Tex t{s[0], s[1], {}}; t.d.resize(s[0] * s[1] * 3); if (fread(t.d.data(), 4, t.d.size(), h) != t.d.size()) exit(3); fclose(h); return t; }
 static Tex screen, sheet;
 static F hash(int x, int y) { uint32_t h = x * 374761393u + y * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffff) / 65535.f; }
@@ -116,14 +124,32 @@ static V trace(V o, V d, Rng &r, int *first) {
         else if (m == NAVY) { F g = noise(q.x * 3 + 9, q.y * 150 + q.z * 150); alb = {.008f, .010f, .115f}; f0 = {.07f, .11f, .62f}; al = .19f + .10f * g; V w{0, (g - .5f) * .05f, 0}; n = norm(n + S[id].m.from(w)); }
         else if (m == DARK) { alb = {.012f, .012f, .06f}; al = .3f; }
         else if (m == SCREEN) { alb = {.02f, .02f, .05f}; al = .12f; f0 = {.035f, .035f, .035f}; if (ln.z > .8f) { V c = screen.at(q.x / h.x * .5f + .5f, .5f - q.y / h.y * .5f); em = c * .80f; alb = c * .22f; } }
-        else if (m == PAPER) { alb = {.92f, .85f, .66f}; al = .6f; if (fabsf(ln.z) > .7f) { F u = q.x / h.x * .5f + .5f, v = .5f - q.y / h.y * .5f; if (ln.z > 0) alb = sheet.at(u, v); F g = .96f + .06f * noise(q.x * 60, q.y * 60); alb = alb * g; } }
+        else if (m == PAPER) { alb = {.92f, .85f, .66f}; al = .6f; if (fabsf(ln.z) > .7f) { F u = q.x / h.x * .5f + .5f, v = .5f - q.y / h.y * .5f; if (ln.z > 0) alb = id >= 0 && S[id].id == 301 ? screen.at(u, v) : sheet.at(u, v); F g = .96f + .06f * noise(q.x * 60, q.y * 60); alb = alb * g; } }
         else if (m == STACK) { F g = noise(q.x * 1.2f + 40 * (fabsf(ln.x) > .5f), q.y * 95); alb = fabsf(ln.y) > .7f ? V{.86f, .80f, .72f} : V{.84f, .76f, .65f} * (.55f + .5f * g); al = .7f; }
         else if (m == GLOW) { em = V{.0f, .62f, .60f} * (.45f + .8f * powf(fabsf(dot(n, d)), 2.5f)); alb = {.02f, .42f, .45f}; al = .1f; }
         else if (m == ORANGE) { alb = {.95f, .27f, .05f}; al = .22f; }
         else if (m == CORAL) { F g = noise(p.x * 21 + p.z * 14, p.y * 21) + noise(p.x * 40 - p.z * 27, p.y * 40 + 7); alb = V{.97f, .15f, .075f} * (.94f + .06f * g) * (.86f + .16f * cl(.35f - n.x) + .05f * p.y); em = V{.42f, .22f, .16f} * powf(cl(n.y), 1.5f) + V{.05f, .02f, .015f} * cl(-n.x); al = .36f; f0 = {.075f, .05f, .05f}; n = norm(n + V{g - 1, noise(p.y * 40, p.x * 40) - .5f, 0} * .06f); }
         else if (m == BLUE) { F g = .95f + .08f * noise(p.x * 40, p.y * 40); alb = V{.022f, .045f, .42f} * g; al = .4f; }
+        else if (m == CHALK) { alb = {.02f, .09f, .08f}; al = .7f; f0 = {.02f, .02f, .02f}; if (ln.z > .8f) alb = screen.at(q.x / h.x * .5f + .5f, .5f - q.y / h.y * .5f); }
+        else if (m == WOOD) { bool up = h.y > h.x; F u = up ? q.y : q.x, w = up ? q.x : q.y, g = noise(u * 1.3f + 7, (w + q.z) * 26) * .6f + noise(u * 5, (w + q.z) * 70) * .4f; alb = mix({.30f, .115f, .035f}, {.62f, .29f, .10f}, g); al = .38f; }
+        else if (m == STEEL) { alb = {.10f, .10f, .13f}; f0 = {.72f, .70f, .78f}; al = .26f; }
+        else if (m == SKY) { alb = {.04f, .20f, .62f}; al = .32f; }
+        else if (m == PAGE) { F u = 0, w = 0; strip2(q, &u, &w); u /= h.x; F y = .5f - q.y / h.y * .5f; alb = (w > 0 ? digits.at(u, y) : screen.at(1 - u, y)); al = .6f; }
+        else if (m == PORTS) {
+            alb = {.012f, .016f, .14f}; f0 = {.06f, .09f, .42f}; al = .25f; int k; F x = portx(q.x, &k); bool face = ln.z > .8f && q.z > h.z - .01f;
+            if (q.z > h.z - .7f && !face && fabsf(q.x) < h.x - .1f && fabsf(q.y) < h.y - .05f) { alb = {.015f, .015f, .03f}; f0 = {.03f, .03f, .03f}; if (ln.y > .7f && fabsf(x) < .11f && fmodf(x + 1, .036f) < .018f) { alb = {.75f, .42f, .10f}; f0 = {.7f, .45f, .15f}; } }
+            if (face) {
+                if (q.x > -1.83f && q.x < 3.13f && q.y > -.62f && q.y < .39f) { alb = {.30f, .32f, .42f}; f0 = {.05f, .05f, .06f}; al = .35f; }
+                if (k >= 8 && q.x > 1.45f && q.x < 3.05f && q.y > -.60f && q.y < .37f) alb = {.86f, .74f, .50f};
+                for (F y : {.31f, -.23f}) if (fabsf(x) < .085f && fabsf(q.y - y) < .036f) { bool g = k >= 8; V c = g && ledUp < .5f ? V{1.0f, .10f, .05f} : V{.10f, 1.0f, .25f}; em = c * 1.1f; alb = c * .2f; }
+                F u = (q.x + 3.22f) / 1.18f, v = (.12f - q.y) / .42f; if (u > 0 && u < 1 && v > 0 && v < 1 && u * .53f < .30f) alb = mix(alb, {.95f, .95f, .95f}, sheet.at(u * .53f * 1.0f, v).x);
+                u = (q.x - 1.88f) / .74f; v = (.70f - q.y) / .30f; if (u > 0 && u < 1 && v > 0 && v < 1) alb = mix(alb, {.98f, .95f, .92f}, sheet.at(.478f + u * .333f, .12f + v * .76f).x);
+            } }
+        else if (m == RED) { alb = {.90f, .13f, .075f}; al = .3f; }
+        else if (m == TEAL) { alb = {.02f, .46f, .44f}; al = .3f; }
         else if (m == GREY) { alb = {.42f, .42f, .50f}; al = .9f; f0 = {.0f, .0f, .0f}; }
         else if (m == WHITE) { alb = {.82f, .80f, .84f}; al = .3f; }
+        if (id >= 0 && S[id].id > 200 && S[id].id < 210 && ln.z > .8f) { F y = (h.y - q.y - .10f) / .52f, x = q.x / .52f + .5f; if (x > 0 && x < 1 && y > 0 && y < 1) alb = mix(alb, {.93f, .92f, .88f}, digits.at((x + S[id].id - 201) / 3, y).x); }
         if (m == ACRYL) {
             F c = fabsf(dot(n, d)), fr = .04f + .96f * powf(1 - c, 5); bool edge = fabsf(ln.z) < .75f;
             if (edge) { C = C + T * V{.05f, .85f, .85f} * .75f; T = T * V{.25f, .7f, .72f}; }
@@ -160,6 +186,46 @@ int main(int argc, char **v) {
         reachS = atof(arrow); headS = .50f + .50f * ease((reachS - .34f) / .36f); size_t i = 0; while (i + 2 < curve.size() && along[i + 1] < reachS) i++; F h = (reachS - along[i]) / (along[i + 1] - along[i]); tipP = mix(curve[i], curve[i + 1], h);
         auto tang = [&](size_t j) { return norm(curve[std::min(j + 1, curve.size() - 1)] - curve[j ? j - 1 : 0]); }; tipT = norm(mix(tang(i), tang(i + 1), h));
         if (!bare) { Obj q{4, rot(0, 0), {.9f, 1.3f, 1.7f}, {}, 0, CORAL, 1, 3.2f, {}, {}, {}}; S.push_back(q); }
+    } else if (getenv("SWITCH")) { // a rack switch; the cable in the VLAN 30 bank comes out as SWITCH goes from 0 to 1
+        F out = atof(getenv("SWITCH")); ledUp = getenv("DOWN") ? 0 : 1; eye = {0, 5.0f, 15.3f}; look = {0, 2.22f, 0}; tn = tanf(.2175f);
+        M b = rot(.10f, 0); V c{0, .80f, 0}; { Obj q{7, b, c, {3.5f, .72f, 1.4f}, .07f, PORTS, 100, 4.1f, {}, {}, {}}; S.push_back(q); }
+        for (F x : {-2.9f, 2.9f}) add(0, at(b, c, {x, -.76f, 1.0f}), {.3f, .07f, .2f}, .03f, DARK, b);
+        M mm = rot(-.10f, -.04f); V mc{-1.0f, 3.62f, -2.3f}; add(3, mc, {2.75f, 1.66f, .16f}, .12f, NAVY, mm); S.back().cut = {0, .05f, .16f}; S.back().cuth = {2.55f, 1.47f, .07f}; add(0, at(mm, mc, {0, .05f, .08f}), {2.54f, 1.467f, .02f}, .01f, SCREEN, mm); add(0, {mc.x, 1.1f, -2.6f}, {.45f, 1.1f, .09f}, .06f, NAVY, mm);
+        int cols[] = {1, 4, 10}; Mat cm[] = {TEAL, WHITE, RED}; V end[] = {{-4.6f, .12f, 4.4f}, {-1.4f, .12f, 5.0f}, {4.4f, .12f, 4.6f}};
+        for (int i = 0; i < 3; i++) { F o = i == 2 ? out : 0; if (i == 2 && bare) continue;
+            V k = at(b, c, {-1.55f + .40f * cols[i] + .25f * o, -.42f + .22f * o, 1.4f + 1.15f * o}); M pm = rot(.10f + .22f * o, -.10f * o); V ax = pm.from({0, 0, 1});
+            add(0, k + ax * .02f, {.125f, .10f, .24f}, .02f, WHITE, pm); add(0, k + ax * .36f, {.135f, .125f, .16f}, .05f, cm[i], pm);
+            V p0 = k + ax * .45f, p1 = p0 + ax * 1.0f, p3 = end[i], p2 = p3 + V{-(p3.x - p0.x) * .45f, 0, -1.2f}; for (int j = 0; j <= 26; j++) { F t = j / 26.f, u = 1 - t; V p = p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t); p.y = std::max(p.y, .10f); cables[i].push_back(p); }
+            Obj q{8, rot(0, 0), (p0 + p3) * .5f, {}, .085f, cm[i], 100, len(p3 - p0) * .62f + .5f, {}, {(F)i, 0, 0}, {}}; S.push_back(q); }
+        add(1, {4.0f, 4.1f, -4.6f}, {2.3f, 2.3f, .10f}, .05f, BLUE); add(1, {-5.9f, 3.4f, -4.4f}, {2.1f, 2.1f, .08f}, .04f, ACRYL);
+    } else if (getenv("MANUAL")) { // an open manual; the leaf turns from right to left as MANUAL goes from 0 to 1
+        F turn = atof(getenv("MANUAL")); if (getenv("LEAF")) digits = load(getenv("LEAF")); eye = {0, 5.6f, 15.2f}; look = {.02f, 2.02f, 0}; tn = tanf(.198f);
+        M b = rot(.06f, -.62f); V c{-.35f, 2.28f, .1f}; const F w = 1.52f, h = 1.88f;
+        add(0, at(b, c, {0, 0, -.16f}), {2 * w + .20f, h + .14f, .05f}, .04f, NAVY, b); for (F k : {-1.f, 1.f}) { add(0, at(b, c, {k * (w + .015f), 0, -.03f}), {w, h, .085f}, .03f, STACK, b); add(0, at(b, c, {k * (w + .015f), 0, .062f}), {w - .01f, h - .01f, .008f}, .006f, PAPER, b, k < 0 ? 301 : 302); }
+        Mat tb[] = {RED, TEAL, ORANGE, SKY}; for (int i = 0; i < 4; i++) add(0, at(b, c, {2 * w + .16f, 1.38f - .78f * i, .0f}), {.26f, .30f, .03f}, .025f, tb[i], b);
+        for (int i = 0; i < 7; i++) add(1, at(b, c, {0, -1.5f + .5f * i, .08f}), {.10f, .10f, .05f}, .04f, STEEL, rot(0, 1.5708f - .62f));
+        if (turn > 0 && turn < 1) { F th = 3.14159f * turn, x = 0, z = 0; leaf.push_back({0, 0, 0}); for (int i = 0; i < 16; i++) { F u = (i + .5f) / 16, a = th - .95f * sinf(th) * (u - .12f); x += cosf(a) * 2 * w / 16; z += sinf(a) * 2 * w / 16; leaf.push_back({x, 0, z}); } Obj q{5, b, at(b, c, {.0f, 0, .085f}), {2 * w, h - .02f, .1f}, 0, PAGE, 100, 3.7f, {}, {}, {}}; S.push_back(q); }
+        M sm = rot(.06f, 0); add(0, {c.x, .5f, -.75f}, {1.9f, .5f, .45f}, .08f, NAVY, sm); add(0, at(b, c, {0, -h - .22f, .12f}), {2.2f, .08f, .30f}, .05f, NAVY, b); add(0, {c.x, .12f, .65f}, {2.5f, .12f, 1.5f}, .08f, NAVY, sm);
+        M ck = rot(-.22f, -.10f); V k{3.66f, .73f, 1.95f}; add(1, k, {.66f, .66f, .14f}, .06f, TEAL, ck);
+        add(0, at(ck, k, {-.185f, -.11f, .155f}), {.215f, .068f, .05f}, .035f, WHITE, rot(-.22f, -.10f, -.80f)); add(0, at(ck, k, {.105f, .045f, .155f}), {.365f, .068f, .05f}, .035f, WHITE, rot(-.22f, -.10f, .92f));
+        add(1, {-4.2f, 3.9f, -4.4f}, {2.4f, 2.4f, .10f}, .05f, BLUE); add(1, {5.0f, 4.4f, -4.4f}, {2.1f, 2.1f, .08f}, .04f, ACRYL);
+    } else if (getenv("LOCK")) { // a padlock on a clear ground, opening as LOCK goes from 0 to 1
+        F u = atof(getenv("LOCK")), lift = .30f * ease(u / .35f), sw = 2.35f * ease((u - .25f) / .75f); eye = {0, 3.45f, 22}; look = {0, 2.02f, 0}; tn = .174f; catcher = true;
+        M b = rot(.22f, -.04f); V c{-.66f, 1.92f, .55f};
+        if (!bare) { add(0, c, {.80f, .62f, .26f}, .15f, RED, b, 1); add(1, at(b, c, {0, .09f, .26f}), {.15f, .15f, .02f}, .015f, DARK, b, 1); add(0, at(b, c, {0, -.16f, .26f}), {.065f, .20f, .02f}, .015f, DARK, b, 1);
+            Obj q{6, rot(.22f + sw, -.04f), at(b, c, {.40f, .60f + lift, 0}), {}, .115f, STEEL, 1, 1.6f, {}, {}, {}}; S.push_back(q); }
+    } else if (getenv("LESSON")) { digits = load("digits.rgb"); // chalkboard on an easel, a marked exercise book and three steps
+        eye = {0, 6.1f, 15.2f}; look = {.02f, 2.18f, 0}; tn = tanf(.222f);
+        M b = rot(.13f, -.10f); V c{-.95f, 3.05f, -.9f}; auto wood = [&](V p, V h, M m) { add(0, p, h, .05f, WOOD, m); };
+        add(0, c, {3.02f, 1.88f, .06f}, .02f, CHALK, b);
+        for (F k : {-1.f, 1.f}) { wood(at(b, c, {0, k * 1.98f, .03f}), {3.24f, .13f, .13f}, b); wood(at(b, c, {k * 3.12f, 0, .03f}), {.13f, 2.08f, .13f}, b); wood(at(b, c, {k * 2.2f, -1.25f, -.22f}), {.12f, 2.0f, .09f}, b); }
+        wood(at(b, c, {0, -2.10f, .24f}), {2.3f, .05f, .20f}, b);
+        { M k = rot(1.75f, 0); add(1, at(b, c, {-1.5f, -1.98f, .30f}), {.065f, .065f, .30f}, .02f, WHITE, k); add(1, at(b, c, {-.7f, -1.98f, .30f}), {.065f, .065f, .22f}, .02f, RED, k); add(0, at(b, c, {1.1f, -1.96f, .26f}), {.36f, .09f, .14f}, .03f, NAVY, b); }
+M st = rot(-.30f, 0); Mat cs[] = {RED, ORANGE, TEAL}; for (int i = 0; i < 3; i++) { F h = .36f + .36f * i; add(0, V{3.0f, h, 1.0f} + st.from({-1.05f + 1.05f * i, 0, 0}), {.52f, h, .80f}, .06f, cs[i], st, 201 + i); }
+        M bk = rot(.24f, 0), pg = rot(.24f, -1.02f); V t{-2.85f, 0, 1.75f};
+        add(0, t + V{.05f, .15f, -.15f}, {1.12f, .15f, .78f}, .04f, NAVY, bk); add(0, t + V{-.02f, .43f, -.25f}, {1.0f, .13f, .62f}, .04f, RED, rot(.16f, 0));
+        add(0, t + V{.05f, .72f, .30f}, {.92f, 1.17f, .035f}, .02f, NAVY, pg); add(0, t + V{.05f, .72f, .30f} + pg.from({0, 0, .045f}), {.88f, 1.12f, .02f}, .01f, PAPER, pg);
+        add(1, {3.4f, 3.6f, -4.2f}, {2.7f, 2.7f, .10f}, .05f, BLUE); add(1, {-5.6f, 4.6f, -4.4f}, {2.0f, 2.0f, .08f}, .04f, ACRYL);
     } else {
     // Monitor
     add(3, mc, {2.5f, 1.62f, .17f}, .13f, NAVY, mm); S.back().cut = {0, .07f, .17f}; S.back().cuth = {2.28f, 1.36f, .07f};
@@ -183,7 +249,7 @@ int main(int argc, char **v) {
     { Obj q{2, rot(0, 0), (a + d) * .5f, {}, .085f, GLOW, 100, 2.4f, {}, {}, {}}; S.push_back(q); }
     sq[0] = at(sc, s, {-1.23f, -.06f, .98f}); sq[1] = at(sc, s, {.87f, -.06f, .98f}); }
     V ld = norm(V{.35f, -.75f, -.55f}); L[0] = {{-4.6f, 9.5f, 6.8f}, ld, 2.3f, {8.0f, 7.2f, 5.9f}}; L[1] = {{9.f, 5.f, 3.5f}, norm(V{-.85f, -.35f, -.35f}), 1.8f, {2.2f, 1.3f, 2.6f}};
-    if (arrow) { L[0].e = V{17.f, 14.5f, 12.f}; L[1].e = V{5.f, 3.f, 3.f}; }
+    if (arrow || getenv("LOCK")) { L[0].e = V{17.f, 14.5f, 12.f}; L[1].e = V{5.f, 3.f, 3.f}; }
     V fw = norm(look - eye), rt = norm(cross(fw, {0, 1, 0})), up = cross(rt, fw); 
     auto proj = [&](V p) { V q = p - eye; F z = dot(q, fw); printf("%.2f,%.2f ", (dot(q, rt) / z / tn / 1.5f + 1) * 300, (1 - dot(q, up) / z / tn) * 200); };
     if (!strcmp(v[1], "-")) {

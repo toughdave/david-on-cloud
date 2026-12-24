@@ -241,45 +241,6 @@ def f(c):
     c.peel('lamp', ell(475.5, 146, 11, 12), thr=70, halo=6)
     for i, y in enumerate((183, 194.5, 206)): c.peel('bar%d' % i, line([(470, y), (480.5, y - .3)], 12) & rect(455, y - 5.7, 40, 11.4), thr=60, halo=6)
 
-@cover('Cisco-network-switches')
-def f(c):
-    hsv = cv2.cvtColor(c.src.astype(np.uint8), cv2.COLOR_BGR2HSV); yel = cv2.inRange(hsv, (14, 110, 110), (34, 255, 255)) > 0
-    g = c.src.max(2); n = 0
-    def leds(y, x0, x1):
-        nonlocal n
-        strip = cv2.GaussianBlur(c.src, (0, 0), 1.5)[int((y - 2) * K):int((y + 3) * K), x0 * K:x1 * K].max(2).max(0); x = 3
-        while x < len(strip) - 3:
-            if strip[x] == strip[max(0, x - 8):x + 9].max() and strip[x] > strip[max(0, x - 9):x + 10].min() + 40 and strip[x] > 165:
-                p = x0 + x / K; r = ell(p, y + .4, 3.6, 4.2)
-                if not (yel & ell(p, y, 3)).any() or True: c.peel('led%d' % n, r, fill=smooth(c.base, r, grain=False) * .85, thr=40, halo=3, low=8); n += 1
-                x += 9
-            x += 1
-    leds(217, 318, 372); leds(217, 388, 480); leds(158.5, 435, 478); print('leds', n)
-    path = [(367, 163), (375, 185), (383, 215), (393, 250), (403, 285), (413, 318), (424, 355), (441, 401)]
-    r = line(path, 17) & rect(0, 160, 600, 240)
-    core = grow(yel & line(path, 14) | line([(412.5, 312), (424, 352)], 9), .6)
-    core = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) > 0
-    c.peel('cable', r, fill=slant(c.base, r, 0, 0, 0, 400), core=core, halo=2, edge=.5)
-
-@cover('Anchor-Platform-Documentation')
-def f(c):
-    pill = rect(38.5, 320.5, 113.5, 15.5)
-    for i, y in enumerate((328, 342.8, 357.7)):
-        r = rect(41, y - 5, 80, 10.4); c.peel('item%d' % i, r, thr=40, halo=2, edge=.3, low=4)
-    c.peel('pill', grow(pill, 1.2), core=grow(pill, -.4), halo=2, low=3)
-    r = rect(176, 293.5, 11, 10); col = c.src[r].reshape(-1, 3); col = col[col.sum(1).argsort()[-12:]].mean(0); c.peel('n1', r, thr=40, halo=2)
-    r = rect(171, 310, 325, 22); c.peel('head1', r, thr=60, halo=2); ys, xs = np.nonzero(c.items[-1][1][..., 3] > 128); print('head', xs.min() / K, xs.max() / K, ys.min() / K, ys.max() / K)
-    soften = lambda a: cv2.resize(cv2.resize(a, (680, 480), interpolation=cv2.INTER_AREA), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
-    f1 = ImageFont.truetype(FONT + 'DejaVuSans-Bold.ttf', 300); kx = (xs.max() - xs.min()) / K / f1.getlength('What The Anchor Coach platform is'); ky = kx * 1200 / 680 / (800 / 480)
-    ky = kx * (800 / 480) / (1200 / 680)
-    def put(name, s, x, base, kx, ky, col):
-        im = Image.new('L', (int(f1.getlength(s)) + 20, 420)); ImageDraw.Draw(im).text((0, 300), s, 255, f1, anchor='ls')
-        c.items.append((name, flat(soften(place(np.array(im) / 255., x, base - 300 * ky, im.width * kx, 420 * ky)), col)))
-    base = 326.6
-    put('+head2', 'Platform map', 172.6, base, kx, ky, (12, 8, 8)); put('+head3', 'Role-based manuals', 172.6, base, kx, ky, (12, 8, 8))
-    k2 = 8.6 / f1.getlength('01'); put('+n2', '02', 177, 301.4, k2, k2, col); put('+n3', '03', 177, 301.4, k2, k2, col)
-    c.peel('copy', rect(170, 335, 390, 52), thr=60, halo=2, low=4)
-
 @cover('operational-reporting-automation-pipeline')
 def f(c):
     A = np.float32([(387, 121), (451, 74.5), (514, 91.5), (455, 141.5)]); B = np.float32([(196.5, 216.5), (279.5, 157.5), (353, 178), (270, 242)]); D = np.float32([(69.5, 306), (159, 224), (234, 249), (155, 334.5)])

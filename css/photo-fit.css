@@ -19,22 +19,13 @@ body .project-modal-card .project-modal-image {
     height: auto;
 }
 
-/* Crop only the documentation site's top chrome on its 3:2 thumbnails.
-   The full guide remains visible in the dialog and on its case page. */
-#main-content #projects #projectsList .project-card img[src*="Anchor-Platform-Documentation"],
-#main-content #projectsCarousel .project-card > img[src*="Anchor-Platform-Documentation"] {
-    object-fit: cover;
-    object-position: center bottom;
-}
-
-/* Compact cards use a wider picture. Generated covers can lose a sliver at the top and bottom. Screenshots cannot. */
+/* Compact cards use a wider picture. The covers can lose a sliver at the top and bottom. */
 @media (max-width: 1099px) {
-    #main-content #projects #projectsList .project-card img:not([src*="Anchor-Platform-Documentation"],[src*="Cisco"]),
-    #main-content #projects #projectsCarousel .project-card > img:not([src*="Anchor-Platform-Documentation"],[src*="Cisco"]) {
+    #main-content #projects #projectsList .project-card img,
+    #main-content #projects #projectsCarousel .project-card > img {
         object-fit: cover;
         height: auto;
         aspect-ratio: 16 / 9;
     }
-    #main-content #projects #projectsList .project-card img:not([src*="Anchor-Platform-Documentation"],[src*="Cisco"]) { height: 100%; aspect-ratio: auto; }
-    #main-content #projects #projectsList .project-card img[src*="Anchor-Platform-Documentation"] { object-position: center 72%; }
+    #main-content #projects #projectsList .project-card img { height: 100%; aspect-ratio: auto; }
 }

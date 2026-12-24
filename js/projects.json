@@ -125,8 +125,9 @@
         "Quality Assurance"
       ],
       "id": "role-based-documentation-system",
-      "image": "/img/projects/web/Anchor-Platform-Documentation.jpg",
-      "thumbnail": "/img/projects/web/Anchor-Platform-Documentation-web.webp",
+      "image": "/img/projects/covers/role-guides-manual.jpg",
+      "thumbnail": "/img/projects/covers/role-guides-manual-web.webp",
+      "thumbnailSmall": "/img/projects/covers/role-guides-manual-720.webp",
       "category": "support",
       "posted": "2026-07-29T01:34:25.000Z",
       "link": "docs/case-studies/role-based-documentation-system.md",
@@ -137,7 +138,7 @@
       "workPeriod": "Sept 2025 – Sept 2026",
       "pageTitle": "Role-based documentation for Anchor Coaching",
       "galleryOrder": 9,
-      "imageAlt": "Anchor Coach operating guide with a chapter index and separate instructions for each role."
+      "imageAlt": "An open manual lists its chapters on the left page and shows the coach guide on the right, with a coloured tab for each role."
     },
     {
       "details": [
@@ -374,8 +375,9 @@
       "link": "docs/case-studies/cisco-catalyst-3850-troubleshooting-phase-1.md",
       "linkText": "Read the case notes",
       "id": "cisco-catalyst-3850-troubleshooting-lab",
-      "image": "/img/projects/networking/cisco-catalyst-3850-troubleshooting-lab/Cisco-network-switches.png",
-      "thumbnail": "/img/projects/networking/cisco-catalyst-3850-troubleshooting-lab/Cisco-network-switches-web.webp",
+      "image": "/img/projects/covers/switch-vlan-check.jpg",
+      "thumbnail": "/img/projects/covers/switch-vlan-check-web.webp",
+      "thumbnailSmall": "/img/projects/covers/switch-vlan-check-720.webp",
       "images": [
         {
           "src": "/img/projects/networking/cisco-catalyst-3850-troubleshooting-lab/Cisco-switch-router.jpg",
@@ -407,7 +409,7 @@
       "workType": "Home lab",
       "workPeriod": "Personal practice",
       "pageTitle": "Troubleshooting a Cisco Catalyst 3850 switch",
-      "imageAlt": "Patch cables connected to a rack-mounted Cisco switch with illuminated port indicators.",
+      "imageAlt": "A network switch marked 3850 has a cable in its VLAN 30 ports, below a screen that lists four ping replies.",
       "galleryOrder": 12
     },
     {
@@ -1105,14 +1107,14 @@
       "link": "docs/case-studies/systems-support-troubleshooting.md",
       "linkText": "Read the case notes",
       "id": "systems-support-troubleshooting",
-      "image": "/img/projects/covers/systems-support-troubleshooting.jpg",
-      "thumbnail": "/img/projects/covers/systems-support-troubleshooting-web.webp",
+      "image": "/img/projects/covers/sign-in-padlock.jpg",
+      "thumbnail": "/img/projects/covers/sign-in-padlock-web.webp",
       "category": "systems",
       "posted": "2025-09-06T05:25:18.056Z",
       "workType": "Employer work",
       "workPeriod": "FUTA 2021–2023",
-      "thumbnailSmall": "/img/projects/covers/systems-support-troubleshooting-720.webp",
-      "imageAlt": "Two computers show a blocked sign-in on one screen and a successful sign-in on the other.",
+      "thumbnailSmall": "/img/projects/covers/sign-in-padlock-720.webp",
+      "imageAlt": "A padlock blocks the sign-in on one computer while the other shows a successful sign-in.",
       "pageTitle": "Restoring Microsoft 365 sign-in on Macs with Intune and Entra ID",
       "galleryOrder": 7
     },

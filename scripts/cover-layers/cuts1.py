@@ -102,18 +102,6 @@ def f(c):
     page = poly((262, 158), (421, 141), (421, 214), (262, 214)) & ~grow(t, 1)
     c.peel('tick', t, fill=lambda i, m: clone(i, m, 83.5, -7.5, 4), core=None, thr=60, halo=5); c.whole('tick')
 
-@cover('systems-support-troubleshooting')
-def f(c):
-    region = grow(poly((224, 169), (263, 169), (265, 203), (223, 203)), 3) | line([(231, 174), (231, 162), (236, 153), (243, 150), (250, 153), (255, 162), (255, 174)], 12) | poly((231, 174), (231, 160), (243, 150), (255, 160), (255, 174))
-    # The shoulder behind the lock mirrors the one on the left.
-    sh = ell(198.6, 193, 43.5, 46) & rect(140, 100, 120, 92.4)
-    P = zones(c.base, region, [sh, ~sh])
-    c.peel('body', grow(poly((224, 169.4), (263, 169.4), (265, 203), (223, 203)), 2.4) & rect(200, 169, 100, 60), fill=P, core=None, thr=45, halo=3)
-    c.items[-1][1][..., 3][ell(243.6, 182.6, 3.5) | poly((242.2, 184), (245, 184), (246, 194.5), (241.6, 194.5))] = 0
-    c.peel('shackle', region & rect(200, 140, 100, 29), fill=P, thr=45, halo=2)
-    c.peel('rest', region, fill=P, core=np.zeros((H, W), bool), halo=1); c.items.pop()
-    c.peel('tick', line([(498, 181), (505, 188.5), (516.5, 174.5)], 12), thr=50)
-
 @cover('routing-vpn-basics-lab')
 def f(c):
     paths = {'a': [(222, 119.2), (232, 116.8), (241.5, 114.7), (252, 113), (262, 111.8)], 'b': [(336, 110.8), (347, 112), (357, 114), (367, 116.4), (378, 120)],
