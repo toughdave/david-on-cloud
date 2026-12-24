@@ -12,6 +12,24 @@ function orderedProjects(gallery) {
         (a[rank] || Infinity) - (b[rank] || Infinity) || (gallery ? Date.parse(b.posted) - Date.parse(a.posted) : 0));
 }
 
+// Wait until the row, its cards and their fade have been still for a moment.
+// A fixed pause fails on a busy computer and says nothing about the site.
+async function settled(row) {
+    await row.evaluate(el => new Promise((resolve, reject) => {
+        const read = () => [...el.querySelectorAll('.project-card')].map(card =>
+            Math.round(card.getBoundingClientRect().left) + card.className + getComputedStyle(card).opacity).join();
+        const began = performance.now();
+        let last = read(), since = began, frames = 0;
+        requestAnimationFrame(function look(now) {
+            const state = read();
+            if (state !== last) { last = state; since = now; frames = 0; }
+            if (now - since > 350 && ++frames > 12) return resolve();
+            if (now - began > 8000) return reject(Error('The project row did not come to rest'));
+            requestAnimationFrame(look);
+        });
+    }));
+}
+
 async function verify(browser, base, width, height, route) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     const errors = [];
@@ -29,7 +47,7 @@ async function verify(browser, base, width, height, route) {
     const check = async (p, index, size) => {
         const uri = new URL(start);
         uri.searchParams.set('project', p.id);
-        assert.equal(page.url(), uri.href);
+        await page.waitForURL(uri.href);
         assert.equal(await modal.locator('h3').innerText(), p.title);
         assert.equal(await page.title(), p.title + ' | ' + pageTitle);
         assert.equal(await modal.getByRole('dialog', { name: p.title, exact: true }).count(), 1);
@@ -106,7 +124,7 @@ async function verify(browser, base, width, height, route) {
             await check(subset.at(-1), size - 1, size);
             await page.goBack();
             await modal.waitFor({ state: 'hidden' });
-            assert.equal(page.url(), start);
+            await page.waitForURL(start);
         }
     }
     await page.goto(start.replace('#projects', '&project=' + projects[0].id + '#projects'));
@@ -114,7 +132,7 @@ async function verify(browser, base, width, height, route) {
     await check(projects[1], 1, projects.length);
     await modal.locator('.project-modal-close').click();
     await modal.waitFor({ state: 'hidden' });
-    assert.equal(page.url(), start);
+    await page.waitForURL(start);
     assert.equal(await page.title(), pageTitle);
     assert.deepEqual(errors, []);
     console.log('Passed', route, width, filters.join(', '));
@@ -204,7 +222,7 @@ async function verifyGalleryEntry(browser, base, width, height, reducedMotion) {
         await page.evaluate(() => document.fonts.ready);
         if (step) {
             await page.keyboard.press('ArrowRight');
-            assert.equal(page.url(), start + '&project=' + encodeURIComponent(projects[0].id));
+            await page.waitForURL(start + '&project=' + encodeURIComponent(projects[0].id));
         }
         await close.click();
         await finish(opener, step ? 'Direct step then close' : 'Direct close');
@@ -270,7 +288,7 @@ async function verifyCarousel(browser, base, reducedMotion) {
                 });
                 await action();
                 // Wait past the smooth scroll. A late scroll event must not change the choice.
-                await page.waitForTimeout(reducedMotion === 'reduce' ? 200 : 900);
+                await settled(row);
                 if (tracing) {
                     const { travel, stride } = await row.evaluate(el => {
                         cancelAnimationFrame(el.sample);
@@ -285,14 +303,14 @@ async function verifyCarousel(browser, base, reducedMotion) {
             }
         };
         await page.keyboard.press('ArrowRight');
-        await page.waitForTimeout(900);
+        await settled(row);
         await page.setViewportSize({ width: width - 10, height: 880 });
-        await page.waitForTimeout(1500);
+        await settled(row);
         assert.equal((await read()).at, 1, `selection after resizing from ${width}`);
         await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(1500);
+        await settled(row);
         await page.keyboard.press('ArrowLeft');
-        await page.waitForTimeout(900);
+        await settled(row);
         await step(() => page.keyboard.press('ArrowRight'), forward, 'right arrow key');
         await step(() => page.keyboard.press('ArrowLeft'), back, 'left arrow key');
         await step(() => page.locator('#scrollRight').click(), forward.slice(0, -1), 'next button');
@@ -302,7 +320,7 @@ async function verifyCarousel(browser, base, reducedMotion) {
         // A filter greys the other cards out instead of removing them, so the row stays full.
         for (const category of new Set(orderedProjects(false).map(p => p.category))) {
             await page.locator(`#projects button[data-filter="${category}"]`).click();
-            await page.waitForTimeout(900);
+            await settled(row);
             const filtered = () => row.evaluate((el, category) => {
                 const box = el.getBoundingClientRect(), cards = [...el.querySelectorAll('.project-card')];
                 const matches = cards.filter(card => card.dataset.category === category);
@@ -328,11 +346,28 @@ async function verifyCarousel(browser, base, reducedMotion) {
                 delete state.filled;
                 assert.deepEqual(state, { total, matches, at: i % matches, selected: 1, shown: true, grey: true, clear: true, inPlace: true }, `${category} at ${width}, step ${i}`);
                 await page.keyboard.press('ArrowRight');
-                await page.waitForTimeout(reducedMotion === 'reduce' ? 200 : 900);
+                await settled(row);
             }
         }
         await page.locator('#projects button[data-filter="all"]').click();
         assert.equal(await row.locator('.project-card:is([inert],.fun-filter-dim)').count(), 0);
+        await settled(row);
+        // Closing a project must leave its card where the visitor opened it, and the next step must start there.
+        if (width > 860) {
+            const lefts = () => row.locator('.project-card').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().left)));
+            const opened = (await lefts()).findLastIndex((left, i, all) => left > 0 && left + (all[1] - all[0]) <= width);
+            const before = await lefts();
+            await row.locator('.view-link').nth(opened).click();
+            await page.locator('.project-modal-overlay.is-active').waitFor();
+            await page.keyboard.press('Escape');
+            await page.locator('.project-modal-overlay.is-active').waitFor({ state: 'hidden' });
+            await settled(row);
+            assert.deepEqual(await lefts(), before, 'closing a project moved the row');
+            const from = (await read()).at;
+            await page.locator('#scrollRight').click();
+            await settled(row);
+            assert.deepEqual(await read(), { at: (from + 1) % total, total, shown: true }, 'step after closing a project');
+        }
         await page.close();
     }
     console.log('Passed featured carousel', reducedMotion);
@@ -447,7 +482,6 @@ async function verifyStory(browser, base, width, height) {
             assert.equal(await page.locator('.story-role:visible').count(), 5);
             assert.equal(await page.locator('#experience button, #experience details').count(), 0);
             assert.equal(await page.locator('.story-beats li:visible').count(), 15);
-            assert.ok(await page.getByText(/printed and laminated them/).isVisible());
             assert.equal(await page.locator('#role-anchor #role-outlier').count(), 1);
             if (width <= 860) {
                 const order = await page.locator('.story-roles > .story-role').evaluateAll(roles =>
@@ -483,8 +517,24 @@ async function verifyStory(browser, base, width, height) {
                 })));
                 await page.locator('.story-now').focus();
                 await page.keyboard.press('Tab');
+                if (width <= 860) {
+                    assert.ok(await page.locator('#role-anchor > .story-text .story-all input:focus').count());
+                    await page.keyboard.press('Tab');
+                }
                 assert.ok(await page.locator('#role-anchor > .story-text .story-case:focus').count());
             }
+            // Phones open long roles with three points. The rest appear on request, with or without scripts.
+            const points = page.locator('#role-futa .story-more li');
+            const all = page.locator('#role-futa .story-all input');
+            const last = page.getByText(/printed and laminated them/);
+            if (width <= 860) {
+                assert.equal(await page.locator('#role-futa .story-more li:visible').count(), 3);
+                assert.ok(!await last.isVisible());
+                await all.focus();
+                await page.keyboard.press('Space');
+                assert.equal(await page.locator('#role-futa .story-more li:visible').count(), await points.count());
+            } else assert.ok(!await all.isVisible());
+            assert.ok(await last.isVisible());
             assert.deepEqual(errors, []);
         } finally {
             await page.close();

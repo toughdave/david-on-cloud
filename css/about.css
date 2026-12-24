@@ -24,6 +24,11 @@
 #about .about-education .space-y-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
 #about .about-education .space-y-6 > div { margin: 0 !important; }
 
+/* Hold the photo still while the longer story opens beside it. */
+@media (min-width: 768px) {
+    #main-content #about .about-portrait { align-self: start; }
+}
+
 @media (max-width: 767px) {
     #main-content #about .about-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
     #main-content #about .about-portrait { width: 168px; }

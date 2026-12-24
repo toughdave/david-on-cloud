@@ -222,7 +222,7 @@
         },
         {
           "name": "LLM Evaluation Methodology",
-          "usage": "Separate checks that can run automatically from those that need judgement."
+          "usage": "Separate checks that can run automatically from those that need judgment."
         },
         {
           "name": "Ground-Truth Verification",

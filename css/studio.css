@@ -755,6 +755,7 @@ html body #funLabPanel {
 @media (forced-colors: active) {
     #funLabPanel .fun-switch input { opacity: 1; }
     #funLabPanel .fun-switch-track { visibility: hidden; }
+    #studio-nav .hamburger-icon span { forced-color-adjust: none; background: ButtonText !important; }
 }
 @media (max-width: 480px) {
     #studio-nav .nav-brand .cloud-brand { font-size: min(1.04rem, 4.65vw) !important; }

@@ -7,7 +7,7 @@
     "At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.",
     "At Anchor Coaching, two clients could book the same slot before either request finished saving. I moved the overlap check into PostgreSQL and tested what happened when both requests arrived together."
   ],
-  "location": "Toronto, ON (open to relocate)",
+  "location": "Toronto, ON (open to relocation)",
   "email": "matthewtopedavid@gmail.com",
   "education": [
     {
@@ -41,7 +41,7 @@
     {
       "value": "250+",
       "label": "Reports delivered",
-      "context": "FUTA · Per academic or programme cycle",
+      "context": "FUTA · Per academic or program cycle",
       "icon": "bar-chart-2",
       "story": "I used Python and SQL to prepare recurring reports. I checked exceptions before handing the reports over.",
       "caseId": "operational-reporting-automation-pipeline",

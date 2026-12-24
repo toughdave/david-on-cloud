@@ -579,12 +579,20 @@ document.addEventListener('DOMContentLoaded', function() {
     rightBtn.addEventListener('click', () => navigate(1));
     carousel.addEventListener('keydown', event => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
+        if (event.repeat && frame) return;
         navigate(event.key === 'ArrowLeft' ? -1 : 1);
     });
     carousel.addEventListener('focusin', event => {
         const card = event.target.closest('.project-card');
-        if (card && card !== active() && !drag) go(card);
+        if (!card || card === active() || drag) return;
+        // Closing a dialog returns focus to its opener. Leave a fully visible card where it is.
+        if (event.relatedTarget?.closest('.project-modal-overlay')) {
+            const row = carousel.getBoundingClientRect(), box = card.getBoundingClientRect();
+            if (box.left >= row.left - 1 && box.right <= row.right + 1) return;
+        }
+        go(card);
     });
 
     function snap() {

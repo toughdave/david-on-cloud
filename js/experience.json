@@ -151,7 +151,7 @@
         "I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We processed results the same day instead of taking three to five days, saving about 200 hours a year.",
         "I validated 800+ student records per cycle with SQL and Excel and reconciled mismatches with departmental coordinators.",
         "I designed and shipped biometric registration software. I used it to capture fingerprints and photos at enrolment and verify students’ identities at exam check-in.",
-        "I automated recurring data preparation in Python and delivered 250+ reports per academic or programme cycle.",
+        "I automated recurring data preparation in Python and delivered 250+ reports per academic or program cycle.",
         "I built a SharePoint Online library for exam scores and a Power Automate flow that flagged missing details and notified staff in Teams when files were complete.",
         "I brought ID card production in-house. I took registration photos, designed cards in Photoshop and CorelDRAW, then printed and laminated them.",
         "I supported admissions, registration and examinations and worked with Microsoft Dynamics 365 Customer Engagement (CRM).",
@@ -184,7 +184,7 @@
           },
           {
             "value": "250+",
-            "label": "reports delivered per academic or programme cycle"
+            "label": "reports delivered per academic or program cycle"
           },
           {
             "value": "4,000+",
@@ -209,11 +209,11 @@
         "I introduced programming concepts through practical exercises in logical reasoning.",
         "I reviewed student work and used common mistakes to plan follow-up practice."
       ],
-      "insetImage": "/img/experience/ict-teacher-lab-bg-web.webp",
+      "insetImage": "/img/experience/Teaching-Students-Anambra-web.webp",
       "story": {
         "key": "teacher",
         "headline": "One smaller step at a time",
-        "imageAlt": "",
+        "imageAlt": "David points to a laptop while secondary school students look on in a classroom.",
         "beats": [
           {
             "label": "The aim",

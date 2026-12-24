@@ -38,12 +38,8 @@ jobs:
       # audit's drift check fails.
       - name: Regenerate pages and docs from CMS content
         run: |
-          node scripts/generate_home_fallback.js
-          node scripts/generate_llm_docs.js
-          node scripts/generate_project_pages.js
-          node scripts/audit.js --web
-          # Hosting runs this check too. Stop here so a failing edit is never tagged.
-          node --test tests/case-notes.test.cjs
+          # Run the exact hosting build, so an edit that hosting would reject is never tagged.
+          npm run build:vercel
           git add -A index.html projects.html llms.txt index.html.md projects.html.md sitemap.xml projects js/cover-parts.json
           if ! git diff --cached --quiet; then
             git commit -m "Auto regenerate project pages and docs from CMS content"

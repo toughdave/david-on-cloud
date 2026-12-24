@@ -163,7 +163,7 @@ collections:
             fields:
               - {label: "Number including unit", name: "value", widget: "string"}
               - {label: "What was measured", name: "label", widget: "string"}
-              - {label: "Organisation and timeframe", name: "context", widget: "string"}
+              - {label: "Organization and timeframe", name: "context", widget: "string"}
               - {label: "Feather icon", name: "icon", widget: "string"}
               - {label: "How I did it", name: "story", widget: "text"}
               - {label: "Open case section", name: "caseSection", widget: "select", options: ["details", "impact", "case-study"], required: false}
@@ -183,7 +183,7 @@ collections:
             fields:
               - {label: "Month", name: "month", widget: "string", hint: "YYYY-MM, e.g. 2026-12", pattern: ['^\d{4}-(0[1-9]|1[0-2])$', "Use YYYY-MM"], required: false}
               - {label: "Text", name: "text", widget: "string", required: false}
-          - {label: "Location", name: "location", widget: "string", default: "Toronto, ON (open to relocate)"}
+          - {label: "Location", name: "location", widget: "string", default: "Toronto, ON (open to relocation)"}
           - {label: "Email", name: "email", widget: "string", default: "matthewtopedavid@gmail.com"}
           - label: "Education"
             name: "education"
@@ -422,7 +422,7 @@ collections:
             fields:
               - {label: "Label", name: "label", widget: "string", hint: "e.g. Primary, Secondary, Work"}
               - {label: "Email Address", name: "address", widget: "string"}
-          - {label: "Location", name: "location", widget: "string", default: "Toronto, ON (open to relocate)"}
+          - {label: "Location", name: "location", widget: "string", default: "Toronto, ON (open to relocation)"}
           - label: "Social Links"
             name: "socialLinks"
             widget: "list"
@@ -486,6 +486,20 @@ collections:
                 fields:
                   - {label: "Journal name", name: "name", widget: "string"}
                   - {label: "Article URL", name: "url", widget: "string", pattern: ['^https://\S+$', 'Enter an HTTPS article URL.']}
+              - label: "Paper details (publications only)"
+                name: "publication"
+                widget: "object"
+                collapsed: true
+                required: false
+                fields:
+                  - {label: "Authors in order", name: "authors", widget: "list", required: false}
+                  - {label: "My name as printed", name: "siteAuthor", widget: "string", required: false}
+                  - {label: "DOI", name: "doi", widget: "string", required: false}
+                  - {label: "Volume", name: "volume", widget: "string", required: false}
+                  - {label: "Issue", name: "issue", widget: "string", required: false}
+                  - {label: "Pages", name: "pages", widget: "string", required: false}
+                  - {label: "ISSN", name: "issn", widget: "string", required: false}
+                  - {label: "Licence URL", name: "license", widget: "string", required: false}
               - {label: "Show Ribbon", name: "showRibbon", widget: "boolean", default: false, required: false, hint: "Display a sticker ribbon on the project card"}
               - {label: "Ribbon Text", name: "ribbonText", widget: "string", default: "Published", required: false, hint: "Text on the ribbon sticker (max 12 chars)", pattern: ['^.{0,12}$', "Max 12 characters"]}
               - {label: "Category", name: "category", widget: "select", options: ["data", "automation", "systems", "networking", "support", "ai"], hint: "Must match a filter button on the projects page: support = Production support, ai = AI & Evaluation"}

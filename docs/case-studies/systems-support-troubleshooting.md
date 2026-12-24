@@ -10,7 +10,7 @@ During my final two years at FUTA’s Centre for Continuing Education (2021–20
 I deployed the Microsoft Enterprise SSO plug-in through Intune and helped affected users re-register their Macs in Company Portal.
 
 ## What I verified
-I checked that Microsoft Entra ID recognised the devices and that the sign-in policy passed. I then confirmed that users could open Outlook and Teams.
+I checked that Microsoft Entra ID recognized the devices and that the sign-in policy passed. I then confirmed that users could open Outlook and Teams.
 
 ## A closer look
-A compliance check and a sign-in check answer different questions. Seeing a compliant device in Intune gave me one piece of the picture. I also needed to see whether the sign-in request carried a recognised device identity.
+A compliance check and a sign-in check answer different questions. Seeing a compliant device in Intune gave me one piece of the picture. I also needed to see whether the sign-in request carried a recognized device identity.

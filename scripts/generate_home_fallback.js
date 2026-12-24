@@ -163,6 +163,8 @@ function storyRole(job, projects, beside = null) {
         more.length && '        <ul class="story-more">',
         ...more.map(o => `            <li>${escape(o)}</li>`),
         more.length && '        </ul>',
+        // Phones show the first three points. CSS hides this control elsewhere, so it needs no script.
+        more.length > 4 && `        <label class="story-all"><input type="checkbox"> <span>Show all ${more.length} points<span class="sr-only"> for ${escape(job.company)}</span></span></label>`,
         story.caseStudy?.id && `        <a class="story-case" href="projects/${story.caseStudy.id}.html">${escape(story.caseStudy.label)}</a>`,
         '    </div>',
         ...(nested ? [] : [

@@ -168,7 +168,7 @@
 ### AI & data evaluation
 - **Rubric & Test-Design Review**: Flag scoring errors and tests that reject valid alternative answers.
 - **pytest**: Review Python tests used to score AI responses.
-- **LLM Evaluation Methodology**: Separate checks that can run automatically from those that need judgement.
+- **LLM Evaluation Methodology**: Separate checks that can run automatically from those that need judgment.
 - **Ground-Truth Verification**: Cross-check reference answers and identify gaps in coverage.
 
 ### 2D & 3D design
@@ -228,7 +228,7 @@
 - I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We processed results the same day instead of taking three to five days, saving about 200 hours a year.
 - I validated 800+ student records per cycle with SQL and Excel and reconciled mismatches with departmental coordinators.
 - I designed and shipped biometric registration software. I used it to capture fingerprints and photos at enrolment and verify students’ identities at exam check-in.
-- I automated recurring data preparation in Python and delivered 250+ reports per academic or programme cycle.
+- I automated recurring data preparation in Python and delivered 250+ reports per academic or program cycle.
 - I built a SharePoint Online library for exam scores and a Power Automate flow that flagged missing details and notified staff in Teams when files were complete.
 - I brought ID card production in-house. I took registration photos, designed cards in Photoshop and CorelDRAW, then printed and laminated them.
 - I supported admissions, registration and examinations and worked with Microsoft Dynamics 365 Customer Engagement (CRM).
@@ -246,4 +246,4 @@
 
 ## Contact
 - Email: matthewtopedavid@gmail.com
-- Location: Toronto, ON (open to relocate)
+- Location: Toronto, ON (open to relocation)

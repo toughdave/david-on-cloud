@@ -10,7 +10,7 @@ Pures College of Technology · IT Systems Support and Computer Instructor · Jan
 I checked virtual network settings and DNS before testing the domain join. A client could reach the server by IP address and still fail to find the domain if it queried the wrong DNS server.
 
 ## In the lab
-I sign in with a standard test account and check the permissions its group should have. I use the saved baseline to reset the machines and repeat those checks before the next class.
+I signed in with a standard test account and checked the permissions its group should have. I used the saved baseline to reset the machines and repeated those checks before the next class.
 
 ## A closer look
 A repeatable reset needs a negative test too. For example, a student account should open the class share and be refused access to an instructor folder. A successful domain sign-in alone would miss a permissions problem.

@@ -259,6 +259,26 @@ const buildPage = (project, caseStudyMarkdown) => {
     if (pdf) links.push(`<a href="${esc(pdf)}">Download PDF</a>`);
     links.push(`<a ${resumeAttrs} data-umami-event="resume-download" data-umami-event-from="project-page">Résumé (PDF)</a>`);
 
+    // A co-authored paper credits every author and its journal, not only the site owner.
+    // A CMS save can leave an empty object on projects that are not papers.
+    const article = project.publication?.authors?.length && project.journal ? project.publication : null;
+    const credit = article ? {
+        '@type': 'ScholarlyArticle',
+        author: article.authors.map(name => name === article.siteAuthor
+            ? { ...PERSON, name, alternateName: PERSON.name }
+            : { '@type': 'Person', name }),
+        identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: article.doi },
+        sameAs: `https://doi.org/${article.doi}`,
+        license: article.license,
+        pagination: article.pages,
+        isPartOf: {
+            '@type': 'PublicationIssue',
+            issueNumber: article.issue,
+            isPartOf: { '@type': 'PublicationVolume', volumeNumber: article.volume,
+                isPartOf: { '@type': 'Periodical', name: project.journal.name, issn: article.issn } }
+        }
+    } : {};
+
     const jsonLd = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -274,7 +294,8 @@ const buildPage = (project, caseStudyMarkdown) => {
                 dateModified: modified || undefined,
                 keywords: (project.tags || []).join(', '),
                 author: PERSON,
-                isPartOf: { '@type': 'CollectionPage', name: 'Projects', url: `${SITE}/projects.html` }
+                isPartOf: { '@type': 'CollectionPage', name: 'Projects', url: `${SITE}/projects.html` },
+                ...credit
             },
             {
                 '@type': 'BreadcrumbList',

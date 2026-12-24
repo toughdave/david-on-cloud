@@ -85,12 +85,15 @@ test('the image inventory includes CMS variants, generated case images, CSS and 
     assert.throws(() => publicImages(dir), /Invalid image path/);
 });
 
-test('retired employer and classroom images stay outside the release checkout', () => {
+test('retired images and the full-size classroom photo stay outside the release checkout', () => {
     const { retiredImages } = require('../scripts/public-images');
-    assert.equal(new Set(retiredImages).size, 4);
+    assert.equal(new Set(retiredImages).size, 3);
     for (const image of retiredImages) {
         assert.equal(fs.existsSync(path.join(root, image)), false, image);
     }
+    // The published copy must carry no camera, author or location data.
+    const photo = fs.readFileSync(path.join(root, 'img/experience/Teaching-Students-Anambra-web.webp'));
+    for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.equal(photo.includes(chunk), false, chunk);
 });
 
 test('every résumé download uses the neutral filename and the old link still serves identical bytes', () => {
