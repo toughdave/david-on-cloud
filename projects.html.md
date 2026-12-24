@@ -202,7 +202,7 @@ I manage this site’s publishing and domain setup. My release checks catch brok
 ## Restoring connectivity on a Cisco switch
 - Category: networking
 - Work type: Home lab
-- Work period: Personal practice
+- Work period: 2025
 - Updated: 2026-12-21
 - Tags: Cisco Catalyst 3850, VLAN, DHCP, ICMP, Troubleshooting
 - Deliverable Link: [Read the case notes](docs/case-studies/cisco-catalyst-3850-troubleshooting-phase-1.md)

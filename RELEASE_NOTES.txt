@@ -3,10 +3,10 @@
 - ✅ Stop the top of the home page jumping while it loads in narrower windows
 - ✅ Open the two longest roles with three points on phones, with every point one tap away
 - ✅ Label four FUTA projects as employer work whose example uses sample data
-- ✅ Describe the Packet Tracer picture correctly and leave the home lab undated
+- ✅ Describe the Packet Tracer picture correctly and date the Cisco home lab 2025
 - ✅ Put the original classroom photo back beside the secondary school role, as a web copy without photo metadata
 - ✅ Give the Cisco lab, coaching guides and Mac sign-in projects new pictures: a cable that unplugs and reconnects, a manual that turns its page and a padlock that opens
-- ✅ Use Canadian spelling, and keep the phone menu icon visible in high-contrast themes
+- ✅ Use Canadian spelling on the site and in the résumé, and keep the phone menu icon visible in high-contrast themes
 - ✅ List the publication's co-authors, journal and DOI in its page data
 - ✅ Run the full hosting build before a CMS edit is tagged, and make the browser tests wait for the page instead of the clock
 - ✅ Bumped version to v5.32.10
