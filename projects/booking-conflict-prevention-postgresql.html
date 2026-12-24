@@ -123,6 +123,8 @@ footer.site { border-top: 1px solid var(--line); color: var(--muted); font-size:
 footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 </style>
   <link rel="stylesheet" href="/css/case.css">
+  <link rel="stylesheet" href="/css/demos.css?v=5.32.10">
+  <script src="/js/demos.js?v=5.32.10" defer></script>
   <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
@@ -150,11 +152,17 @@ footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8p
       <p class="summary">Two clients could both request the same opening before either booking was saved. I moved the overlap check into PostgreSQL so only one active booking could take that time.</p>
       <ul class="tags" aria-label="Topics"><li>Databases</li><li>PostgreSQL</li><li>Scheduling</li><li>Data Integrity</li><li>Automated Testing</li></ul>
       <div class="actions">
-        <a class="primary" href="/projects.html?project=booking-conflict-prevention-postgresql">Open in the portfolio</a>
+        <a class="primary" href="#try-it" data-demo-link hidden>Try the demo</a>
+        <a href="/projects.html?project=booking-conflict-prevention-postgresql">Open in the portfolio</a>
         <a href="https://www.theanchorcoach.com" rel="noopener" data-umami-event="project-source" data-umami-event-project="booking-conflict-prevention-postgresql">The Anchor Coach</a>
         <a href="/docs/T-David-Matthew-Resume.pdf" download="T-David-Matthew-Resume.pdf" data-umami-event="resume-download" data-umami-event-from="project-page">Résumé (PDF)</a>
       </div>
       <figure class="lead"><img src="/img/projects/covers/booking-slot-web.webp" alt="Two requests for the same time slot, one accepted and one declined." width="1200" height="800" srcset="/img/projects/covers/booking-slot-720.webp 720w, /img/projects/covers/booking-slot-web.webp 1200w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" fetchpriority="high" decoding="async"></figure>
+      <section class="demo" id="try-it" data-demo="booking" aria-labelledby="try-it-title" hidden>
+        <h2 id="try-it-title">Try it yourself</h2>
+        <div class="demo-body"></div>
+        <p class="demo-note">A simplified demo with made-up data. It is separate from the real system.</p>
+      </section>
       <section aria-labelledby="details">
         <h2 id="details">Project details</h2>
         <p><strong class="detail-heading">Work Context</strong> Anchor Coaching · IT Application/Production Support Analyst · Sept. 2025 - Sept. 2026. I traced the gap between checking a coach’s availability and saving a booking. A second request could pass the check while the first was still being saved.</p>
@@ -171,7 +179,7 @@ footer.site .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8p
       <section class="case-study" aria-labelledby="case-study">
         <h2 id="case-study">Case study</h2>
         <h3>A closer look</h3>
-<p>A PostgreSQL exclusion constraint with btree_gist compares equal coach IDs and overlapping booking ranges. I first covered exact duplicates, then partial overlaps, and added regression tests for concurrent requests. I also standardised how the application responds to a rejected booking.</p>
+<p>A PostgreSQL exclusion constraint with btree_gist compares equal coach IDs and overlapping booking ranges. I first covered exact duplicates, then partial overlaps, and added regression tests for concurrent requests. I also standardized how the application responds to a rejected booking.</p>
       </section>
     </article>
   </main>

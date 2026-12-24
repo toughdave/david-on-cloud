@@ -303,8 +303,8 @@ html body .fun-lab-button-wrap .fun-lab-button:focus-visible { outline-offset: 0
     mask-image: radial-gradient(ellipse 62% 92% at 50% 10%, black, transparent);
     transition: opacity .36s, transform .55s var(--ui-ease);
 }
-#main-content #projects:not(.featured-projects) .fun-project-filters.is-sticky::before { opacity: .87; transform: translateY(-28%) scaleX(1); }
-#main-content #projects:not(.featured-projects) .fun-project-filters.is-sticky { box-shadow: 0 14px 28px -15px #816af9aa; }
+#main-content #projects:not(.featured-projects) .fun-project-filters.is-sticky::before { opacity: .15; transform: translateY(-28%) scaleX(1); }
+#main-content #projects:not(.featured-projects) .fun-project-filters.is-sticky { box-shadow: 0 14px 28px -15px #816af944; }
 #main-content #contact :is(.contact-email-block,.contact-location-block) { min-width: 0; flex: 1; container-type: inline-size; }
 #main-content #contact .contact-email-line { grid-template-columns: 6rem minmax(0,1fr); gap: .4rem; min-width: 0; }
 #main-content #contact .contact-email-line :is(.contact-email-label,.contact-email-text) {
@@ -359,7 +359,7 @@ html body .fun-lab-button-wrap .fun-lab-button:focus-visible { outline-offset: 0
     .code-window pre { padding: 1rem .55rem; }
     .code-line { padding-left: 1.55rem; }
     .code-bottom { padding-inline: .7rem; font-size: .72rem; }
-    #main-content :is(#skills,#script-library) .sticky-section-title { top: 4.35rem; padding: .72rem 0; }
+    #main-content :is(#skills,#script-library) .sticky-section-title { padding: .72rem 0; }
     .sample-actions { gap: .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {

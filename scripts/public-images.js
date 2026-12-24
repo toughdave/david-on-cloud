@@ -5,10 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // Private originals only belong in the separate recovery archive.
+// David chose to publish the classroom photo again, so its web copy is allowed. The
+// full-size file stays out because it still carries private photo metadata.
 const retiredImages = [
-    'img/projects/web/Booking-Conflict-Prevention',
-    'img/experience/Teaching-Students-Anambra'
-].flatMap(base => [base + '.jpg', base + '-web.webp']);
+    'img/projects/web/Booking-Conflict-Prevention.jpg',
+    'img/projects/web/Booking-Conflict-Prevention-web.webp',
+    'img/experience/Teaching-Students-Anambra.jpg'
+];
 
 function publicImages(directory) {
     const images = new Set();

@@ -10,7 +10,7 @@ Outlier · AI Training Data Scientist / Data Analyst · Dec. 2025 - July 2026. A
 I compared each check with the written task. I flagged tests that assumed a particular solution, checked their own output or gave a minor requirement too much weight.
 
 ## Example check
-This example separates a result that can be measured automatically from a judgement about clarity. It uses a made-up task to keep the original material private.
+This example separates a result that can be measured automatically from a judgment about clarity. It uses a made-up task to keep the original material private.
 
 ## A closer look
 Imagine a task that asks for three distinct items in any order. Comparing the answer with one fixed list rejects a valid rearrangement. I would check the count, uniqueness and membership separately, then leave the clarity of the explanation to a reviewer.

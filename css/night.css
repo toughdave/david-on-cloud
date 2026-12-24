@@ -19,8 +19,7 @@ html:not([data-theme="dark"]) body.lab-on #main-content > section:not(#intro) {
 
     --studio-muted: #37456a;
 }
-html:not([data-theme="dark"]) body.lab-on #main-content :is(#about,#contact) :is(.text-gray-600,.text-gray-500),
-html:not([data-theme="dark"]) body.lab-on #experience :is(.experience-list li,.experience-summary) { color: #334064 !important; }
+html:not([data-theme="dark"]) body.lab-on #main-content :is(#about,#contact) :is(.text-gray-600,.text-gray-500) { color: #334064 !important; }
 html:not([data-theme="dark"]) body.lab-on #main-content :is(#about,#contact) a:is(.contact-email-text,.contact-location-text) { color: #4430ae !important; }
 html:not([data-theme="dark"]) body.lab-on #intro #sky { opacity: .19; }
 #funLabPanel { max-height: calc(100dvh - 10rem); overflow: auto; overscroll-behavior: contain; }
@@ -94,15 +93,6 @@ html:not([data-theme="dark"]) body.lab-on #intro #sky { opacity: .19; }
     #main-content #about .p-8,#main-content #contactForm { padding: 1rem; }
     #main-content #about .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: .75rem; }
     #about .mt-8 { margin-top: .95rem; padding-top: .8rem; }
-    #main-content #experience .experience-card-content { padding: 1rem; }
-    #main-content #experience .experience-title { font-size: 1.125rem; line-height: 1.5rem; margin-bottom: .32rem; }
-    #main-content #experience .experience-meta { font-size: .875rem; line-height: 1.25rem; margin-bottom: .56rem; }
-    #main-content #experience :is(.experience-summary,.experience-list li) { font-size: .9375rem; line-height: 1.375rem; }
-    #main-content #experience .experience-bullet-title { margin-top: .81rem; margin-bottom: .42rem; }
-    #main-content #experience .experience-list { margin: 0; gap: .375rem; }
-    #main-content #experience .experience-list li { padding-left: 1.18rem; margin: 0 0 .375rem; }
-    #main-content #experience .experience-more-link { margin-top: .35rem; min-height: 38px; }
-    #main-content #experience .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
     #main-content #projects .fun-project-filters { width: fit-content; margin-inline: auto !important; }
     #main-content #projects.featured-projects .fun-project-filters .fun-filter-btn {
         padding: .36rem .44rem !important; font-size: .875rem !important; letter-spacing: -.025em !important;
@@ -208,58 +198,83 @@ body.lab-on footer {
     color: #dee5ff; pointer-events: none;
 }
 .night-shift:is(:hover,:focus-visible) .replay { color: white; }
-.night-shift text { font: 750 17px var(--studio-font); }
+.night-shift text { font: 750 18px var(--studio-font); }
 .night-shift .scan,.night-shift:disabled .replay { opacity: 0; }
 .night-shift :is(.tire,.visor) { transform-box: fill-box; transform-origin: center; }
 .night-shift :is(.cab,.scanner) { transform-box: view-box; transform-origin: 146px 80px; }
 
-/* The rover checks four tickets in a minute. It backs up to change lanes and
-   passes under the raised ticket on the lower track. Turn only off screen. */
+/* The rover patrols the foreground lane. Readers on the garage posts
+   sit at x=140 and x=274. A scan reaches 68 units ahead of the rover. */
+.night-shift .buggy { transform: translate(-74px,17px); }
+.night-shift .ticket { color: #69fbd3; }
+.night-shift .barrier { transform: translateY(-70px); }
+.night-shift .resolved { opacity: 0; }
+.night-shift .gate-motion {
+    transform-origin: 287px 24px;
+    transform: scaleY(0);
+}
+.night-shift .verified {
+    opacity: 0;
+    transform-origin: 354px 65px;
+}
 @keyframes rover-run {
-    0%,27%,59.5%,86.8%,100% { transform: translate(-210px,0); }
-    2.8%,5%,30.1%,32%,63%,65%,70%,72%,97%,97.5% { transform: translate(0,0); }
-    7.4%,8%,34.4%,35.5%,67%,67.8% { transform: translate(-86px,0); }
-    10.4%,11.4%,38%,39.5%,89.6%,91.8% { transform: translate(12px,0); }
-    13.1%,13.4%,55.6%,56.4%,74%,74.5% { transform: translate(-45px,17px); }
-    17.6%,17.8%,48.5%,48.9%,78.8%,79.1% { transform: translate(325px,17px); }
-    22.4%,23.8%,83.5%,84.2% { transform: translate(-13px,17px); }
-    26.6%,59%,86.4% { transform: translate(-210px,17px); }
-    41.8%,42.4% { transform: translate(-86px,17px); }
-    45%,45.6%,52%,53% { transform: translate(98px,17px); }
-    94%,94.9% { transform: translate(-45px,0); }
+    0%,93%,100% { transform: translate(-210px,17px); }
+    11%,29% { transform: translate(-74px,17px); }
+    48%,51% { transform: translate(325px,17px); }
+    61%,74% { transform: translate(196px,17px); }
 }
 @keyframes rover-turn {
-    0%,26.6%,59%,86.4%,100% { transform: scaleX(1); }
-    17.6%,48.5%,78.8% { transform: scaleX(-1); }
+    0%,93%,100% { transform: scaleX(1); }
+    48% { transform: scaleX(-1); }
 }
-/* Match the chassis easing. Wheel angle in degrees = x / 11 * 180 / pi. */
+/* Wheel angle in degrees = x / 11 * 180 / pi, with the chassis easing. */
 @keyframes wheel-run {
-    0%,26.6%,27%,59%,59.5%,86.4%,86.8%,100% { transform: rotate(-1094deg); }
-    2.8%,5%,30.1%,32%,63%,65%,70%,72%,97%,97.5% { transform: rotate(0deg); }
-    7.4%,8%,34.4%,35.5%,41.8%,42.4%,67%,67.8% { transform: rotate(-448deg); }
-    10.4%,11.4%,38%,39.5%,89.6%,91.8% { transform: rotate(63deg); }
-    13.1%,13.4%,55.6%,56.4%,74%,74.5%,94%,94.9% { transform: rotate(-234deg); }
-    17.6%,17.8%,48.5%,48.9%,78.8%,79.1% { transform: rotate(1693deg); }
-    22.4%,23.8%,83.5%,84.2% { transform: rotate(-68deg); }
-    45%,45.6%,52%,53% { transform: rotate(510deg); }
+    0%,93%,100% { transform: rotate(-1094deg); }
+    11%,29% { transform: rotate(-385deg); }
+    48%,51% { transform: rotate(1693deg); }
+    61%,74% { transform: rotate(1021deg); }
 }
 @keyframes radar-tilt {
-    0%,2.6%,5%,11.4%,26.6%,30%,32%,39.5%,59%,63%,65%,72%,86.4%,89.6%,91.8%,100% { transform: none; }
-    3.3%,30.6%,63.6%,90.2% { transform: rotate(-6deg); }
-    4.1%,31.4%,64.4%,91.1% { transform: rotate(7deg); }
-    7.6%,34.9%,67.4%,94.3% { transform: translateY(-2px) rotate(-8deg); }
+    0%,11%,20%,61%,71%,100% { transform: none; }
+    13%,63% { transform: rotate(-5deg); }
+    17%,67% { transform: rotate(4deg); }
 }
 @keyframes scan-card {
-    0%,2.8%,4.7%,30.1%,31.9%,63%,64.9%,89.6%,91.6%,100% { opacity: 0; }
-    3.3%,4%,30.6%,31.3%,63.6%,64.3%,90.2%,91% { opacity: .95; }
+    0%,12%,19.5%,62%,69%,100% { opacity: 0; }
+    13%,18%,63%,67.5% { opacity: .95; }
 }
-@keyframes ticket-lift {
-    0%,11.4%,28.3%,39.5%,60.8%,72%,88%,100% { transform: translateY(0); }
-    13.1%,27%,41.8%,59.5%,74%,86.8% { transform: translateY(-36px); }
+@keyframes confirm-lock {
+    0%,67%,100% { opacity: 0; transform: scale(.8); }
+    69% { opacity: 1; transform: scale(1); }
+    74% { opacity: 0; transform: scale(1.7); }
 }
-@keyframes ticket-resolved {
-    0%,4%,28%,31.3%,60%,64.3%,87%,91%,99%,100% { opacity: 0; }
-    4.3%,27.5%,31.6%,59.5%,64.6%,86.5%,91.3%,98.6% { opacity: 1; }
+@keyframes check-latch {
+    0%,67%,74%,100% { color: #abbaff; }
+    69%,72% { color: #69fbd3; }
+}
+/* The first scan closes the door. It stays locked through the inspection
+   and only resets for a fresh loop after the rover has exited left. */
+@keyframes gate-lift {
+    0%,20%,100% { transform: translateY(-70px); }
+    27%,95% { transform: translateY(0); }
+}
+@keyframes gate-signal {
+    0%,100% { color: #69fbd3; }
+    20%,95% { color: #ffbf68; }
+    27% { color: #abbaff; }
+}
+@keyframes gate-open {
+    0%,100% { opacity: 1; }
+    20% { opacity: 0; }
+}
+@keyframes gate-resolved {
+    0%,95%,100% { opacity: 0; }
+    27% { opacity: 1; }
+}
+@keyframes gate-arrows {
+    0%,27%,100% { transform: scaleY(0); }
+    20% { transform: scaleY(-1); }
+    95% { transform: scaleY(1); }
 }
 @keyframes robot-blink {
     0%,45%,49%,89%,93%,100% { transform: none; }
@@ -286,17 +301,24 @@ body.lab-on footer {
 .night-shift :is(.beacon,.planet) { transform-origin: center; transform-box: fill-box; }
 .night-shift .beacon { opacity: 0; }
 @media (prefers-reduced-motion:no-preference) {
-    .night-shift.playing { --cycle: 60s ease-in-out infinite; }
-    .night-shift.playing .buggy { animation: rover-run var(--cycle); }
-    .night-shift.playing .cab { animation: rover-turn var(--cycle); animation-timing-function: step-end; }
-    .night-shift.playing .scanner { animation: radar-tilt var(--cycle); }
-    .night-shift.playing .tire { animation: wheel-run var(--cycle); }
-    .night-shift.playing .scan { animation: scan-card var(--cycle); }
-    .night-shift.playing .ticket { animation: ticket-lift var(--cycle); }
-    .night-shift.playing .resolved { animation: ticket-resolved var(--cycle); }
-    .night-shift.playing .visor { animation: robot-blink 7.5s ease infinite; }
-    .night-shift.playing .planet { animation: planet-bob 12s ease-in-out infinite; }
-    .night-shift.playing .beacon { animation: beacon 5s ease-out infinite; }
+    .night-shift.patrol { --cycle: 15s ease-in-out infinite; }
+    .night-shift.patrol .verified { animation: confirm-lock var(--cycle); }
+    .night-shift.patrol .latch { animation: check-latch var(--cycle); }
+    .night-shift.patrol .buggy { animation: rover-run var(--cycle); }
+    .night-shift.patrol .cab { animation: rover-turn var(--cycle); animation-timing-function: step-end; }
+    .night-shift.patrol .scanner { animation: radar-tilt var(--cycle); }
+    .night-shift.patrol .tire { animation: wheel-run var(--cycle); }
+    .night-shift.patrol .scan { animation: scan-card var(--cycle); }
+    .night-shift.patrol .ticket { animation: gate-signal var(--cycle); }
+    .night-shift.patrol .gate-open { animation: gate-open var(--cycle); }
+    .night-shift.patrol .resolved { animation: gate-resolved var(--cycle); }
+    .night-shift.patrol .gate-motion { animation: gate-arrows var(--cycle); }
+    .night-shift.patrol :is(.ticket,.gate-open,.resolved,.gate-motion) { animation-timing-function: step-end; }
+    .night-shift.patrol .barrier { animation: gate-lift var(--cycle); }
+    .night-shift.patrol .visor { animation: robot-blink 7.5s ease infinite; }
+    .night-shift.patrol .planet { animation: planet-bob 12s ease-in-out infinite; }
+    .night-shift.patrol .beacon { animation: beacon 5s ease-out infinite; }
+    .night-shift.patrol:not(.playing) * { animation-play-state: paused; }
     footer:has(.night-shift.playing) .night-sky span { animation: falling-star 20s linear infinite; }
     footer:has(.night-shift.playing) .night-sky::before { animation: light-drift 10s ease-in-out infinite; }
 }
@@ -389,7 +411,6 @@ body.lab-on footer {
     #main-content #projects .project-card .view-link { flex-wrap: wrap; }
     #main-content #projects .project-card .view-link-text { white-space: normal; min-width: 0; }
     #main-content .btn-explore-universe { white-space: normal; max-width: 100%; padding-inline: min(1rem, 4vw); }
-    #main-content #experience .experience-more-link { padding-inline: .32rem !important; max-width: 100%; }
 
 }
 
@@ -413,4 +434,20 @@ body.lab-on footer {
 :is(.ambient-idle, .pause-hero) #main-content .sticky-section-title .section-title-underline,
 :is(.ambient-idle, .pause-hero) #main-content .metric-art span {
     animation-play-state: paused;
+}
+
+html.pause-hero .published-sticker::before,
+html.pause-hero .availability-dot {
+    animation: none !important;
+}
+
+@media (1366px <= width < 1540px), (min-width: 1366px) and (max-height: 740px) {
+    body #backToTop { right: 29px; margin-right: 0; }
+    html body.font-sans > .fun-lab-button-wrap { right: 10px; }
+    html body.font-sans > .fun-lab-button-wrap .fun-lab-label { display: none; }
+    html body.font-sans > .fun-lab-button-wrap :is(.fun-lab-button, .fun-lab-settings-btn) {
+        width: 40px;
+        min-width: 40px;
+        padding-inline: 0;
+    }
 }

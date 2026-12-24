@@ -1,0 +1,101 @@
+/* Try-it demos on project pages. Colours come from case.css. */
+.demo { margin-block: 34px; padding: clamp(18px, 3.4vw, 30px); border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(150deg, #8360fa1f, transparent 55%), var(--card); scroll-margin-top: 20px; }
+.demo[hidden], .demo [hidden], .actions a[hidden] { display: none; }
+.demo h2 { margin-top: 0; }
+.demo p { margin: 0 0 14px; }
+.demo-note, .demo small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.demo-note { margin: 18px 0 0 !important; }
+.demo button { min-height: 44px; padding: 9px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; cursor: pointer; }
+.demo button:hover:not(:disabled) { border-color: var(--accent); }
+.demo button.go { border: 0; background: linear-gradient(110deg, #4849d6, #812fcf); color: #fff; }
+.demo button[aria-disabled='true'] { cursor: progress; }
+.demo :is(button, select, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.demo-status { min-height: 3.4em; margin: 16px 0 0 !important; font-weight: 700; }
+
+/* Reserve the cover space before the image loads. A direct fragment visit
+   should keep the heading in place throughout the page entry animation. */
+figure.lead img { aspect-ratio: auto 3 / 2; }
+main:has(.demo:target) { animation: none; }
+
+/* Booking */
+.demo-switch { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 4px; border: 1px solid var(--line); border-radius: 15px; }
+.demo-switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.demo-switch label { position: relative; }
+.demo-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.demo-switch span { display: block; padding: 9px 16px; border-radius: 11px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.demo-switch input:checked + span { background: var(--accent); color: var(--bg); }
+.demo-switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+.clients { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.client { padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px; }
+.client b { display: block; }
+.client select { width: 100%; min-height: 44px; margin-top: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 600; }
+.client .fixed { display: flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 600; }
+.client ol { min-height: 3.6em; margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; }
+.client li { padding-left: 24px; position: relative; margin-bottom: 4px; }
+.client li::before { content: "\2713"; position: absolute; left: 2px; color: var(--ok); font-weight: 800; }
+.client li.no::before { content: "\00d7"; color: var(--bad); font-size: 20px; line-height: 1.1; }
+.day { position: relative; height: 128px; margin: 18px 0 40px; border-radius: 14px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%), var(--bg); }
+.day i { position: absolute; bottom: -23px; color: var(--muted); font-size: 13px; font-style: normal; line-height: 1.4; }
+.slot { position: absolute; width: 50%; height: 50px; padding: 12px 14px; border-radius: 11px; background: #187f72; color: #fff; font-size: 15px; font-weight: 700; line-height: 26px; white-space: nowrap; }
+.slot.a { top: 10px; left: 0; }
+.slot.b { top: 68px; left: var(--request-b); background: #6a4be0; }
+/* Outline requests while the visitor chooses a time. The saved slots
+   replace them individually as the two checks complete. */
+.day::before, .day::after {
+    position: absolute; width: 50%; height: 50px; box-sizing: border-box;
+    display: grid; place-items: center; border: 1px dashed var(--accent);
+    border-radius: 11px; color: var(--accent); font-size: 14px; font-weight: 700;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.day:not(:has(.slot.a))::before { content: "Request A"; top: 10px; left: 0; }
+.day:not(:has(.slot.b))::after { content: "Request B"; top: 68px; left: var(--request-b); }
+.day.clash .slot { background: #b3324b; }
+.slot.refused { background: none; border: 2px dashed var(--bad); color: var(--ink); line-height: 22px; }
+.demo { --ok: #40d3ae; --bad: #ff8095; }
+[data-theme="light"] .demo { --ok: #0a7a62; --bad: #b3324b; }
+
+/* Tickets */
+.mail { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.ticket-prompt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mail:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.mail b { display: block; font-size: 18px; line-height: 1.4; }
+.mail p { margin: 6px 0 0; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.board section { min-height: 118px; margin: 0; padding: 12px; border-radius: 14px; background: var(--bg); }
+.board h3 { margin: 0 0 8px; font-size: 15px; }
+.board ul { margin: 0; padding: 0; list-style: none; }
+.board li { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; font-weight: 650; line-height: 1.4; }
+
+/* Results */
+.demo table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.demo :is(th, td) { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 15px; line-height: 1.45; }
+.demo td label { display: flex; align-items: center; gap: 9px; min-height: 30px; cursor: pointer; }
+.demo input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: #7450e8; flex: none; }
+.demo td small { display: block; }
+.demo .miss td { background: color-mix(in srgb, var(--bad) 13%, transparent); }
+.demo .hit td { background: color-mix(in srgb, var(--ok) 11%, transparent); }
+.demo .blank { display: inline-block; width: 44px; height: 22px; border: 2px dashed var(--muted); border-radius: 5px; vertical-align: middle; }
+.averages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.averages div { padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; }
+.averages strong { display: block; font-size: 28px; line-height: 1.25; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .slot, .client li, .board li { animation: demo-in .35s ease-out; }
+    @keyframes demo-in { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (max-width: 570px) {
+    .demo { margin-inline: -8px; }
+    .demo-switch span { padding-inline: 10px; }
+    .clients { grid-template-columns: 1fr; }
+    .client { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; padding: 12px; }
+    .client select, .client .fixed { flex: 1 1 9.5rem; margin: 0; }
+    .client .fixed { padding-inline: 10px; }
+    .client ol { flex-basis: 100%; margin-top: 8px; }
+    .demo :is(th, td) { padding-inline: 5px; }
+    .demo th { font-size: 13px; white-space: nowrap; overflow-wrap: normal; }
+    .slot { padding-inline: 9px; font-size: 13px; }
+    .board { grid-template-columns: 1fr; }
+    .board section { min-height: 0; }
+}
+@media print { .demo { display: none; } }

@@ -89,9 +89,15 @@ function gateBannedPhrases() {
     let hits = 0;
     for (const file of targets) {
         if (!exists(file)) continue;
-        const text = read(file).replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').toLowerCase();
+        // Scan literal source regions independently. Generated case pages
+        // include a static stylesheet whose CSS values can match wording rules.
+        // Never join text across a style block or interpret it as markup.
+        const source = read(file).toLowerCase();
+        const regions = file.startsWith('projects/')
+            ? source.split(/<style>[\s\S]*?<\/style>/)
+            : [source];
         for (const phrase of banned) {
-            if (text.includes(phrase.toLowerCase())) { fail('banned', `${file} failed a local wording check`); hits++; }
+            if (regions.some(region => region.includes(phrase.toLowerCase()))) { fail('banned', `${file} failed a local wording check`); hits++; }
         }
     }
     if (!hits) pass(`no banned claims in ${targets.length} content files`);
@@ -148,7 +154,7 @@ function gateProjectIntegrity() {
             !result.test(details.at(-1))) fail('cases', 'Missing context, contribution or outcome on ' + p.id);
     }
     const featured = projects.filter(p => p.featured && !p.hidden);
-    if (featured.length !== 4) fail('projects', 'select four featured stories');
+    if (featured.length < 4 || featured.length > 8) fail('projects', 'select four to eight featured stories');
     if (!noLink.length && !noId && !dupes.length) pass(`${projects.length} projects, all with ids and case-study links`);
 }
 

@@ -1,7 +1,7 @@
 # Checking a recurring report
 
 ## Project Summary
-I delivered 250+ reports per academic or programme cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.
+I delivered 250+ reports per academic or program cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.
 
 ## Work Context
 Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I prepared data checks and summaries for Centre leadership. The report count covers my work across the Centre.

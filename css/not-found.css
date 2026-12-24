@@ -1,0 +1,22 @@
+body { display: grid; min-height: 100svh; margin: 0; place-items: center; }
+main { width: min(88%, 40rem); }
+.label { color: var(--accent); font-weight: 750; }
+h1 { margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+a { color: var(--accent); padding: .7rem 0; text-underline-offset: .3em; }
+.search { display: block; width: 100%; height: auto; margin-bottom: 1.5rem; }
+.rover { transform: translateX(26px); }
+.beam { transform-origin: 171px 66px; }
+@media (prefers-reduced-motion: no-preference) {
+    .rover { animation: drive 5s ease-in-out both; }
+    .beam { animation: look 5s ease-in-out both; }
+    .tire { transform-box: fill-box; transform-origin: center; animation: roll 5s ease-in-out both; }
+    .eyes { transform-origin: 153px 64px; animation: blink 5s both; }
+    .lost { animation: found 5s ease-out both; }
+    @keyframes drive { 0% { transform: translateX(-150px); } 35% { transform: translateX(-20px); } 55% { transform: translateX(-34px); } 85%, 100% { transform: translateX(26px); } }
+    @keyframes look { 0%, 30% { transform: none; } 40% { transform: rotate(-13deg); } 52% { transform: rotate(10deg); } 70%, 100% { transform: none; } }
+    @keyframes roll { 35% { transform: rotate(700deg); } 55% { transform: rotate(630deg); } 85%, 100% { transform: rotate(960deg); } }
+    @keyframes blink { 0%, 60%, 66%, 100% { transform: none; } 63% { transform: scaleY(.1); } }
+    @keyframes found { 0%, 78% { opacity: .22; transform: none; } 90% { opacity: 1; transform: translateY(-7px); } 100% { opacity: 1; transform: none; } }
+}
+a:focus-visible { outline: 3px solid currentcolor; outline-offset: 4px; }

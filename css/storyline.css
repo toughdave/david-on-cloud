@@ -1,0 +1,160 @@
+/* Work Experience storyline. Colours are the site's own --studio-* tokens. */
+:root {
+    --story-c1: #06709b;
+    --story-c2: #6a4be0;
+    --story-c3: #b02bbb;
+    --story-wash: #ece9ff;
+    --story-ground: var(--studio-bg);
+}
+
+:root[data-theme="dark"] {
+    --story-c1: #50eaff;
+    --story-c2: #a19bff;
+    --story-c3: #f47bfb;
+    --story-wash: #1b1650;
+    --story-ground: var(--bg-primary);
+}
+
+.story { padding: 72px max(4vw, 18px) 90px; overflow: clip; background: radial-gradient(ellipse 60% 520px at 80% 90px, var(--story-wash), transparent); }
+.story, .story * { box-sizing: border-box; min-width: 0; }
+.story-wrap { position: relative; max-width: 1160px; margin: auto; }
+.story :is(h2, h3, h4, h5, p, ol, ul, dl, dd) { margin: 0; padding: 0; }
+.story :is(ol, ul) { list-style: none; }
+.story :focus-visible { outline: 3px solid var(--studio-brand); outline-offset: 4px; border-radius: 10px; }
+
+/* The ribbon: script draws it behind the pictures and lights it as the page scrolls. */
+.story-ribbon { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.story-ribbon path { fill: none; stroke: url("#story-hue"); stroke-width: 1.1; }
+.story-ribbon .core { stroke-width: 2.8; }
+.story-ribbon .rest { opacity: .24; }
+.story-ribbon .lit path { opacity: .55; }
+.story-ribbon .lit .core { opacity: 1; }
+.story-ribbon circle { fill: var(--studio-ink); stroke: var(--studio-glow); stroke-width: 7; stroke-opacity: .5; }
+
+.story header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 40px; padding-bottom: 110px; }
+.story h2 { font-size: clamp(38px, 6vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.story .story-intro { grid-row: 2; max-width: 46ch; color: var(--studio-muted); font-size: 18px; line-height: 1.55; }
+.story-now { grid-area: 2 / 2; display: flex; align-items: center; gap: 14px; min-height: 44px; color: var(--studio-muted); font-size: 15px; line-height: 1.4; text-decoration: none; }
+.story-now b { display: block; color: var(--studio-ink); font-size: 17px; }
+.story-now:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.story-dot { flex: none; width: 22px; height: 22px; border: 3px solid var(--story-c3); border-radius: 50%; background: var(--studio-bg); }
+
+/* Each role: the story on one side, its picture on the other, swapping sides. */
+.story-role { --hue: var(--story-c2); position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 96px); scroll-margin-top: 110px; }
+.story-roles > .story-role:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+.story-roles > .story-role:nth-of-type(even) > .story-side { order: -1; }
+#role-anchor { --hue: var(--story-c3); }
+#role-outlier { --hue: color-mix(in oklab, var(--story-c3), var(--story-c2)); }
+#role-futa { --hue: color-mix(in oklab, var(--story-c2), var(--story-c1)); }
+#role-teacher { --hue: var(--story-c1); }
+
+.story .story-years { margin-left: -.05em; color: var(--hue); font-size: clamp(68px, 10.5vw, 136px); font-weight: 800; line-height: .9; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+#main-content #experience .story-title { margin-top: 22px; color: var(--studio-ink); font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: -.025em; }
+.story .story-meta { margin-top: 6px; color: var(--studio-muted); font-size: 16px; line-height: 1.55; }
+.story-meta b { color: var(--hue); }
+.story .story-headline { margin-top: 34px; color: var(--studio-ink); font-size: clamp(30px, 4vw, 50px); font-weight: 800; line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
+
+.story-beats { display: grid; gap: 22px; margin-top: 30px !important; }
+.story-beats li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 0 20px; align-items: baseline; }
+#main-content #experience .story-beats :is(h4, h5) { color: var(--hue); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.story .story-beats p { color: var(--studio-muted); font-size: 17px; line-height: 1.6; }
+.story .story-beats li:last-child p { color: var(--studio-ink); font-size: 19px; font-weight: 700; line-height: 1.5; }
+
+#main-content #experience .story-also { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--studio-edge); color: var(--studio-ink); font-size: 16px; font-weight: 700; }
+.story-more { display: grid; gap: 12px; margin-top: 14px !important; }
+.story-more li { position: relative; padding-left: 26px; color: var(--studio-muted); font-size: 16px; line-height: 1.55; }
+.story-more li::before { content: ""; position: absolute; top: .72em; left: 0; width: 14px; height: 2px; border-radius: 2px; background: var(--hue); }
+.story .story-case { display: inline-flex; align-items: center; min-height: 44px; margin-top: 20px; color: var(--studio-brand); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+
+.story-all { display: none; }
+
+.story-art { position: sticky; top: 118px; }
+.story-frame { overflow: hidden; border-radius: 34px 170px 34px 34px; background: var(--studio-bg); box-shadow: 0 0 0 1px var(--studio-edge), 0 24px 90px -20px color-mix(in srgb, var(--hue) 55%, transparent); }
+.story-roles > .story-role:nth-of-type(even) .story-frame { border-radius: 170px 34px 34px; }
+.story-frame img { display: block; width: 100%; aspect-ratio: 1.12; object-fit: cover; }
+:is(#role-anchor, #role-futa) .story-frame img { aspect-ratio: 1.5; }
+/* Leave the second display visible at eye level, including on narrow cards. */
+#role-anchor .story-frame { border-top-right-radius: 22% 33%; }
+.story-figures { display: flex; flex-wrap: wrap; gap: 18px 34px; margin-top: 26px !important; padding: 22px 26px !important; border: 1px solid var(--studio-edge); border-radius: 26px; background: var(--studio-panel); }
+.story-figures div { display: flex; flex: 1 1 120px; flex-direction: column-reverse; justify-content: flex-end; }
+.story-figures dd { color: var(--studio-ink); font-size: 38px; font-weight: 800; line-height: 1.1; letter-spacing: -.045em; }
+.story-figures dt { color: var(--studio-muted); font-size: 14.5px; line-height: 1.45; }
+
+/* The role held at the same time: the ribbon splits and passes on both sides of it. */
+#role-anchor > .story-side > .story-art { position: static; }
+.story-beside { margin: 96px 26px 0; }
+.story .story-beside .story-thread { margin: 0 auto 26px; padding: 8px 16px; }
+#role-outlier { display: block; padding: 30px; border: 1px solid var(--studio-edge); border-radius: 34px; background: var(--studio-panel); }
+#role-outlier .story-years { font-size: 54px; }
+#main-content #experience #role-outlier .story-title { margin-top: 14px; font-size: 18px; }
+#role-outlier .story-headline { margin-top: 20px; font-size: 32px; }
+#role-outlier .story-beats { gap: 16px; margin-top: 18px !important; }
+#role-outlier .story-beats li { display: block; }
+#role-outlier .story-beats p { font-size: 16px; }
+
+.story .story-thread { position: relative; width: fit-content; max-width: 30ch; margin: 100px auto; padding: 14px 26px; border-radius: 24px; background: var(--story-ground); color: var(--studio-ink); font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+
+/* Fade the ribbon behind a linking sentence instead of cutting it square. */
+@media (min-width: 861px) {
+    .story .story-roles > .story-thread { box-shadow: 0 0 26px 16px var(--story-ground); }
+}
+
+@media (max-width: 860px) {
+    .story { padding: 44px 18px 60px; }
+    .story-wrap { padding-left: 34px; }
+    .story header { display: block; padding-bottom: 48px; }
+    .story .story-intro { margin-top: 14px; font-size: 17px; }
+    .story-now { margin: 22px 0 0 -34px; }
+    .story-role, .story-roles > .story-role:nth-of-type(even) { display: flex; flex-direction: column; gap: 0; }
+    /* Year, title and employer first, then the picture, then the story. */
+    .story-text, .story-side { display: contents; }
+    .story-years, .story-title, .story-meta { order: -2; }
+    .story-art { position: static; order: -1; margin-top: 22px; }
+    .story-frame, .story-roles > .story-role:nth-of-type(even) .story-frame { border-radius: 26px 96px 26px 26px; }
+    .story-roles .story-frame img { aspect-ratio: 1.5; }
+    /* Keep the teacher's head and the laptop in the classroom photo. */
+    #role-teacher .story-frame img { aspect-ratio: 1.2; object-position: top; }
+    .story-figures { gap: 14px 20px; margin-top: 16px !important; padding: 16px 18px !important; }
+    .story-figures dd { font-size: 30px; }
+    .story .story-headline { margin-top: 24px; }
+    .story-beats { margin-top: 22px !important; }
+    .story-beats li { display: block; }
+    .story .story-thread { max-width: none; margin: 56px 0; padding: 0; background: none; font-size: 19px; text-align: left; }
+    .story-beside { margin: 50px 0 0 14px; }
+    .story .story-beside .story-thread { padding: 0; text-align: left; }
+    #role-outlier { padding: 22px 20px; border-radius: 26px; }
+    .story-case { align-self: flex-start; }
+}
+
+/* On phones, long roles open with three points. Browsers without :has() show them all. */
+@supports selector(:has(*)) {
+    @media screen and (max-width: 860px) {
+        .story-all { display: inline-flex; align-items: center; align-self: flex-start; gap: 12px; min-height: 44px; margin-top: 10px; color: var(--studio-ink); font-size: 16px; font-weight: 700; cursor: pointer; }
+        .story-all input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--studio-brand); }
+        .story-more:has(+ .story-all input:not(:checked)) li:nth-child(n + 4) { display: none; }
+    }
+}
+
+/* Leave space for the ribbon and the inset concurrent role on narrow phones. */
+@media (max-width: 360px) {
+    .story .story-years { font-size: 18.5vw; }
+    #role-outlier .story-years { font-size: 14.5vw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .story-frame img { animation: story-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+        @media (width > 860px) {
+            .story-years { animation: story-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+        }
+        @keyframes story-settle { from { transform: scale(1.18); } }
+        @keyframes story-slide { from { transform: translateX(46px); } }
+    }
+}
+
+.story-case, .story-now { scroll-margin-block: 110px; }
+.pause-hero .story :is(.story-frame img, .story-years) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .story-ribbon circle { display: none; }
+}
+.pause-hero .story-ribbon circle { display: none; }

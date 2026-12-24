@@ -24,9 +24,22 @@ test('each project describes the work and the period on its permanent page', () 
     for (const project of projects) {
         const page = read('projects/' + project.id + '.html').toString();
         assert.ok(project.workType && project.workPeriod, project.id);
-        const label = (project.workType + ' · ' + project.workPeriod).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        let label = asHtml(project.workType + ' · ' + project.workPeriod);
+        if (project.journal) {
+            const { name, url } = project.journal;
+            label += ` · <a href="${asHtml(url)}" target="_blank" rel="noopener noreferrer">${asHtml(name)}</a>`;
+        }
         assert.ok(page.includes('<p class="case-context">' + label + '</p>'), project.id);
     }
+});
+
+test('the 2020 study credits its journal on the publisher’s article page', () => {
+    const study = projects.find(project => project.id === 'secured-system-internet-enabled-host-devices');
+    assert.deepEqual(study.journal, {
+        name: 'Network and Communication Technologies',
+        url: 'https://www.ccsenet.org/journal/index.php/nct/article/view/0/41982'
+    });
+    assert.equal(study.link, 'https://doi.org/10.5539/nct.v5n1p26');
 });
 
 test('optimized card images are valid WebP files smaller than their matching originals', () => {

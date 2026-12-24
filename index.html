@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <link rel="stylesheet" href="css/utilities.css?v=5.30.2">
-    <link rel="stylesheet" href="css/style.css?v=5.30.2">
+    <link rel="stylesheet" href="css/utilities.css?v=5.32.10">
+    <link rel="stylesheet" href="css/style.css?v=5.32.10">
     <title>Tope David Matthew | Application and systems support</title>
     <!-- Static sharing metadata: readable without JavaScript. -->
     <meta property="og:title" content="Tope David Matthew - Application and systems support">
@@ -30,7 +30,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="David on Cloud" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script>
+    <script>document.documentElement.classList.add("site-active")</script>
+    <script id="startup-theme">
         (function() {
             // Lets CSS defer below-the-fold photos only when JavaScript is
             // available to load them; without it, images load normally.
@@ -101,14 +102,17 @@
     <!-- Umami analytics: no cookies; data-domains keeps previews and local runs out of the stats. -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="0a722f93-cb18-4e94-88c4-518df33ae35b" data-domains="davidoncloud.com"></script>
     <link rel="preload" as="font" href="/static/fonts/Manrope-Variable.woff2" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/studio.css?v=5.30.2">
-    <link rel="stylesheet" href="css/gallery.css?v=5.30.2">
-    <link rel="stylesheet" href="css/showcase.css?v=5.30.2">
-    <link rel="stylesheet" href="css/photo-fit.css?v=5.30.2">
-    <link rel="stylesheet" href="css/night.css?v=5.30.2">
+    <link rel="stylesheet" href="css/studio.css?v=5.32.10">
+    <link rel="stylesheet" href="css/gallery.css?v=5.32.10">
+    <link rel="stylesheet" href="css/showcase.css?v=5.32.10">
+    <link rel="stylesheet" href="css/photo-fit.css?v=5.32.10">
+    <link rel="stylesheet" href="css/night.css?v=5.32.10">
+    <link rel="stylesheet" href="css/storyline.css?v=5.32.10">
+    <link rel="stylesheet" href="css/about.css?v=5.32.10">
+    <link rel="stylesheet" href="css/lively.css?v=5.32.10">
 </head>
 <body class="font-sans antialiased text-gray-800 snap-container">
-    <script>
+    <script id="startup-lab">
         try {
             document.body.classList.toggle('lab-on', localStorage.getItem('fun-mode') === 'on');
         } catch { /* Leave Fun Lab off if storage is blocked. */ }
@@ -122,13 +126,13 @@
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <span class="text-xl font-bold text-indigo-600 nav-brand">
-                        <a href="#intro" class="cloud-brand" aria-label="DavidonCloud">
+                        <a href="#intro" class="cloud-brand" aria-label="David on Cloud">
                             <svg viewBox="0 0 52 44" fill="none" aria-hidden="true">
                                 <defs><linearGradient id="brand-hue" x1="0" y1="0" x2="48" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#50eaff"/><stop offset=".48" stop-color="#8983ff"/><stop offset="1" stop-color="#f161fa"/></linearGradient></defs>
                                 <path d="M16 34h-3A10 10 0 0 1 12 14.1a14 14 0 0 1 26 2.4 9 9 0 1 1 1 17.6H26" stroke="url(#brand-hue)" stroke-width="4" stroke-linecap="round"/>
                                 <path d="M5 39C17 37 39 23 46 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                                 <circle cx="46" cy="8" r="3.1" fill="currentColor"/>
-                            </svg><span>David<span>onCloud</span></span></a>
+                            </svg><span class="wordmark">David <span><span class="wordmark-on">on</span> Cloud</span></span></a>
                     </span>
                 </div>
                 <!-- Desktop Menu -->
@@ -160,7 +164,7 @@
                         </div>
                     </div>
 
-                    <a href="#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact</a>
+                    <a href="#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
                 </div>
                 <!-- Theme Toggle -->
                 <div class="flex items-center ml-4 gap-3">
@@ -177,7 +181,7 @@
                 </div>
                 <!-- Hamburger Menu for Mobile -->
                 <div class="md:hidden flex items-center ml-4">
-                    <noscript><a class="plain-contact" href="#contact">Contact ↗</a></noscript>
+                    <noscript><a class="plain-contact" href="#contact">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></noscript>
                     <button type="button" id="menu-toggle" aria-label="Open navigation" class="cursor-pointer flex items-center h-16 px-2" aria-controls="mobile-menu" aria-expanded="false">
                         <span class="hamburger-icon flex flex-col justify-center items-center h-8 w-8">
                             <span class="block w-6 h-0.5 bg-gray-700 mb-1 rounded transition-all"></span>
@@ -210,7 +214,7 @@
                                 </details>
                             </div>
 
-                            <a href="#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact</a>
+                            <a href="#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
                         </div>
                     </div>
                 </div>
@@ -233,7 +237,7 @@
                     <span class="hero-fullname">Tope David Matthew</span>
                     <h2>Application and systems support</h2>
                     <p class="text-lg">I help people get back to work when a system fails. I trace the fault, test the fix and document what worked.</p>
-                    <div class="hero-tags"><span>Production support</span><span>SQL &amp; data checks</span><span>Microsoft 365 &amp; Active Directory</span></div>
+                    <div class="hero-tags"><span>Production support</span><span>SQL &amp; data checks</span><span>Microsoft 365 &amp; Entra ID</span></div>
                     <div class="hero-actions">
                         <a class="hero-primary-btn" href="projects.html">Explore projects</a>
                         <a class="hero-secondary-btn" href="#contact">Get in touch</a>
@@ -250,11 +254,11 @@
                         <div class="orbit-line line-one" aria-hidden="true"></div>
                         <div class="orbit-line line-two" aria-hidden="true"></div>
                         <div class="portrait-shell"><img src="img/profile/protrait-mtd-flip-web.webp" alt="Tope David Matthew" class="hero-portrait-img" width="360" height="360" fetchpriority="high" decoding="async"></div>
-                        <a class="satellite sat-a" href="#skills" aria-label="Microsoft 365 &amp; Active Directory skills"><i data-feather="users"></i><span>Microsoft 365 &amp; Active Directory</span></a>
-                        <a class="satellite sat-b" href="projects/student-records-reconciliation-hub.html" aria-label="SQL &amp; data checks for student records"><i data-feather="database"></i><span>SQL &amp; data checks</span></a>
-                        <a class="satellite sat-c" href="projects/booking-conflict-prevention-postgresql.html" aria-label="Production support for booking conflicts"><i data-feather="cloud"></i><span>Production support</span></a>
+                        <a class="satellite sat-a" href="projects/systems-support-troubleshooting.html" aria-label="Microsoft 365 and Entra ID support project on repeated Mac sign-ins" data-preview-title="When a compliant Mac keeps asking for sign-in" data-preview-href="projects/systems-support-troubleshooting.html" data-preview-image="/img/projects/covers/sign-in-padlock-720.webp"><i data-feather="users"></i><span>Microsoft 365 &amp; Entra ID</span></a>
+                        <a class="satellite sat-b" href="projects/student-records-reconciliation-hub.html" aria-label="SQL &amp; data checks for student records" data-preview-title="From a results backlog to same-day processing" data-preview-href="projects/student-records-reconciliation-hub.html" data-preview-image="/img/projects/covers/student-records-scanner-720.webp"><i data-feather="database"></i><span>SQL &amp; data checks</span></a>
+                        <a class="satellite sat-c" href="projects/booking-conflict-prevention-postgresql.html" aria-label="Production support for booking conflicts" data-preview-title="When two clients book the same slot" data-preview-href="projects/booking-conflict-prevention-postgresql.html" data-preview-image="/img/projects/covers/booking-slot-720.webp"><i data-feather="cloud"></i><span>Production support</span></a>
                     </div>
-                    <span class="orbit-hint">Choose an orbit icon to explore my work</span>
+                    <span class="orbit-hint"><span>Choose an orbit icon to explore my work</span></span>
                 </div>
             </div>
             <a class="intro-scroll" href="#about"><span aria-hidden="true"></span>Scroll to explore</a>
@@ -268,17 +272,27 @@
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">About Me</h2>
                 <div class="section-title-underline"></div>
             </div>
-            <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div class="grid about-grid">
+                <div class="about-portrait">
+                    <img class="about-photo" src="/img/profile/david-outdoors-web.webp" alt="Tope David Matthew outdoors on a sunny day" width="640" height="853" loading="lazy" decoding="async">
+                </div>
                 <div data-aos="fade-right">
-                    <h3 class="text-2xl font-semibold mb-4">Professional Summary</h3>
-                    <p class="text-gray-600 mb-4">I’ve supported a coaching platform, college computer labs and a university’s student records systems. My work starts with the person who can’t finish a task.</p>
-                    <p class="text-gray-600 mb-4">At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.</p>
-                    <p class="text-gray-600 mb-6">At Anchor Coaching, two clients could book the same slot before either request finished saving. I moved the overlap check into PostgreSQL and tested what happened when both requests arrived together.</p>
+                    <div class="about-lead">
+                        <p class="text-gray-600">I’ve supported a coaching platform, college computer labs and a university’s student records systems. My work starts with the person who can’t finish a task.</p>
+                    </div>
+                    <div class="about-now" hidden></div>
+                    <details class="about-more">
+                        <summary>More about my work</summary>
+                        <div class="about-rest">
+                            <p class="text-gray-600">At the Federal University of Technology, Akure (FUTA), I supervised a team of three. I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We could process results the same day instead of taking three to five days.</p>
+                            <p class="text-gray-600">At Anchor Coaching, two clients could book the same slot before either request finished saving. I moved the overlap check into PostgreSQL and tested what happened when both requests arrived together.</p>
+                        </div>
+                    </details>
                     <div class="flex flex-wrap gap-4">
                         <div class="flex items-center">
                             <i data-feather="map-pin" class="mr-2 text-indigo-600"></i>
                             <span>Location: </span>
-                            <a href="https://www.google.com/maps/search/Toronto%2C%20ON%2C%20Canada" class="contact-location-text ml-1" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocate)</a>
+                            <a href="https://www.google.com/maps/search/Toronto%2C%20ON%2C%20Canada" class="contact-location-text ml-1" target="_blank" rel="noopener noreferrer">Toronto, ON (open to relocation)</a>
                         </div>
                         <div class="flex items-center">
                             <i data-feather="mail" class="mr-2 text-indigo-600"></i>
@@ -287,7 +301,7 @@
                         </div>
                     </div>
                 </div>
-                <div data-aos="fade-left">
+                <div data-aos="fade-left" class="about-education">
                     <div class="bg-gray-50 p-8 rounded-xl">
                         <h3 class="text-xl font-semibold mb-6">Education</h3>
                         <div class="space-y-6">
@@ -306,141 +320,153 @@
                         </div>
                         <div class="mt-8 border-t border-gray-200 pt-6">
                             <h4 class="font-medium text-gray-800 mb-3">Additional Practical Experience</h4>
-                            <p class="text-gray-600">In my home lab I practise network troubleshooting and access recovery with Cisco switches, Windows Server and virtual machines.</p>
+                            <p class="text-gray-600">At Pures College, I taught students how to trace network faults and set up Windows Server labs for hands-on practice.</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Skills Section -->
-    <section id="skills" class="snap-section fun-galaxy-section py-20 bg-gray-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Skills &amp; tools</h2>
-                <div class="section-title-underline"></div>
-            </div>
-            <div id="tools-platforms"><div id="skillBrowser">
-                <p>Windows Server, Microsoft 365, SQL, Excel, Python, Power BI, PostgreSQL, Photoshop and Cinema 4D.</p>
-            </div></div>
         </div>
     </section>
 
     <!-- Experience Section -->
-    <section id="experience" class="snap-section fun-galaxy-section py-20 bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl font-bold text-gray-800 mb-4">Work Experience</h2>
-                <div class="section-title-underline"></div>
-            </div>
-            <div class="max-w-6xl mx-auto">
-                <div class="space-y-8">
-                    <div class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/projects/covers/booking-slot-web.webp'); --experience-inset-image: url('/img/projects/covers/booking-slot-web.webp');">
-                            <div class="experience-card-content">
-                                <div>
-                                    <h3 class="experience-title">IT Application/Production Support Analyst</h3>
-                                    <p class="experience-meta">Anchor Coaching - Remote, North York, ON • Sept. 2025 - Sept. 2026</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I traced a double-booking fault to two requests that could both pass the availability check.</p>
-                                    <p class="experience-bullet-title">Key outcomes</p>
-                                    <ul class="experience-list">
-                                        <li>I managed support tickets from the first report through testing and follow-up.</li>
-                                        <li>I moved the overlap check into PostgreSQL and tested simultaneous requests for the same coach.</li>
-                                        <li>I shipped 300+ pull requests covering features, infrastructure, documentation and research.</li>
-                                        <li>I reconciled payment fees against processor deductions and investigated discrepancies.</li>
-                                        <li>I helped users resolve sign-in, multi-factor authentication and calendar access issues.</li>
-                                        <li>I wrote 127+ chapters of role-based documentation and added automated checks for broken links.</li>
-                                        <li>I helped users troubleshoot computers, mobile devices, printers and peripherals.</li>
-                                        <li>I registered the application in Microsoft Entra ID and set up delegated calendar and mail access through Microsoft Graph.</li>
-                                        <li>I managed domain verification, email delivery and scheduled backups.</li>
-                                        <li>I monitored service health with Sentry and PostHog and reviewed nightly test results.</li>
-                                    </ul>
+    <section id="experience" class="story" aria-labelledby="story-heading">
+        <div class="story-wrap">
+            <svg class="story-ribbon" aria-hidden="true"></svg>
+            <header>
+                <h2 id="story-heading">Work Experience</h2>
+                <p class="story-intro">Follow my work from production support in Toronto back to a computer classroom in Nigeria.</p>
+                <a class="story-now" href="#contact"><i class="story-dot"></i><span><b>Open to work</b>Get in touch</span></a>
+            </header>
+            <div class="story-roles">
+                <article class="story-role" id="role-anchor" aria-labelledby="role-anchor-title">
+                    <div class="story-text">
+                        <p class="story-years" aria-hidden="true">2025–26</p>
+                        <h3 class="story-title" id="role-anchor-title">IT Application/Production Support Analyst</h3>
+                        <p class="story-meta">Anchor Coaching · Remote, North York, ON<br><b>Sept. 2025 - Sept. 2026</b></p>
+                        <p class="story-headline">Two requests, one booking slot</p>
+                        <ol class="story-beats">
+                            <li><h4>The problem</h4><p>Two requests could both pass the availability check, so one coach could be double-booked.</p></li>
+                            <li><h4>What I did</h4><p>I moved the overlap check into PostgreSQL and tested simultaneous requests for the same coach.</p></li>
+                            <li><h4>What changed</h4><p>Only one active booking can take a time slot. Different coaches can still work at the same time.</p></li>
+                        </ol>
+                        <h4 class="story-also">Also in this role</h4>
+                        <ul class="story-more">
+                            <li>I built a system that turned support emails into tickets. I assigned requests, tested fixes and followed up with users.</li>
+                            <li>I shipped 300+ pull requests covering features, infrastructure, documentation and research.</li>
+                            <li>I reconciled payment fees against processor deductions and investigated discrepancies.</li>
+                            <li>I helped users resolve sign-in, multi-factor authentication and calendar access issues.</li>
+                            <li>I wrote 127+ chapters of role-based documentation and added automated checks for broken links.</li>
+                            <li>I helped users troubleshoot computers, mobile devices, printers and peripherals.</li>
+                            <li>I registered the application in Microsoft Entra ID and set up delegated calendar and mail access through Microsoft Graph.</li>
+                            <li>I resolved an outbound email delivery issue with our hosting provider and scheduled local backups.</li>
+                            <li>I monitored service health with Sentry and PostHog and reviewed nightly test results.</li>
+                        </ul>
+                        <label class="story-all"><input type="checkbox"> <span>Show all 9 points<span class="sr-only"> for Anchor Coaching</span></span></label>
+                        <a class="story-case" href="projects/booking-conflict-prevention-postgresql.html">Read the booking case study</a>
+                    </div>
+                    <div class="story-side">
+                        <div class="story-art">
+                            <div class="story-frame"><img src="/img/experience/anchor-support-queue-web.webp" alt="Illustration of David reviewing a support queue in a browser, with ticket priorities on one monitor and support trends on a second." loading="lazy" decoding="async"></div>
+                            <dl class="story-figures"><div><dt>pull requests shipped</dt><dd>300+</dd></div><div><dt>chapters of role-based documentation</dt><dd>127+</dd></div></dl>
+                        </div>
+                        <div class="story-beside">
+                            <p class="story-thread">Alongside this role, I reviewed the tests used to evaluate AI responses.</p>
+                            <article class="story-role" id="role-outlier" aria-labelledby="role-outlier-title">
+                                <div class="story-text">
+                                    <p class="story-years" aria-hidden="true">2025–26</p>
+                                    <h4 class="story-title" id="role-outlier-title">AI Training Data Scientist / Data Analyst</h4>
+                                    <p class="story-meta">Outlier · Remote, North York, ON<br><b>Dec. 2025 - July 2026</b></p>
+                                    <p class="story-headline">Testing the tests</p>
+                                    <ol class="story-beats">
+                                        <li><h5>The problem</h5><p>Some tests used to evaluate AI responses rejected valid alternative solutions or checked their own output.</p></li>
+                                        <li><h5>What I did</h5><p>I flagged those tests, then checked whether scoring criteria were clear and whether their weights matched the task requirements.</p></li>
+                                        <li><h5>What I handed over</h5><p>I documented which checks could be automated and which decisions needed human review.</p></li>
+                                    </ol>
+                                    <a class="story-case" href="projects/rubric-unit-test-validity-analysis.html">Read the test review case study</a>
                                 </div>
-                            </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/projects/covers/booking-slot-web.webp');"></div>
+                            </article>
                         </div>
                     </div>
-                    <div class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/projects/ai/ai-evaluation-bg-web.webp'); --experience-inset-image: url('/img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp');">
-                            <div class="experience-card-content">
-                                <div>
-                                    <h3 class="experience-title">AI Training Data Scientist / Data Analyst</h3>
-                                    <p class="experience-meta">Outlier - Remote, North York, ON • Dec. 2025 - July 2026</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I reviewed the tests and scoring rules used to evaluate AI responses.</p>
-                                    <p class="experience-bullet-title">Key outcomes</p>
-                                    <ul class="experience-list">
-                                        <li>I flagged tests that rejected valid alternative solutions or checked their own output.</li>
-                                        <li>I checked whether scoring criteria were clear and whether their weights matched the task requirements.</li>
-                                        <li>I documented which checks could be automated and which decisions needed human review.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/projects/ai/Rubric-Unit-Test-Validity-Analysis-web.webp');"></div>
+                </article>
+                <p class="story-thread">Before supporting a coaching platform, I helped students get back to work in a college computer lab.</p>
+                <article class="story-role" id="role-pures" aria-labelledby="role-pures-title">
+                    <div class="story-text">
+                        <p class="story-years" aria-hidden="true">2024–25</p>
+                        <h3 class="story-title" id="role-pures-title">IT Systems Support and Computer Instructor</h3>
+                        <p class="story-meta">Pures College of Technology · Scarborough, ON<br><b>Jan. 2024 - Aug. 2025</b></p>
+                        <p class="story-headline">Keeping the class working</p>
+                        <ol class="story-beats">
+                            <li><h4>The problem</h4><p>Students needed working labs for class and quick help when sign-in, software or connectivity failed.</p></li>
+                            <li><h4>What I did</h4><p>I helped them one-to-one. I also set up Windows Server and client labs in VirtualBox and VMware for Active Directory exercises.</p></li>
+                            <li><h4>What changed</h4><p>Students could practise on labs that reset between classes, with the reset steps documented.</p></li>
+                        </ol>
+                        <h4 class="story-also">Also in this role</h4>
+                        <ul class="story-more">
+                            <li>I imaged workstations and installed and troubleshot VS Code, Eclipse, MySQL and Python.</li>
+                            <li>I taught VLAN configuration, cabling and network troubleshooting and documented how to reset the labs.</li>
+                            <li>I administered Moodle courses and enrolments. I also used Google Classroom.</li>
+                        </ul>
+                        <a class="story-case" href="projects/virtual-lab-deployment-active-directory.html">Read the Active Directory lab case study</a>
+                    </div>
+                    <div class="story-side">
+                        <div class="story-art">
+                            <div class="story-frame"><img src="/img/experience/Pures-classroom-3-web.webp" alt="Computer classroom at Pures College of Technology" loading="lazy" decoding="async"></div>
+                            <dl class="story-figures"><div><dt>students supported one-to-one across semesters</dt><dd>250+</dd></div></dl>
                         </div>
                     </div>
-                    <div class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/experience/Pures-classroom-3-web.webp'); --experience-inset-image: url('/img/experience/Pures-College-classroom-web.webp');">
-                            <div class="experience-card-content">
-                                <div>
-                                    <h3 class="experience-title">IT Systems Support and Computer Instructor</h3>
-                                    <p class="experience-meta">Pures College of Technology - Scarborough, ON • Jan. 2024 - Aug. 2025</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I provided one-to-one technical support for 250+ students across semesters.</p>
-                                    <p class="experience-bullet-title">Key outcomes</p>
-                                    <ul class="experience-list">
-                                        <li>I helped students resolve sign-in, software and connectivity problems during classes and assessments.</li>
-                                        <li>I set up Windows Server and client labs in VirtualBox and VMware for Active Directory exercises.</li>
-                                        <li>I imaged workstations and installed and troubleshot VS Code, Eclipse, MySQL and Python.</li>
-                                        <li>I taught VLAN configuration, cabling and network troubleshooting and documented how to reset the labs.</li>
-                                        <li>I administered Moodle courses and enrolments. I also used Google Classroom.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/Pures-College-classroom-web.webp');"></div>
+                </article>
+                <p class="story-thread">Earlier, at FUTA, I worked on the systems behind admissions and exam results.</p>
+                <article class="story-role" id="role-futa" aria-labelledby="role-futa-title">
+                    <div class="story-text">
+                        <p class="story-years" aria-hidden="true">2017–23</p>
+                        <h3 class="story-title" id="role-futa-title">System Programmer / Head of the System Programmer’s Office</h3>
+                        <p class="story-meta">Federal University of Technology, Akure - Centre for Continuing Education · Nigeria<br><b>Mar. 2017 - Aug. 2023</b></p>
+                        <p class="story-headline">Same-day results at the Centre</p>
+                        <ol class="story-beats">
+                            <li><h4>The problem</h4><p>Results ran through SMARTY, our old command-line program, and took three to five days to process.</p></li>
+                            <li><h4>What I did</h4><p>I led a team of three and built Gradent, a graphical grading system that replaced SMARTY.</p></li>
+                            <li><h4>What changed</h4><p>We processed results the same day and saved about 200 hours a year.</p></li>
+                        </ol>
+                        <h4 class="story-also">Also in this role</h4>
+                        <ul class="story-more">
+                            <li>I validated 800+ student records per cycle with SQL and Excel and reconciled mismatches with departmental coordinators.</li>
+                            <li>I designed and shipped biometric registration software. I used it to capture fingerprints and photos at enrolment and verify students’ identities at exam check-in.</li>
+                            <li>I automated recurring data preparation in Python and delivered 250+ reports per academic or program cycle.</li>
+                            <li>I built a SharePoint Online library for exam scores and a Power Automate flow that flagged missing details and notified staff in Teams when files were complete.</li>
+                            <li>I brought ID card production in-house. I took registration photos, designed cards in Photoshop and CorelDRAW, then printed and laminated them.</li>
+                            <li>I supported admissions, registration and examinations and worked with Microsoft Dynamics 365 Customer Engagement (CRM).</li>
+                            <li>I managed staff access and supported Microsoft Exchange, SharePoint and the staff and student portals.</li>
+                            <li>I tracked laptops, tablets, biometric readers and CCTV equipment from distribution through recovery.</li>
+                        </ul>
+                        <label class="story-all"><input type="checkbox"> <span>Show all 8 points<span class="sr-only"> for Federal University of Technology, Akure - Centre for Continuing Education</span></span></label>
+                        <a class="story-case" href="projects/student-records-reconciliation-hub.html">Read the student records case study</a>
+                    </div>
+                    <div class="story-side">
+                        <div class="story-art">
+                            <div class="story-frame"><img src="/img/experience/academic-records-office-web.webp" alt="Illustration of a university IT office in Nigeria with printed mark sheets, a desktop spreadsheet and a laptop for processing results." loading="lazy" decoding="async"></div>
+                            <dl class="story-figures"><div><dt>student records validated per cycle</dt><dd>800+</dd></div><div><dt>reports delivered per academic or program cycle</dt><dd>250+</dd></div><div><dt>cumulative users of the Centre’s systems</dt><dd>4,000+</dd></div></dl>
                         </div>
                     </div>
-                    <div class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/experience/futa-laptop-bg-web.webp'); --experience-inset-image: url('/img/experience/data-analysis-mtd-web.webp');">
-                            <div class="experience-card-content">
-                                <div>
-                                    <h3 class="experience-title">System Programmer / Head of the System Programmer’s Office</h3>
-                                    <p class="experience-meta">Federal University of Technology, Akure - Centre for Continuing Education - Nigeria • Mar. 2017 - Aug. 2023</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I led a team of three supporting the Centre’s academic systems for 4,000+ cumulative users.</p>
-                                    <p class="experience-bullet-title">Key outcomes</p>
-                                    <ul class="experience-list">
-                                        <li>I designed and shipped Gradent, a graphical grading system that replaced SMARTY, our old command-line results program. We processed results the same day instead of taking three to five days, saving about 200 hours a year.</li>
-                                        <li>I validated 800+ student records per cycle with SQL and Excel and reconciled mismatches with departmental coordinators.</li>
-                                        <li>I designed and shipped biometric registration software. I used it to capture fingerprints and photos at enrolment and verify students’ identities at exam check-in.</li>
-                                        <li>I automated recurring data preparation in Python and delivered 250+ reports per academic or programme cycle.</li>
-                                        <li>I built a SharePoint Online library for exam scores and a Power Automate flow that flagged missing details and notified staff in Teams when files were complete.</li>
-                                        <li>I brought ID card production in-house. I took registration photos, designed cards in Photoshop and CorelDRAW, then printed and laminated them.</li>
-                                        <li>I supported admissions, registration and examinations and worked with Microsoft Dynamics 365 Customer Engagement (CRM).</li>
-                                        <li>I managed staff access and supported Microsoft Exchange, SharePoint and the staff and student portals.</li>
-                                        <li>I tracked laptops, tablets, biometric readers and CCTV equipment from distribution through recovery.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/data-analysis-mtd-web.webp');"></div>
+                </article>
+                <p class="story-thread">I started in the classroom, teaching computer science.</p>
+                <article class="story-role" id="role-teacher" aria-labelledby="role-teacher-title">
+                    <div class="story-text">
+                        <p class="story-years" aria-hidden="true">2014–15</p>
+                        <h3 class="story-title" id="role-teacher-title">Computer Science (ICT) Teacher</h3>
+                        <p class="story-meta">Community Secondary School, Agulu-Awka · Nigeria<br><b>Dec. 2014 - Aug. 2015</b></p>
+                        <p class="story-headline">One smaller step at a time</p>
+                        <ol class="story-beats">
+                            <li><h4>The aim</h4><p>Help computer science students break problems into smaller steps.</p></li>
+                            <li><h4>What I did</h4><p>I introduced programming concepts through practical exercises in logical reasoning.</p></li>
+                            <li><h4>What followed</h4><p>I reviewed student work and used common mistakes to plan follow-up practice.</p></li>
+                        </ol>
+                    </div>
+                    <div class="story-side">
+                        <div class="story-art">
+                            <div class="story-frame"><img src="/img/experience/Teaching-Students-Anambra-web.webp" alt="David points to a laptop while secondary school students look on in a classroom." loading="lazy" decoding="async"></div>
                         </div>
                     </div>
-                    <div class="experience-item relative">
-                        <div class="experience-card" style="--experience-image: url('/img/experience/ict-teacher-lab-bg-web.webp'); --experience-inset-image: url('/img/experience/ict-teacher-lab-bg-web.webp');">
-                            <div class="experience-card-content">
-                                <div>
-                                    <h3 class="experience-title">Computer Science (ICT) Teacher</h3>
-                                    <p class="experience-meta">Community Secondary School, Agulu-Awka - Nigeria • Dec. 2014 - Aug. 2015</p>
-                                    <p class="experience-summary"><span class="experience-summary-title">Focus:</span> I taught computer science and helped students break problems into smaller steps.</p>
-                                    <p class="experience-bullet-title">Key outcomes</p>
-                                    <ul class="experience-list">
-                                        <li>I introduced programming concepts through practical exercises in logical reasoning.</li>
-                                        <li>I reviewed student work and used common mistakes to plan follow-up practice.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="experience-inset" aria-hidden="true" style="background-image: url('/img/experience/ict-teacher-lab-bg-web.webp');"></div>
-                        </div>
-                    </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
@@ -453,14 +479,13 @@
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">Featured Projects</h2>
                 <div class="section-title-underline"></div>
             </div>
-            <div class="fun-project-filters" data-aos="fade-up" data-aos-delay="150" data-filter-mode="hide" data-filter-scope="#projectsCarousel">
+            <div class="fun-project-filters" data-aos="fade-up" data-aos-delay="150" data-filter-mode="soft" data-filter-scope="#projectsCarousel">
                 <button type="button" class="fun-filter-btn is-active" data-filter="all">All</button>
                 <button type="button" class="fun-filter-btn" data-filter="support">Production support</button>
                 <button type="button" class="fun-filter-btn" data-filter="data" data-keywords="data,sql,power bi,excel,google sheets,reporting,validation,records,analytics">Data</button>
                 <button type="button" class="fun-filter-btn" data-filter="automation" data-keywords="automation,python,php,workflow">Automation</button>
                 <button type="button" class="fun-filter-btn" data-filter="systems" data-keywords="systems,implementation,qa,documentation,windows,server,support">Systems</button>
                 <button type="button" class="fun-filter-btn" data-filter="networking" data-keywords="network,networking,vlan,routing,vpn,dns,dhcp,lan,wan">Networking</button>
-                <button type="button" class="fun-filter-btn" data-filter="webdev" hidden data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
                 <button type="button" class="fun-filter-btn" data-filter="ai" data-keywords="rubric,llm evaluation,pytest,ground-truth,training data,ai training">AI &amp; Evaluation</button>
             </div>
             
@@ -482,21 +507,24 @@
                 <!-- Carousel content -->
                 <div id="projectsCarousel" class="carousel-track" tabindex="0" role="region" aria-label="Featured projects carousel" aria-roledescription="carousel">
                     <ul class="case-directory">
-                        <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned email into assigned tickets and kept replies and handovers together at Anchor Coaching.</p></li>
-                        <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>I built software that cut results processing from three to five days to the same day.</p></li>
-                        <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to stop two clients booking the same coach at the same time.</p></li>
-                        <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used SharePoint and Power Automate to track score sheets and flag missing submission details.</p></li>
+                        <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned emails into assigned tickets and kept replies together.</p></li>
+                        <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>My software cut results processing from 3–5 days to the same day.</p></li>
+                        <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to prevent overlapping bookings for the same coach.</p></li>
+                        <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used Power Automate to flag score sheets with missing details.</p></li>
+                        <li><a href="projects/coach-invitation-onboarding.html">Why a coach invitation failed in testing</a><p>I traced a failed test invitation to a missing time zone.</p></li>
+                        <li><a href="projects/academic-results-analytics-dashboard.html">Reviewing results before publication</a><p>I checked missing and inconsistent marks with staff before release.</p></li>
+                        <li><a href="projects/operational-reporting-automation-pipeline.html">Checking a recurring report</a><p>I delivered 250+ reports per academic or program cycle at FUTA.</p></li>
                     </ul>
                 </div>
             </div>
             
             </div>
-            <div class="impact-showcase" aria-labelledby="impact-heading">
+            <div class="impact-showcase" role="group" aria-labelledby="impact-heading">
                 <h3 id="impact-heading">My work in numbers</h3>
                 <div id="impactExplorer">
                     <ul class="impact-fallback">
                         <li><strong>800+</strong> Student records checked · FUTA · Per cycle</li>
-                        <li><strong>250+</strong> Reports delivered · FUTA · Per academic or programme cycle</li>
+                        <li><strong>250+</strong> Reports delivered · FUTA · Per academic or program cycle</li>
                         <li><strong>4,000+</strong> Cumulative users · FUTA · Continuing education</li>
                         <li><strong>127+</strong> Documentation chapters · Anchor Coaching · User guides</li>
                         <li><strong>Same day</strong> Results processing · FUTA · Previously 3–5 days</li>
@@ -508,6 +536,19 @@
                     View All Projects <i data-feather="arrow-right" class="w-4 h-4"></i>
                 </a>
             </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="snap-section fun-galaxy-section py-20 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="section-title-container sticky-section-title text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Skills &amp; tools</h2>
+                <div class="section-title-underline"></div>
+            </div>
+            <div id="tools-platforms"><div id="skillBrowser">
+                <p>Windows Server, Microsoft 365, SQL, Excel, Python, Power BI, PostgreSQL, Photoshop and Cinema 4D.</p>
+            </div></div>
         </div>
     </section>
 
@@ -563,18 +604,6 @@
                                 </div>
                             </div>
                         </div>
-                        <!--
-                        <div class="flex items-center">
-                            <div class="p-3 bg-indigo-100 rounded-full mr-4">
-                                <i data-feather="phone" class="text-indigo-600"></i>
-                            </div>
-                            
-                            <div>
-                                <h4 class="font-medium">Phone</h4>
-                                <p class="text-gray-600">+1 (555) 123-4567</p>
-                            </div>
-                        </div>
-                        -->
                         <div class="flex items-center">
                             <div class="p-3 bg-indigo-100 rounded-full mr-4">
                                 <i data-feather="map-pin" class="text-indigo-600"></i>
@@ -600,11 +629,11 @@
                     <form class="bg-gray-50 p-8 rounded-xl contact-form" id="contactForm" action="https://formspree.io/f/mjkedzyv" method="POST">
                         <div class="contact-field mb-6">
                             <label for="name" class="block text-gray-700 font-medium mb-2 contact-label">Name</label>
-                            <input type="text" id="name" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
+                            <input type="text" id="name" name="name" autocomplete="name" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
                         </div>
                         <div class="contact-field mb-6">
                             <label for="email" class="block text-gray-700 font-medium mb-2 contact-label">Email</label>
-                            <input type="email" id="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
+                            <input type="email" id="email" name="email" autocomplete="email" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 contact-input">
                         </div>
                         <div class="contact-field mb-6">
                             <label for="subject" class="block text-gray-700 font-medium mb-2 contact-label">Subject (optional)</label>
@@ -647,11 +676,11 @@
                 </div>
                 <hr class="w-16 mx-auto my-3 border-gray-600">
                 <div class="text-gray-500 text-sm">
-                    <small>Designed by David | Version v<span id="version-display">5.30.2</span></small>
+                    <small>Designed by David | Version v<span id="version-display">5.32.10</span></small>
                 </div>
                 <p class="privacy-line">I use Umami for site analytics. Formspree delivers contact messages.</p>
             </div>
-            <button class="night-shift" type="button" hidden aria-label="Replay the rover ticket animation: Open → Resolved"></button>
+            <button class="night-shift" type="button" hidden aria-label="Replay the rover closing the open garage and checking the lock on its way back"></button>
         </div>
     </footer>
 
@@ -701,13 +730,16 @@
     </button>
 
     <script src="/static/vendor/feather/feather.min.js" defer></script>
-    <script src="js/showcase.js?v=5.30.2" defer></script>
-    <script src="js/site-loader.js?v=5.30.2" defer></script>
-    <script src="js/expandable-text.js?v=5.30.2" defer></script>
-    <script src="js/contact-form.js?v=5.30.2" defer></script>
-    <script src="js/scripts.js?v=5.30.2" defer></script>
-    <script src="js/night.js?v=5.30.2" defer></script>
-    <script src="js/studio.js?v=5.30.2" defer></script>
-    <script src="js/gallery.js?v=5.30.2" defer></script>
+    <script src="js/showcase.js?v=5.32.10" defer></script>
+    <script src="js/storyline.js?v=5.32.10" defer></script>
+    <script src="js/about-now.js?v=5.32.10" defer></script>
+    <script src="js/site-loader.js?v=5.32.10" defer></script>
+    <script src="js/expandable-text.js?v=5.32.10" defer></script>
+    <script src="js/contact-form.js?v=5.32.10" defer></script>
+    <script src="js/scripts.js?v=5.32.10" defer></script>
+    <script src="js/night.js?v=5.32.10" defer></script>
+    <script src="js/studio.js?v=5.32.10" defer></script>
+    <script src="js/gallery.js?v=5.32.10" defer></script>
+    <script src="js/lively.js?v=5.32.10" defer></script>
 </body>
 </html>

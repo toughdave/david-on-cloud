@@ -15,10 +15,20 @@ const { legacyPath } = require('./fact-lock.json').resume;
 const sections = JSON.parse(read('js/config.json')).settings.sections || {};
 const projects = JSON.parse(read('js/projects.json')).projects;
 const resources = new Set([
-    '/VERSION', '/css/case.css', '/img/branding/night-orbit.svg', '/static/fonts/Manrope-Variable.woff2',
+    '/VERSION', '/css/case.css', '/img/branding/night-orbit.svg',
+    '/favicon.ico', '/favicon.svg', '/favicon-96x96.png', '/apple-touch-icon.png',
+    '/web-app-manifest-192x192.png', '/web-app-manifest-512x512.png',
+    '/css/demos.css?v=' + version, '/js/demos.js?v=' + version, '/css/not-found.css?v=' + version,
     '/robots.txt', '/sitemap.xml', '/site.webmanifest', '/admin/cms-config.yml', '/admin/',
     '/llms.txt', '/index.html.md', '/projects.html.md', '/' + legacyPath, '/' + resume.replace(/^\//, '')
 ]);
+
+// Include fonts and the shipped vendor bundles. Three and Vanta are retired.
+for (const folder of ['fonts', 'vendor/feather', 'vendor/aos', 'vendor/decap-cms']) {
+    for (const name of fs.readdirSync(path.join(root, 'static', folder))) {
+        resources.add('/static/' + folder + '/' + encodeURIComponent(name));
+    }
+}
 
 // Catch stale uploads as well as accidental copies of private originals.
 async function checkRetiredImages() {

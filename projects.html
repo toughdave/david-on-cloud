@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <link rel="stylesheet" href="css/utilities.css?v=5.30.2">
-    <link rel="stylesheet" href="css/style.css?v=5.30.2">
+    <link rel="stylesheet" href="css/utilities.css?v=5.32.10">
+    <link rel="stylesheet" href="css/style.css?v=5.32.10">
     <title>Projects | Tope David Matthew, Application and systems support</title>
     <!-- Static sharing metadata: readable without JavaScript. -->
     <meta property="og:title" content="Projects - Tope David Matthew, Application and systems support">
@@ -30,7 +30,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="David on Cloud" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script>
+    <script id="startup-theme">
         (function() {
             let savedTheme = 'dark';
             try { savedTheme = localStorage.getItem('theme') || savedTheme; } catch { /* Optional preference. */ }
@@ -73,14 +73,15 @@
     <!-- Umami analytics: no cookies; data-domains keeps previews and local runs out of the stats. -->
     <script defer src="https://cloud.umami.is/script.js" data-website-id="0a722f93-cb18-4e94-88c4-518df33ae35b" data-domains="davidoncloud.com"></script>
     <link rel="preload" as="font" href="/static/fonts/Manrope-Variable.woff2" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/studio.css?v=5.30.2">
-    <link rel="stylesheet" href="css/gallery.css?v=5.30.2">
-    <link rel="stylesheet" href="css/showcase.css?v=5.30.2">
-    <link rel="stylesheet" href="css/photo-fit.css?v=5.30.2">
-    <link rel="stylesheet" href="css/night.css?v=5.30.2">
+    <link rel="stylesheet" href="css/studio.css?v=5.32.10">
+    <link rel="stylesheet" href="css/gallery.css?v=5.32.10">
+    <link rel="stylesheet" href="css/showcase.css?v=5.32.10">
+    <link rel="stylesheet" href="css/photo-fit.css?v=5.32.10">
+    <link rel="stylesheet" href="css/night.css?v=5.32.10">
+    <link rel="stylesheet" href="css/lively.css?v=5.32.10">
 </head>
 <body class="font-sans antialiased text-gray-800 bg-gray-50 pt-16">
-    <script>
+    <script id="startup-lab">
         try {
             document.body.classList.toggle('lab-on', localStorage.getItem('fun-mode') === 'on');
         } catch { /* Leave Fun Lab off if storage is blocked. */ }
@@ -92,13 +93,13 @@
         <div class="flex justify-between items-center h-16">
             <div class="flex items-center">
                 <span class="text-xl font-bold text-indigo-600 nav-brand">
-                    <a href="index.html#intro" class="cloud-brand" aria-label="DavidonCloud">
+                    <a href="index.html#intro" class="cloud-brand" aria-label="David on Cloud">
                             <svg viewBox="0 0 52 44" fill="none" aria-hidden="true">
                                 <defs><linearGradient id="brand-hue" x1="0" y1="0" x2="48" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#50eaff"/><stop offset=".48" stop-color="#8983ff"/><stop offset="1" stop-color="#f161fa"/></linearGradient></defs>
                                 <path d="M16 34h-3A10 10 0 0 1 12 14.1a14 14 0 0 1 26 2.4 9 9 0 1 1 1 17.6H26" stroke="url(#brand-hue)" stroke-width="4" stroke-linecap="round"/>
                                 <path d="M5 39C17 37 39 23 46 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                                 <circle cx="46" cy="8" r="3.1" fill="currentColor"/>
-                            </svg><span>David<span>onCloud</span></span></a>
+                            </svg><span class="wordmark">David <span><span class="wordmark-on">on</span> Cloud</span></span></a>
                 </span>
             </div>
             <!-- Desktop Menu -->
@@ -128,7 +129,7 @@
                     </div>
                 </div>
 
-                <a href="index.html#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact</a>
+                <a href="index.html#contact" id="nav-contact-btn" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn ml-4">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
             </div>
             <!-- Theme Toggle -->
             <div class="flex items-center ml-4 gap-3">
@@ -145,7 +146,7 @@
             </div>
             <!-- Hamburger Menu for Mobile -->
             <div class="md:hidden flex items-center ml-4">
-                <noscript><a class="plain-contact" href="index.html#contact">Contact ↗</a></noscript>
+                <noscript><a class="plain-contact" href="index.html#contact">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></noscript>
                 <button type="button" id="menu-toggle" aria-label="Open navigation" class="cursor-pointer flex items-center h-16 px-2" aria-controls="mobile-menu" aria-expanded="false">
                     <span class="hamburger-icon flex flex-col justify-center items-center h-8 w-8">
                         <span class="block w-6 h-0.5 bg-gray-700 mb-1 rounded transition-all"></span>
@@ -182,7 +183,7 @@
                             </details>
                         </div>
 
-                        <a href="index.html#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact</a>
+                        <a href="index.html#contact" data-nav-key="contact" class="px-4 py-2 bg-indigo-600 text-white rounded-md transition contact-btn text-center">Contact<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
                     </div>
                 </div>
             </div>
@@ -215,37 +216,36 @@
                 <button type="button" class="fun-filter-btn" data-filter="automation" data-keywords="automation,python,php,workflow">Automation</button>
                 <button type="button" class="fun-filter-btn" data-filter="systems" data-keywords="systems,implementation,qa,documentation,windows,server,support">Systems</button>
                 <button type="button" class="fun-filter-btn" data-filter="networking" data-keywords="network,networking,vlan,routing,vpn,dns,dhcp,lan,wan">Networking</button>
-                <button type="button" class="fun-filter-btn" data-filter="webdev" hidden data-keywords="next.js,typescript,postgresql,stripe,full-stack,payment reconciliation,booking-conflict">Web &amp; App Dev</button>
                 <button type="button" class="fun-filter-btn" data-filter="ai" data-keywords="rubric,llm evaluation,pytest,ground-truth,training data,ai training">AI &amp; Evaluation</button>
             </div>
             <h2 class="sr-only">Project collection</h2>
             <div id="projectsList" data-filter-items="children">
                 <ul class="case-directory">
-                    <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned email into assigned tickets and kept replies and handovers together at Anchor Coaching.</p></li>
-                    <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>I built software that cut results processing from three to five days to the same day.</p></li>
-                    <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to stop two clients booking the same coach at the same time.</p></li>
-                    <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used SharePoint and Power Automate to track score sheets and flag missing submission details.</p></li>
-                    <li><a href="projects/coach-invitation-onboarding.html">Why a coach invitation failed in testing</a><p>I traced a failed test invitation to a missing time zone and verified the saved coach profile.</p></li>
+                    <li><a href="projects/support-ticket-workflow.html">From a support email to a resolved ticket</a><p>I turned emails into assigned tickets and kept replies together.</p></li>
+                    <li><a href="projects/student-records-reconciliation-hub.html">From a results backlog to same-day processing</a><p>My software cut results processing from 3–5 days to the same day.</p></li>
+                    <li><a href="projects/booking-conflict-prevention-postgresql.html">When two clients book the same slot</a><p>I used PostgreSQL to prevent overlapping bookings for the same coach.</p></li>
+                    <li><a href="projects/department-score-submissions.html">Tracking exam scores from each department</a><p>I used Power Automate to flag score sheets with missing details.</p></li>
+                    <li><a href="projects/coach-invitation-onboarding.html">Why a coach invitation failed in testing</a><p>I traced a failed test invitation to a missing time zone.</p></li>
                     <li><a href="projects/staff-laptop-deployment.html">Deploying Windows laptops for staff</a><p>I deployed Windows laptops for FUTA staff using Autopilot and Intune.</p></li>
-                    <li><a href="projects/systems-support-troubleshooting.html">When a compliant Mac keeps asking for sign-in</a><p>I helped restore Outlook and Teams access when compliant Macs kept asking users to sign in.</p></li>
-                    <li><a href="projects/stripe-payment-reconciliation-coaching-platform.html">Checking coaching payments and payouts</a><p>I compared the checkout fee with Stripe’s deduction before a coach’s payout.</p></li>
-                    <li><a href="projects/role-based-documentation-system.html">A guide for each coaching role</a><p>I wrote 127+ chapters for four roles and automated checks for broken links.</p></li>
-                    <li><a href="projects/admissions-data-quality-audit.html">Checking admissions records</a><p>I checked applicant IDs and programme choices before registration.</p></li>
-                    <li><a href="projects/virtual-lab-deployment-active-directory.html">Resetting an Active Directory lab</a><p>I reset Windows Server labs so students could practise domain joins and sign-in checks.</p></li>
-                    <li><a href="projects/cisco-catalyst-3850-troubleshooting-lab.html">Restoring connectivity on a Cisco switch</a><p>I corrected the switch address and brought VLAN 30 back up in my Catalyst 3850 lab.</p></li>
-                    <li><a href="projects/examination-integrity-monitoring.html">Verifying students at exam check-in</a><p>I built biometric registration software and checked exam attendance against submitted scripts.</p></li>
-                    <li><a href="projects/operational-reporting-automation-pipeline.html">Checking a recurring report</a><p>I prepared and checked 250+ reports per academic or programme cycle at FUTA.</p></li>
-                    <li><a href="projects/rubric-unit-test-validity-analysis.html">When an automated test rejects a valid answer</a><p>I flagged tests that rejected valid AI responses or checked their own output.</p></li>
-                    <li><a href="projects/academic-results-analytics-dashboard.html">Reviewing results before publication</a><p>I checked missing and inconsistent marks with academic staff before publication.</p></li>
-                    <li><a href="projects/systems-implementation-qa-playbooks.html">Testing an academic systems change</a><p>I checked that imported results still matched the right registrations after a change.</p></li>
-                    <li><a href="projects/technical-documentation-end-user-training.html">Writing guides for staff and students</a><p>I wrote lab guides for instructors at Pures and operating procedures for staff at FUTA.</p></li>
-                    <li><a href="projects/operational-readiness-checks.html">Preparing and recovering exam equipment</a><p>I set up exam laptops, identity readers and CCTV tablets and accounted for them after each sitting.</p></li>
-                    <li><a href="projects/exam-operations-sla-tracker.html">Tracking exam readiness against deadlines</a><p>I coordinated exam checks and tracked what still needed attention before each sitting.</p></li>
-                    <li><a href="projects/vlan-ip-addressing-lab.html">Finding a VLAN mismatch</a><p>I helped students trace a failed connection to a switch port’s VLAN assignment.</p></li>
-                    <li><a href="projects/dns-dhcp-services-lab.html">Separating DNS and DHCP faults</a><p>I taught students to separate a missing DHCP lease from a failed DNS lookup.</p></li>
-                    <li><a href="projects/routing-vpn-basics-lab.html">Tracing a route between lab networks</a><p>I taught students to check the return route when a lab network stopped replying.</p></li>
-                    <li><a href="projects/portfolio-web-operations-domain-administration.html">Running this portfolio</a><p>I check project links, images and the résumé before publishing changes to this site.</p></li>
-                    <li><a href="projects/secured-system-internet-enabled-host-devices.html">A Secured System for Internet Enabled Host Devices</a><p>I co-authored a study on limiting which computers and commands a phone could access.</p></li>
+                    <li><a href="projects/systems-support-troubleshooting.html">When a compliant Mac keeps asking for sign-in</a><p>I helped restore access to Outlook and Teams at FUTA.</p></li>
+                    <li><a href="projects/stripe-payment-reconciliation-coaching-platform.html">Checking coaching payments and payouts</a><p>I compared the expected fee with the amount Stripe deducted.</p></li>
+                    <li><a href="projects/role-based-documentation-system.html">A guide for each coaching role</a><p>I wrote 127+ chapters for four roles and automated the link checks.</p></li>
+                    <li><a href="projects/admissions-data-quality-audit.html">Checking admissions records</a><p>I checked applicant IDs and program choices before registration.</p></li>
+                    <li><a href="projects/virtual-lab-deployment-active-directory.html">Resetting an Active Directory lab</a><p>I built Windows Server labs where students practised joining a domain.</p></li>
+                    <li><a href="projects/cisco-catalyst-3850-troubleshooting-lab.html">Restoring connectivity on a Cisco switch</a><p>I corrected the switch address and brought VLAN 30 back up.</p></li>
+                    <li><a href="projects/examination-integrity-monitoring.html">Verifying students at exam check-in</a><p>I built biometric registration software and checked exam attendance.</p></li>
+                    <li><a href="projects/operational-reporting-automation-pipeline.html">Checking a recurring report</a><p>I delivered 250+ reports per academic or program cycle at FUTA.</p></li>
+                    <li><a href="projects/rubric-unit-test-validity-analysis.html">When an automated test rejects a valid answer</a><p>I flagged tests that rejected valid AI responses.</p></li>
+                    <li><a href="projects/academic-results-analytics-dashboard.html">Reviewing results before publication</a><p>I checked missing and inconsistent marks with staff before release.</p></li>
+                    <li><a href="projects/systems-implementation-qa-playbooks.html">Testing an academic systems change</a><p>I checked that results still matched registrations after a change.</p></li>
+                    <li><a href="projects/technical-documentation-end-user-training.html">Writing guides for staff and students</a><p>I wrote lab guides at Pures and operating procedures at FUTA.</p></li>
+                    <li><a href="projects/operational-readiness-checks.html">Preparing and recovering exam equipment</a><p>I tracked exam laptops, biometric readers and tablets from issue to return.</p></li>
+                    <li><a href="projects/exam-operations-sla-tracker.html">Tracking exam readiness against deadlines</a><p>I tracked which exam checks still needed attention before each sitting.</p></li>
+                    <li><a href="projects/vlan-ip-addressing-lab.html">Finding a VLAN mismatch</a><p>I helped students trace a failed connection to a switch port’s VLAN.</p></li>
+                    <li><a href="projects/dns-dhcp-services-lab.html">Separating DNS and DHCP faults</a><p>I taught students to tell a missing DHCP lease from a failed DNS lookup.</p></li>
+                    <li><a href="projects/routing-vpn-basics-lab.html">Tracing a route between lab networks</a><p>I taught students to check the return route when replies stopped.</p></li>
+                    <li><a href="projects/portfolio-web-operations-domain-administration.html">Running this portfolio</a><p>I check links, images and the résumé before publishing this site.</p></li>
+                    <li><a href="projects/secured-system-internet-enabled-host-devices.html">A Secured System for Internet Enabled Host Devices</a><p>I co-authored a study on limiting what a phone could control.</p></li>
                 </ul>
             </div>
         </div>
@@ -274,11 +274,11 @@
                 </div>
                 <hr class="w-16 mx-auto my-3 border-gray-600">
                 <div class="text-gray-500 text-sm">
-                    <small>Designed by David | Version v<span id="version-display">5.30.2</span></small>
+                    <small>Designed by David | Version v<span id="version-display">5.32.10</span></small>
                 </div>
                 <p class="privacy-line">I use Umami for site analytics. Formspree delivers contact messages.</p>
             </div>
-            <button class="night-shift" type="button" hidden aria-label="Replay the rover ticket animation: Open → Resolved"></button>
+            <button class="night-shift" type="button" hidden aria-label="Replay the rover closing the open garage and checking the lock on its way back"></button>
         </div>
     </footer>
 
@@ -328,11 +328,12 @@
     </button>
 
     <script src="/static/vendor/feather/feather.min.js" defer></script>
-    <script src="js/site-loader.js?v=5.30.2" defer></script>
-    <script src="js/expandable-text.js?v=5.30.2" defer></script>
-    <script src="js/scripts.js?v=5.30.2" defer></script>
-    <script src="js/night.js?v=5.30.2" defer></script>
-    <script src="js/studio.js?v=5.30.2" defer></script>
-    <script src="js/gallery.js?v=5.30.2" defer></script>
+    <script src="js/site-loader.js?v=5.32.10" defer></script>
+    <script src="js/expandable-text.js?v=5.32.10" defer></script>
+    <script src="js/scripts.js?v=5.32.10" defer></script>
+    <script src="js/night.js?v=5.32.10" defer></script>
+    <script src="js/studio.js?v=5.32.10" defer></script>
+    <script src="js/gallery.js?v=5.32.10" defer></script>
+    <script src="js/lively.js?v=5.32.10" defer></script>
 </body>
 </html>

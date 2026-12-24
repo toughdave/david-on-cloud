@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 has no browsers for Ubuntu 26.04, which ubuntu-latest now points to.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,8 +44,7 @@ jobs:
       - name: Check committed production CSS
         run: git diff --exit-code -- css/utilities.css
       - name: Check project dialogs in Chromium and Firefox
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: |
           npx playwright install --with-deps chromium firefox
           npm run test:browser

@@ -13,7 +13,7 @@ I added a PostgreSQL exclusion constraint on the coach and the session time rang
 I tested two simultaneous requests and checked the boundary between sessions. A coach can take another booking as soon as the previous session ends. Different coaches can still work at the same time.
 
 ## A closer look
-A PostgreSQL exclusion constraint with btree_gist compares equal coach IDs and overlapping booking ranges. I first covered exact duplicates, then partial overlaps, and added regression tests for concurrent requests. I also standardised how the application responds to a rejected booking.
+A PostgreSQL exclusion constraint with btree_gist compares equal coach IDs and overlapping booking ranges. I first covered exact duplicates, then partial overlaps, and added regression tests for concurrent requests. I also standardized how the application responds to a rejected booking.
 
 ## Related material
 https://www.theanchorcoach.com

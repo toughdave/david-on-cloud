@@ -1,3 +1,99 @@
+## v5.32.10 — 2026-12-23 19:53:26
+- ✅ Keep the project row in place when a project is closed, and let a held arrow key move it smoothly
+- ✅ Stop the top of the home page jumping while it loads in narrower windows
+- ✅ Open the two longest roles with three points on phones, with every point one tap away
+- ✅ Label four FUTA projects as employer work whose example uses sample data
+- ✅ Describe the Packet Tracer picture correctly and date the Cisco home lab 2025
+- ✅ Put the original classroom photo back beside the secondary school role, as a web copy without photo metadata
+- ✅ Give the Cisco lab, coaching guides and Mac sign-in projects new pictures: a cable that unplugs and reconnects, a manual that turns its page and a padlock that opens
+- ✅ Use Canadian spelling on the site and in the résumé, and keep the phone menu icon visible in high-contrast themes
+- ✅ List the publication's co-authors, journal and DOI in its page data
+- ✅ Run the full hosting build before a CMS edit is tagged, and make the browser tests wait for the page instead of the clock
+- ✅ Bumped version to v5.32.10
+
+## v5.32.9 — 2026-12-23 17:00:59
+- ✅ Give the student records project a new picture: score sheets feed into a scanner and the results table fills in row by row
+- ✅ Turn the systems implementation arrow to the cell that changes and move it in and out along its own curve
+- ✅ Bumped version to v5.32.9
+
+## v5.32.8 — 2026-12-23 15:53:25
+- ✅ Move the real objects inside all 25 project covers on hover or keyboard focus: clock hands turn a full circle, the bell and its ball swing separately, figures run and every tick is rewritten
+- ✅ Load cover motion on the first visit only, and keep a replaced cover still
+- ✅ Bumped version to v5.32.8
+
+## v5.32.7 — 2026-12-23 12:59:38
+- ✅ Scroll featured projects continuously through both ends of the row, including filtered results
+- ✅ Animate one detail from each cover once on hover or keyboard focus
+- ✅ Strengthen small labels in light mode and verify every shipped asset
+- ✅ Keep navigation and floating controls clear of content and label the phone logo
+- ✅ Clarify five compact summaries and the publication's connection fields
+- ✅ Bumped version to v5.32.7
+
+## v5.32.6 — 2026-12-23 11:07:33
+- ✅ Keep carousel cards in place when a filter is chosen and shorten project cards on phones and tablets
+- ✅ Feature seven projects on the home page and grey out the other cards when a filter is chosen
+- ✅ Let the featured projects carousel select every card before it loops, and keep the selection when the window is resized
+- ✅ Regenerate the public pages and text copies
+- ✅ Remove four unused role pictures from the source
+- ✅ Match screenshot captions to the pictures, give Education side padding and check CMS titles before a release
+- ✅ Bumped version to v5.32.6
+
+## v5.32.5 — 2026-12-23 00:13:37
+- ✅ Start the garage open, close it after a scan and verify the lock on the return patrol
+- ✅ Bumped version to v5.32.5
+
+## v5.32.4 — 2026-12-22 22:32:07
+- ✅ Match the rover signals to the shutter and show a dual-monitor support queue at Anchor
+- ✅ Bumped version to v5.32.4
+
+## v5.32.3 — 2026-12-22 22:09:03
+- ✅ Frame the About portrait, illustrate two support roles, link the journal and refine the wordmark, contact arrow and rover gate
+- ✅ Bumped version to v5.32.3
+
+## v5.32.2 — 2026-12-22 20:14:02
+- ✅ Refresh the About portrait, clarify support work and match case notes to the samples
+- ✅ Show role details before artwork on phones and keep controls clear of project previews
+- ✅ Correct project dialog punctuation, demo feedback and landing position
+- ✅ Include the project gallery in CMS releases and update the build dependency
+- ✅ Bumped version to v5.32.2
+
+## v5.32.1 — 2026-12-21 21:29:24
+- ✅ Keep the five experience date ranges on one line on small phones
+- ✅ Bumped version to v5.32.1
+
+## v5.32.0 — 2026-12-21 21:25:02
+- ✅ Keep the opening features in release notes for larger batches
+- ✅ Preview requested times before saving and check hero stability across browsers
+- ✅ Cache-bust the 404 styles separately and refresh compiled utilities
+- ✅ Keep the opened project in view after late fragment scrolling on Back
+- ✅ Verify demo outcomes, Now visibility and hero mappings on both build paths
+- ✅ Link hero skills to project previews and animate five cover details on demand
+- ✅ Let the rover search once on the missing page and respect reduced motion
+- ✅ Pair the About introduction with a centered portrait and a time-limited home lab update
+- ✅ Let readers try booking conflicts, ticket triage and results checks with sample data
+- ✅ Show all five roles along a continuous ribbon and keep concurrent work together
+- ✅ Bumped version to v5.32.0
+
+## v5.31.2 — 2026-12-21 20:54:37
+- ✅ Keep the floating controls beside the experience text at smaller desktop widths
+- ✅ Bumped version to v5.31.2
+
+## v5.31.1 — 2026-12-21 20:47:29
+- ✅ Keep section links and keyboard focus stable as page content arrives
+- ✅ Bumped version to v5.31.1
+
+## v5.31.0 — 2026-12-21 20:40:45
+- ✅ Remove the old work cards and their unused image loader and styles
+- ✅ Follow five roles on an interactive career timeline with a parallel assignment and an accessible list
+- ✅ Bumped version to v5.31.0
+
+## v5.30.3 — 2026-12-21 20:17:18
+- ✅ Improve contact autofill and work descriptions and add Moodle and Google Workspace to search
+- ✅ Render project details from structured data and restore visible focus after direct visits
+- ✅ Dock phone controls above the reading area and soften the filter glow and photo edges
+- ✅ Run browser checks on main and isolate the HTMLHint dependency update
+- ✅ Bumped version to v5.30.3
+
 ## v5.30.2 — 2026-12-21 16:57:17
 - ✅ Align the FUTA title and scope across the portfolio and resume and keep local checks private
 - ✅ Restore the visible project after Back and keep keyboard focus clear of sticky controls

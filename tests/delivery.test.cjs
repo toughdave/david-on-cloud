@@ -42,6 +42,22 @@ test('the recovery page works from nested URLs without scripts and is excluded f
     assert.ok(!read('sitemap.xml').includes('/404.html'));
 });
 
+test('the CMS stages both directories and all generated case files before bumping the version', t => {
+    const workflow = '.github/workflows/cms-auto-patch-bump.yml';
+    // Some hosting source packages omit GitHub metadata. CI checks the full checkout.
+    if (process.env.VERCEL && !fs.existsSync(path.join(root, workflow))) {
+        return t.skip('Workflow unavailable in this hosting snapshot');
+    }
+    const beforeBump = read(workflow).split('bash scripts/bump_version.sh')[0];
+    const staged = beforeBump.match(/^ +git add -A (.+)$/m);
+    assert.ok(staged, 'Stage regenerated files before the clean-tree check');
+    const outputs = staged[1].trim().split(/\s+/);
+    for (const file of ['index.html', 'projects.html', 'llms.txt', 'index.html.md',
+        'projects.html.md', 'sitemap.xml', 'projects']) {
+        assert.ok(outputs.includes(file), 'Missing generated path: ' + file);
+    }
+});
+
 test('the hosting build runs every Node-only regression suite', () => {
     const steps = require('../package.json').scripts['build:vercel'].split(' && ');
     const tests = steps.find(step => step.startsWith('node --test ')).split(' ').slice(2);
@@ -69,12 +85,15 @@ test('the image inventory includes CMS variants, generated case images, CSS and 
     assert.throws(() => publicImages(dir), /Invalid image path/);
 });
 
-test('retired employer and classroom images stay outside the release checkout', () => {
+test('retired images and the full-size classroom photo stay outside the release checkout', () => {
     const { retiredImages } = require('../scripts/public-images');
-    assert.equal(new Set(retiredImages).size, 4);
+    assert.equal(new Set(retiredImages).size, 3);
     for (const image of retiredImages) {
         assert.equal(fs.existsSync(path.join(root, image)), false, image);
     }
+    // The published copy must carry no camera, author or location data.
+    const photo = fs.readFileSync(path.join(root, 'img/experience/Teaching-Students-Anambra-web.webp'));
+    for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.equal(photo.includes(chunk), false, chunk);
 });
 
 test('every résumé download uses the neutral filename and the old link still serves identical bytes', () => {

@@ -1,55 +1,3 @@
-/* Keep content images intact. Only the faded backdrop behind the text is decorative. */
-#main-content #experience .experience-inset {
-    height: auto;
-    aspect-ratio: var(--frame, 17 / 12);
-    background-color: var(--studio-panel);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
-    transform-origin: center;
-}
-
-#experience .experience-inset[style*="data-analysis-mtd"] { --frame: 960 / 701; }
-#experience .experience-inset[style*="ict-teacher-lab-bg"] { --frame: 1000 / 659; }
-
-#main-content #experience .experience-inset::after {
-    background: linear-gradient(160deg, transparent 74%, rgb(12 14 44 / 12%));
-}
-
-/* Portrait only. The face is at x=167 in a 400 × 300 original.
-   Fit the left 334 pixels and retain the entire height, including the hairline. */
-#main-content #experience .experience-inset[style*="Pures-College-classroom"] {
-    --frame: 334 / 300;
-
-    background-size: cover;
-    background-position: left center;
-}
-@media (max-width: 960px) {
-    #main-content #experience .experience-inset[style*="Pures-College-classroom"] {
-        max-width: 21rem;
-    }
-}
-
-@media (min-width: 961px) {
-    #main-content #experience .experience-inset {
-        width: min(34%, 340px);
-        max-height: calc(100% - 3rem);
-    }
-}
-
-@media (max-width: 960px) {
-    #main-content #experience .experience-inset {
-        width: min(calc(100% - 2rem), 32rem);
-        margin: 0 auto 1rem;
-        border-radius: 0.875rem;
-    }
-
-    #main-content #experience .experience-card:hover .experience-inset {
-        scale: 1;
-        rotate: 0deg;
-    }
-}
-
 /* Keep the full thumbnail in view even when the card lifts on hover. */
 #main-content #projects #projectsList .project-card img,
 #main-content #projectsCarousel .project-card > img,
@@ -71,10 +19,13 @@ body .project-modal-card .project-modal-image {
     height: auto;
 }
 
-/* Crop only the documentation site's top chrome on its 3:2 thumbnails.
-   The full guide remains visible in the dialog and on its case page. */
-#main-content #projects #projectsList .project-card img[src*="Anchor-Platform-Documentation"],
-#main-content #projectsCarousel .project-card > img[src*="Anchor-Platform-Documentation"] {
-    object-fit: cover;
-    object-position: center bottom;
+/* Compact cards use a wider picture. The covers can lose a sliver at the top and bottom. */
+@media (max-width: 1099px) {
+    #main-content #projects #projectsList .project-card img,
+    #main-content #projects #projectsCarousel .project-card > img {
+        object-fit: cover;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+    #main-content #projects #projectsList .project-card img { height: 100%; aspect-ratio: auto; }
 }

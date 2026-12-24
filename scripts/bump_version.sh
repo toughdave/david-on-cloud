@@ -270,7 +270,8 @@ elif [ $TOTAL_HINTS -le 3 ]; then
 elif [ $TOTAL_HINTS -le 5 ]; then
     DESIRED_COUNT=5
 else
-    DESIRED_COUNT=7
+    # Keep the first feature in the notes even when later test fixes follow it.
+    DESIRED_COUNT=10
 fi
 if check_groq; then
     UPDATE_SUMMARY=$(generate_ai_updates "$NEW_VERSION" "$RECENT_COMMITS" "$FILES_CHANGED")
@@ -332,9 +333,7 @@ echo "$NEW_VERSION" > VERSION
 sed -i -E "s/(id=\"version-display\">)[^<]*/\1$NEW_VERSION/g" index.html projects.html
 
 # Update cache-busting ?v= query strings on local CSS/JS assets
-sed -i -E "s/(\.(css|js))\?v=[0-9]+\.[0-9]+\.[0-9]+/\1?v=$NEW_VERSION/g" index.html projects.html
-
-
+sed -i -E "s/(\.(css|js))\?v=[0-9]+\.[0-9]+\.[0-9]+/\1?v=$NEW_VERSION/g" index.html projects.html 404.html
 
 # --- RELEASE NOTES LOGGING (most recent first) ---
 RELEASE_NOTES="RELEASE_NOTES.txt"
@@ -368,7 +367,9 @@ for (const name of ['package.json', 'package-lock.json']) {
     fs.writeFileSync(name, JSON.stringify(data, null, 2) + '\n');
 }
 NODE
-git add VERSION index.html projects.html RELEASE_NOTES.txt package.json package-lock.json
+# Keep the generated case pages and the demo assets on the same version.
+node scripts/generate_project_pages.js
+git add VERSION index.html projects.html 404.html RELEASE_NOTES.txt package.json package-lock.json projects/*.html sitemap.xml
 git commit -m "Auto $BUMP_TYPE bump version to v$NEW_VERSION with update summary"
 
 echo "✅ Created commit"

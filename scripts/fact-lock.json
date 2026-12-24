@@ -20,7 +20,7 @@
       "250+ students across semesters",
       "4,000+ cumulative users",
       "800+ student records per cycle",
-      "250+ reports per academic or programme cycle",
+      "250+ reports per academic or program cycle",
       "Dynamics 365 Customer Engagement (CRM)",
       "July 2026",
       "Gradent",
@@ -99,7 +99,7 @@
     },
     "js/experience.json": {
       "key": "entries",
-      "minCount": 4
+      "minCount": 5
     },
     "js/skills.json": {
       "key": "categories",
@@ -118,8 +118,10 @@
     "_note": "Budgets that keep the homepage fast on mobile. Measured 2026-11-07: before these rules the homepage loaded 3.5MB, with one 838KB photo shown in a 250x175 box. Run python3 scripts/optimize_images.py for any new homepage image.",
     "imageBudgetKB": 120,
     "imageSources": {
+      "js/about.json": [
+        "photo"
+      ],
       "js/experience.json": [
-        "backgroundImage",
         "insetImage"
       ],
       "js/hero.json": [

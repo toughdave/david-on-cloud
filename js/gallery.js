@@ -58,7 +58,7 @@
         scope.classList.toggle('filtered', active.dataset.filter !== 'all');
         const total = scope.querySelectorAll('.project-card:not(.fun-filter-dim,.fun-filter-hidden)').length;
         if (scope.id === 'projectsCarousel') {
-            const single = total === 1;
+            const single = total === 1 && scope.children.length === 1;
             scope.classList.toggle('single-result', single);
             const canScroll = total > 1 && scope.scrollWidth > scope.clientWidth + 1;
             for (const control of scope.parentElement.querySelectorAll('.carousel-nav')) {

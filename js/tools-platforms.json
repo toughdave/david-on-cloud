@@ -27,8 +27,12 @@
           "shortcut": "Microsoft 365"
         },
         {
+          "name": "Google Workspace",
+          "usage": "Manage user accounts, groups and permissions in the Google Admin console."
+        },
+        {
           "name": "Microsoft Intune",
-          "usage": "Manage Macs at FUTA and check device compliance when troubleshooting sign-in problems."
+          "usage": "Check macOS device compliance when troubleshooting sign-in problems at FUTA."
         },
         {
           "name": "Windows Autopilot",
@@ -102,6 +106,10 @@
       "icon": "settings",
       "items": [
         {
+          "name": "Moodle",
+          "usage": "Administer courses and manage student enrolments at Pures College."
+        },
+        {
           "name": "Issue & SLA Tracker (Excel/Google Sheets)",
           "usage": "Track incident owners, response times and outstanding work."
         },
@@ -134,7 +142,7 @@
         },
         {
           "name": "PowerShell",
-          "usage": "Automate configuration tasks and staff record updates.",
+          "usage": "Automate configuration tasks and prepare data for biometric and results work.",
           "shortcut": "PowerShell"
         },
         {
@@ -214,7 +222,7 @@
         },
         {
           "name": "LLM Evaluation Methodology",
-          "usage": "Separate checks that can run automatically from those that need judgement."
+          "usage": "Separate checks that can run automatically from those that need judgment."
         },
         {
           "name": "Ground-Truth Verification",

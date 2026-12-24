@@ -249,8 +249,8 @@ def resume():
     sheet.section('Experience')
     bullets = {
         'Anchor Coaching': [
-            'Built a ticketing system that turned support emails into tickets for agents to prioritise and assign.',
-            'Traced double bookings to simultaneous requests and blocked overlapping sessions in PostgreSQL.',
+            'Built a ticketing system that turned support emails into tickets for agents to prioritize and assign.',
+            'Traced a double-booking risk to concurrent requests and blocked overlaps in PostgreSQL.',
             'Registered the app in Entra ID and configured delegated Microsoft Graph access for calendars and mail.',
             'Resolved sign-in and multi-factor authentication (MFA) issues and helped users restore calendar access.',
             'Reconciled payment fees against processor deductions and investigated differences before payout.',
@@ -267,7 +267,7 @@ def resume():
             'Built a Power Automate flow to check exam score uploads in SharePoint and notify staff in Teams.',
             'Built and operated software for biometric student registration and exam verification.',
             'Validated 800+ student records per cycle with SQL and Excel and resolved errors with department staff.',
-            'Automated data preparation in Python and delivered 250+ reports per academic or programme cycle.',
+            'Automated data preparation in Python and delivered 250+ reports per academic or program cycle.',
             'Supported Exchange and SharePoint users and worked with Dynamics 365 CRM for 3+ years.'],
         'Community Secondary School, Agulu-Awka': [
             'Taught computer science and guided students through practical exercises.']}

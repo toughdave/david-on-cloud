@@ -32,17 +32,15 @@ jobs:
         with:
           node-version: '24'
 
-      # Project pages, sitemap.xml, llms.txt and the .md mirrors are generated
+      # Both case directories, project pages, sitemap.xml and text mirrors are generated
       # from the CMS JSON. A CMS edit changes the JSON only, so regenerate and
       # commit the derived files here; otherwise the pages go stale and the
       # audit's drift check fails.
       - name: Regenerate pages and docs from CMS content
         run: |
-          node scripts/generate_home_fallback.js
-          node scripts/generate_llm_docs.js
-          node scripts/generate_project_pages.js
-          node scripts/audit.js --web
-          git add -A index.html llms.txt index.html.md projects.html.md sitemap.xml projects
+          # Run the exact hosting build, so an edit that hosting would reject is never tagged.
+          npm run build:vercel
+          git add -A index.html projects.html llms.txt index.html.md projects.html.md sitemap.xml projects js/cover-parts.json
           if ! git diff --cached --quiet; then
             git commit -m "Auto regenerate project pages and docs from CMS content"
           fi

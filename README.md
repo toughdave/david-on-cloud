@@ -8,7 +8,7 @@ I’m Tope David Matthew. I work in application and systems support. I trace fau
 
 - [From a support email to a resolved ticket](projects/support-ticket-workflow.html) shows how I handled assignment, triage and reply review in the support queue I built.
 - [When two clients book the same slot](projects/booking-conflict-prevention-postgresql.html) shows why an availability check alone could let two requests through and how I tested the PostgreSQL safeguard.
-- [A guide for each coaching role](projects/role-based-documentation-system.html) explains how I organised user documentation and checked links across the guides.
+- [A guide for each coaching role](projects/role-based-documentation-system.html) explains how I organized user documentation and checked links across the guides.
 - [From a results backlog to same-day processing](projects/student-records-reconciliation-hub.html) covers the move from SMARTY to Gradent and the checks I used to reconcile records.
 - [Checking a recurring report](projects/operational-reporting-automation-pipeline.html) covers preparing academic reports and reviewing exceptions. The [sample scripts](https://github.com/toughdave/scripting) use example data.
 
@@ -28,7 +28,9 @@ node scripts/check-live.js --local
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Follow the [browser test instructions](tests/README.md) to exercise the gallery and homepage in Chromium and Firefox.
+Follow the [browser test instructions](tests/README.md) before release. The validation workflow also tests Chromium and Firefox after the build on pull requests, manual runs and pushes to `main`. Check direct links, reloads and ordinary card returns before approving a release. A push check alone cannot prevent an earlier automatic deployment.
+
+The temporary `htmlhint` override scopes glob 14.0.9 to HTMLHint 1.9.2. Revisit it when HTMLHint supports a patched release directly. Avoid overriding glob across the tree because legacy rimraf expects its older API.
 
 Open [the local site](http://127.0.0.1:8080/). The built site retains the real form endpoint. Use the mocked contact tests for local checks.
 
@@ -48,7 +50,7 @@ npm run build
 node scripts/check-live.js --local
 ```
 
-- `scripts/generate_home_fallback.js` keeps first-paint text, the portrait and links, education, role cards, contact fields and headline figures in `index.html` aligned with the JSON. It checks its template anchors so a layout change cannot silently drop an editable field.
+- `scripts/generate_home_fallback.js` keeps first-paint text, the portrait and links, education, role stories, contact fields and headline figures in `index.html` aligned with the JSON. It also generates the case directories in both `index.html` and `projects.html`. It checks its template anchors so a layout change cannot silently drop an editable field.
 - `scripts/generate_llm_docs.js` produces `llms.txt`, `index.html.md` and `projects.html.md`. Include generated files with the source edits. The CMS workflow regenerates them after a CMS publish.
 - `scripts/fact-lock.json` records the approved titles, periods, wording limits and content floors. Change those rules only when the underlying facts change. `npm run audit:snapshot` and `npm run audit:compare` can track changes in a local editing session.
 - Keep machine paths and private review lists outside the repository. The optional `~/.config/davidoncloud/review-rules.json` contains string arrays named `phrases`, `experiencePatterns` and `resumePhrases`. If present, the audit also checks those local rules without echoing the matching terms. Clean builds enforce the shared facts, employment details, document and delivery checks.
@@ -64,7 +66,7 @@ The build includes only images referenced by public content. Keep image URLs lit
 
 DNS and email routing are separate from the site deployment. The canonical host is `davidoncloud.com`, with `www` redirecting to it. The login proxy for the CMS is a separate project. The public content policy blocks embedded frames and permits the configured analytics and form endpoints. HTML, content data, PDFs and unversioned case styles revalidate. Versioned CSS and JavaScript have long-lived caches, so bump their version with each release.
 
-Before any authorised release, compare the reviewed commit with the current `main` branch. The CMS also writes to `main`. If either changed, reconcile the changes and repeat the build and review. Coordinate a pause in CMS edits during the final release window. Push only the reviewed branch and any explicitly approved release tag by name. Other local tags may belong to unrelated work.
+Before any authorized release, compare the reviewed commit with the current `main` branch. The CMS also writes to `main`. If either changed, reconcile the changes and repeat the build and review. Coordinate a pause in CMS edits during the final release window. Review validation and CodeQL results before updating `main`. Fast-forward to the exact tested version commit so its tag stays on the published history. The version commit’s `Auto ` prefix prevents a second CMS bump. Push only the approved release tag by name. Other local tags may belong to unrelated work.
 
 Use `npm run deploy:staging` for a local dry run. After committing a reviewed batch, prepare its version commit and tag locally with the appropriate bump type.
 
@@ -80,6 +82,6 @@ For rollback, restore a previously verified host deployment if available. Revert
 
 [Email](mailto:matthewtopedavid@gmail.com) · [LinkedIn](https://www.linkedin.com/in/tope-david-m-48076969) · [GitHub](https://github.com/toughdave)
 
-## License
+## Licence
 
 All rights reserved. David on Cloud.

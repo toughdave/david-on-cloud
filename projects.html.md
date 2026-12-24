@@ -148,7 +148,7 @@ I wrote 127+ chapters for four roles and added automated link checks. Clients, c
 
 ### Technical Notes
 - Work Context: Anchor Coaching · IT Application/Production Support Analyst · Sept. 2025 - Sept. 2026. Clients, staff coaches, independent coaches and administrators each see different controls. A shared set of steps could send someone looking for a button their account could never show.
-- Writing for each reader: I organised the guides by role and task. I described the starting screen, what the reader could do there and how to recognise a successful result.
+- Writing for each reader: I organized the guides by role and task. I described the starting screen, what the reader could do there and how to recognize a successful result.
 - How it works: I added automated link checks in GitHub Actions so a change to a chapter can flag broken references before publication. A separate walkthrough checks that the instructions still fit the reader’s role.
 
 ### Results and Impact
@@ -170,7 +170,7 @@ I reviewed tests and scoring rules for AI responses. I flagged tests that reject
 ### Technical Notes
 - Work Context: Outlier · AI Training Data Scientist / Data Analyst · Dec. 2025 - July 2026. An answer can meet the written requirement and still fail a test that assumes one specific solution.
 - Reviewing the test: I compared each check with the written task. I flagged tests that assumed a particular solution, checked their own output or gave a minor requirement too much weight.
-- Example check: This example separates a result that can be measured automatically from a judgement about clarity. It uses a made-up task to keep the original material private.
+- Example check: This example separates a result that can be measured automatically from a judgment about clarity. It uses a made-up task to keep the original material private.
 
 ### Results and Impact
 - **Scoring criteria**: Rubrics (Ambiguous requirements flagged)
@@ -202,7 +202,7 @@ I manage this site’s publishing and domain setup. My release checks catch brok
 ## Restoring connectivity on a Cisco switch
 - Category: networking
 - Work type: Home lab
-- Work period: 2026
+- Work period: 2025
 - Updated: 2026-12-21
 - Tags: Cisco Catalyst 3850, VLAN, DHCP, ICMP, Troubleshooting
 - Deliverable Link: [Read the case notes](docs/case-studies/cisco-catalyst-3850-troubleshooting-phase-1.md)
@@ -212,7 +212,7 @@ I manage this site’s publishing and domain setup. My release checks catch brok
 In my Catalyst 3850 lab, I corrected a switch interface address and brought VLAN 30 back up. I retested the connection after each change.
 
 ### Technical Notes
-- Work Context: Pures College of Technology (2024–2025) and a personal lab (2026). I taught students to narrow down a connection problem before changing switch settings. I later recreated several faults with two endpoints and my own Catalyst 3850.
+- Work Context: Personal home lab. I recreated several connection faults with two endpoints and my own Catalyst 3850. I had taught the same approach at Pures College: narrow down the problem before changing switch settings.
 - Checking the endpoints: A failed ping gave me a symptom. I checked the host firewall and adapter sharing. Adjusting the firewall’s ICMP policy restored communication between the host and the switch.
 - In the lab: In the physical lab, I corrected the VLAN 1 interface address to match the active subnet, brought VLAN 30 back up and checked DHCP bindings for conflicts with manual assignments. I repeated the original test after each change.
 
@@ -223,25 +223,25 @@ In my Catalyst 3850 lab, I corrected a switch interface address and brought VLAN
 
 ## Tracking exam readiness against deadlines
 - Category: data
-- Work type: Rebuilt on sample data
+- Work type: Employer work · Example uses sample data
 - Work period: FUTA 2017–2023 · Example 2026
-- Updated: 2026-12-21
-- Tags: Exam operations, Power BI, Google Sheets, SLA tracking
+- Updated: 2026-12-23
+- Tags: Exam operations, Python, CSV, SLA tracking
 - Deliverable Link: [Read the case notes](docs/case-studies/exam-operations-sla-tracker.md)
 - Page: https://davidoncloud.com/projects/exam-operations-sla-tracker.html
 - PDF: [Download PDF](https://davidoncloud.com/docs/case-studies/exam-operations-sla-tracker.pdf)
 
 ### Project Summary
-I coordinated exam checks across staff and equipment. The sample tracker shows which tasks are overdue or still need someone to take responsibility.
+I coordinated exam checks across staff and equipment. The sample report shows which tasks are overdue or due soon.
 
 ### Technical Notes
 - Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I supervised a team of three. Before each sitting, I had to account for equipment and check that staff could monitor the exam from the hall.
 - What could delay a sitting: A tablet could be on site while its camera feed was unavailable. I managed prepaid mobile data for monitoring and kept a second carrier on standby.
-- Example check: The sample tracker illustrates a service-level agreement (SLA) review. It groups open checks by deadline, owner and escalation status, and flags checks that nobody has taken on.
+- Example check: The Python script checks each task’s status and due date. It lists overdue tasks and those due within two days. On 8 April 2025, the sample contains 23 overdue tasks and 10 due soon.
 
 ### Results and Impact
 - **Readiness review**: SLA (Outstanding checks by deadline)
-- **Accountability**: Owners (Flagged unassigned tasks)
+- **Warning window**: 2 days (Open tasks due soon)
 - **Follow-up**: Closure (Rechecked the original issue)
 
 ## From a results backlog to same-day processing
@@ -269,7 +269,7 @@ I built Gradent to replace SMARTY, our command-line grading system. Staff could 
 
 ## Reviewing results before publication
 - Category: data
-- Work type: Rebuilt on sample data
+- Work type: Employer work · Example uses sample data
 - Work period: FUTA 2017–2023 · Example 2026
 - Updated: 2026-12-21
 - Tags: SQL, Excel, Power BI, Results reporting
@@ -292,7 +292,7 @@ A blank mark and a recorded zero mean different things. I checked the source spr
 
 ## Checking a recurring report
 - Category: automation
-- Work type: Rebuilt on sample data
+- Work type: Employer work · Example uses sample data
 - Work period: FUTA 2017–2023 · Sample 2026
 - Updated: 2026-12-21
 - Tags: Python, SQL, Data validation, Reporting
@@ -301,7 +301,7 @@ A blank mark and a recorded zero mean different things. I checked the source spr
 - PDF: [Download PDF](https://davidoncloud.com/docs/case-studies/operational-reporting-automation-pipeline.pdf)
 
 ### Project Summary
-I delivered 250+ reports per academic or programme cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.
+I delivered 250+ reports per academic or program cycle. I used Python and SQL to prepare the data and checked discrepancies before handover.
 
 ### Technical Notes
 - Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I prepared data checks and summaries for Centre leadership. The report count covers my work across the Centre.
@@ -309,31 +309,31 @@ I delivered 250+ reports per academic or programme cycle. I used Python and SQL 
 - Example check: The sample Python script keeps the first row per key. I check the output for blank fields and invalid dates even after a successful run.
 
 ### Results and Impact
-- **Reports delivered**: 250+ (Per academic or programme cycle at FUTA)
+- **Reports delivered**: 250+ (Per academic or program cycle at FUTA)
 - **Sample pipeline**: Python (Keeps the first row per key)
 - **Exceptions**: Review (Check missing fields and invalid dates)
 
 ## Checking admissions records
 - Category: data
-- Work type: Rebuilt on sample data
+- Work type: Employer work · Example uses sample data
 - Work period: FUTA 2017–2023 · Example 2026
-- Updated: 2026-12-21
+- Updated: 2026-12-23
 - Tags: Excel, Google Sheets, SQL, Admissions, Data validation
 - Deliverable Link: [Read the case notes](docs/case-studies/admissions-data-quality-audit.md)
 - Page: https://davidoncloud.com/projects/admissions-data-quality-audit.html
 - PDF: [Download PDF](https://davidoncloud.com/docs/case-studies/admissions-data-quality-audit.pdf)
 
 ### Project Summary
-I compared applicant IDs, programme choices and eligibility across intake lists so registration staff could review conflicting entries before enrolment.
+I compared applicant IDs, program choices and eligibility across intake lists so registration staff could review conflicting entries before enrolment.
 
 ### Technical Notes
 - Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I processed applications from several regions. A repeated name alone could not tell me whether two rows belonged to the same applicant.
-- How I matched records: I compared applicant identifiers across intake lists, checked the programme and eligibility fields, and referred to the original application when entries disagreed. This gave registration staff a short list of applications to verify.
-- Example check: In the sample, two rows can share an ID but list different programmes. The check keeps both rows visible until someone verifies the original choice.
+- How I matched records: I compared applicant identifiers across intake lists, checked the program and eligibility fields, and referred to the original application when entries disagreed. This gave registration staff a short list of applications to verify.
+- Example check: Two sample rows share an ID but have different email addresses. I would keep both visible until someone checks the original application.
 
 ### Results and Impact
 - **Record matching**: IDs (Duplicates and missing identifiers)
-- **List comparison**: Intakes (Conflicting programme choices)
+- **List comparison**: Intakes (Conflicting program choices)
 - **Eligibility checks**: Review (Original rows retained for follow-up)
 
 ## Preparing and recovering exam equipment
@@ -395,7 +395,7 @@ I built Windows Server and client labs that I could reset between classes, so st
 ### Technical Notes
 - Work Context: Pures College of Technology · IT Systems Support and Computer Instructor · Jan. 2024 - Aug. 2025. I set up Windows Server and client virtual machines in VMware and VirtualBox for Active Directory exercises.
 - Preparing a class: I checked virtual network settings and DNS before testing the domain join. A client could reach the server by IP address and still fail to find the domain if it queried the wrong DNS server.
-- In the lab: I sign in with a standard test account and check the permissions its group should have. I use the saved baseline to reset the machines and repeat those checks before the next class.
+- In the lab: I signed in with a standard test account and checked the permissions its group should have. I used the saved baseline to reset the machines and repeated those checks before the next class.
 
 ### Results and Impact
 - **Repeatable setup**: Windows (Server and client images)
@@ -406,7 +406,7 @@ I built Windows Server and client labs that I could reset between classes, so st
 - Category: systems
 - Work type: Employer work
 - Work period: 2017–2023
-- Updated: 2026-12-21
+- Updated: 2026-12-23
 - Tags: Biometrics, ID cards, Exam operations, Attendance
 - Deliverable Link: [Read the case notes](docs/case-studies/examination-integrity-monitoring.md)
 - Page: https://davidoncloud.com/projects/examination-integrity-monitoring.html
@@ -415,7 +415,7 @@ I built Windows Server and client labs that I could reset between classes, so st
 I designed and shipped biometric registration software, brought ID card production in-house and checked exam attendance against the scripts handed in.
 
 ### Technical Notes
-- Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I built and operated the software used to register students and verify them at the exam hall. I captured fingerprints and photos at enrolment and checked each student before entry.
+- Work Context: Federal University of Technology, Akure - Centre for Continuing Education · System Programmer / Head of the System Programmer’s Office · Mar. 2017 - Aug. 2023. I built and operated the software used to register students and verify them at the exam hall. I captured fingerprints and photos at enrolment. We used the software to verify students before they entered the hall.
 - From enrolment to exam day: I used the enrolment photos to design, print and laminate ID cards in our office, taking over work previously outsourced. After each sitting I compared the number of submitted answer scripts with the number of students verified online.
 - Example check: The walkthrough uses a test case to distinguish a faulty reader from an identity mismatch that needs staff review. It contains no student records.
 
@@ -516,7 +516,7 @@ I developed lab materials for other instructors at Pures and wrote operating pro
 - Category: systems
 - Work type: Employer work
 - Work period: FUTA 2021–2023
-- Updated: 2026-12-21
+- Updated: 2026-12-23
 - Tags: macOS, Microsoft Intune, Microsoft Entra ID, Single sign-on, Microsoft 365
 - Deliverable Link: [Read the case notes](docs/case-studies/systems-support-troubleshooting.md)
 - Page: https://davidoncloud.com/projects/systems-support-troubleshooting.html
@@ -527,18 +527,18 @@ At FUTA, Macs kept asking users to sign in even though Intune showed the devices
 ### Technical Notes
 - Work Context: During my final two years at FUTA’s Centre for Continuing Education (2021–2023), I administered Microsoft Intune for Macs. After a policy change, some Macs appeared compliant in Intune while the sign-in check still treated them as unregistered.
 - Restoring access: I deployed the Microsoft Enterprise SSO plug-in through Intune and helped affected users re-register their Macs in Company Portal.
-- What I verified: I checked that Microsoft Entra ID recognised the devices and that the sign-in policy passed. Users could open Outlook and Teams without another prompt.
+- What I verified: I checked that Microsoft Entra ID recognized the devices and that the sign-in policy passed. I then confirmed that users could open Outlook and Teams.
 
 ### Results and Impact
 - **Device check**: Intune (Compliance confirmed)
-- **Registration**: Entra ID (Device recognised at sign-in)
+- **Registration**: Entra ID (Device recognized at sign-in)
 - **Access restored**: Outlook & Teams (Users could sign in again)
 
 ## A Secured System for Internet Enabled Host Devices
 - Category: systems
 - Work type: Publication
 - Work period: 2020
-- Updated: 2026-12-21
+- Updated: 2026-12-23
 - Tags: Cybersecurity, Access Control, ECDH, IoT Security, Security Research
 - Deliverable Link: [Read the study (DOI)](https://doi.org/10.5539/nct.v5n1p26)
 - Page: https://davidoncloud.com/projects/secured-system-internet-enabled-host-devices.html
